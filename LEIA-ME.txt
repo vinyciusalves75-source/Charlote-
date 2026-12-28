@@ -1,0 +1,3 @@
+SCOOTERS LIST - atualizacao
+So o app: envie este zip em "Drop new files" no Netlify.
+Com a IA: extraia, envie os arquivos ao GitHub ligado ao Netlify e crie netlify/functions/charlote.mjs com o conteudo do arquivo de mesmo nome.

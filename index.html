@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b82f6">
+<title>Scooters List</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:520px;padding:16px 16px 96px;background:#090d16;color:#f1f5f9;font:16px system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}header img{width:44px;height:44px}
+h1{font-size:20px;margin:0}
+#status{color:#94a3b8;font-size:14px}#status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:6px}
+body.on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.panel{background:linear-gradient(145deg,#162033,#0f1726);border:1px solid #23304a;border-radius:20px;padding:16px;margin-bottom:12px}
+button,input{font:inherit;width:100%;min-height:52px;padding:12px;border-radius:14px;border:1px solid #2b3a58}
+button{background:#1a2438;color:#fff;font-weight:600;border:0}
+#connect{background:linear-gradient(135deg,#3b82f6,#6366f1);min-height:64px;font-size:18px}
+button:disabled{opacity:.4}input{background:#0b1220;color:inherit}
+body.on #connect,body:not(.on) #disconnect{display:none}
+details{margin-top:10px;color:#94a3b8;font-size:14px}details input{margin-top:8px}
+section{display:none}section.active{display:block}
+h2{font-size:15px;margin:0 0 10px;color:#cbd5e1}
+.card{border-top:1px solid #23304a;padding:10px 0;word-break:break-all}.card small{color:#64748b}
+.hex{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font:15px monospace}
+.hex span{background:#0b1220;border-radius:6px;padding:4px 6px}.hex span.chg{background:#f59e0b;color:#111;font-weight:700}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#label{margin-bottom:8px}
+#log{font:12px/1.6 monospace;white-space:pre-wrap;word-break:break-all;height:50vh;overflow:auto;background:#0b1220;border-radius:12px;padding:10px;margin-bottom:10px}
+select{font:inherit;width:100%;min-height:48px;padding:10px;border-radius:14px;background:#0b1220;color:inherit;border:1px solid #2b3a58;margin-bottom:8px}
+canvas{display:block;width:100%;height:240px;background:#0b1220;border-radius:12px}
+#info{margin-top:8px;color:#94a3b8;font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:linear-gradient(145deg,#162033,#0f1726);border:1px solid #23304a;border-radius:16px;padding:12px;min-width:0}
+.tile small{color:#94a3b8;display:block}.tile b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
+nav svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button{font-size:12px;padding:6px}
+.item{border-top:1px solid #23304a;padding:12px 0}.item p{margin:0 0 8px}.item p small{display:block;color:#94a3b8}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button[aria-pressed=true].ok{background:#15803d}.opts button[aria-pressed=true].bad{background:#b45309}
+#summary{font-weight:700;margin:0 0 4px}#when{color:#94a3b8;font-size:14px;margin:0 0 10px}
+.tag{border-top:1px solid #23304a;padding:12px 0;overflow-wrap:anywhere}.tag small{display:block;color:#94a3b8;margin-bottom:8px}
+#t-map input,#t-map .panel>button{margin-bottom:8px}#park-info,#tag-msg{color:#94a3b8;font-size:14px;margin:4px 0}
+nav{gap:0!important;padding:8px 2px!important}nav button{min-width:0;font-size:10.5px!important;padding:6px 0!important}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px;background:#0f1726;border-top:1px solid #23304a}
+nav button{background:none;color:#94a3b8;min-height:48px}nav button.active{background:#1e3a8a;color:#fff}
+body{background:radial-gradient(600px 320px at 50% -80px,#1d2f5c,transparent),#090d16;background-repeat:no-repeat;padding-bottom:110px}
+.panel,.tile{background:rgba(22,32,51,.75);border-color:rgba(148,163,184,.14);border-radius:22px}
+.hero{display:flex;justify-content:center;margin:6px 0 16px}
+#ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(#22c55e calc(var(--p)*1%),#1e293b 0);display:grid;place-items:center}
+#ring>div{width:142px;height:142px;border-radius:50%;background:#0d1424;display:grid;place-content:center;text-align:center}
+#ring b{font-size:40px}#ring small{color:#94a3b8}
+.tile:has(#i-bat){display:none}
+nav{left:12px!important;right:12px!important;bottom:12px!important;max-width:496px;margin:auto;border:1px solid rgba(148,163,184,.18)!important;border-radius:24px;box-shadow:0 10px 30px #0008}
+nav button{font-size:12px!important;border-radius:16px}
+#ai-open{position:fixed;right:max(16px,calc(50% - 244px));bottom:96px;width:auto;border-radius:30px;padding:0 20px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);box-shadow:0 8px 24px #0009}
+#ai{width:min(94vw,500px);height:80vh;padding:14px;border:1px solid #2b3a58;border-radius:22px;background:#0f1726;color:#f1f5f9}
+#ai[open]{display:flex;flex-direction:column;gap:8px}#ai::backdrop{background:#000a}
+#ai-msgs{flex:1;overflow:auto}#ai-msgs p{white-space:pre-wrap;overflow-wrap:anywhere;background:#1a2438;border-radius:14px;padding:10px;margin:0 0 8px}#ai-msgs p.me{background:#1e3a8a;margin-left:40px}
+#ai small{color:#94a3b8}
+header{position:relative}#menu{margin-left:auto;width:52px;font-size:22px}
+nav{display:none!important;top:74px!important;bottom:auto!important;left:auto!important;right:max(16px,calc(50% - 244px))!important;width:220px;margin:0!important;flex-direction:column;z-index:20}
+nav.open{display:flex!important}nav button{display:flex;align-items:center;gap:12px;font-size:15px!important;padding:0 14px!important}nav svg{margin:0}
+body{padding-bottom:96px}#ai-open{bottom:20px}
+#speedo{text-align:center}#speedo b{font-size:88px;line-height:1;font-variant-numeric:tabular-nums}#speedo span{color:#94a3b8;margin-left:6px}#speedo p{margin:6px 0 0;color:#94a3b8;font-size:14px}
+#dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#dash #speedo{margin:0;padding:12px 8px;display:flex;flex-direction:column;justify-content:center;aspect-ratio:1}#dash #speedo b{font-size:56px}#dash #speedo p{font-size:11px}
+#dash .hero{margin:0;align-items:center;background:rgba(22,32,51,.75);border:1px solid rgba(148,163,184,.14);border-radius:22px;aspect-ratio:1}
+#dash #ring{width:82%;height:auto;aspect-ratio:1}#dash #ring>div{width:82%;height:82%;position:absolute}#dash #ring{position:relative}#dash #ring b{font-size:30px}
+#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+#quick button{padding:10px 2px;min-height:76px;font-size:12px;border-radius:18px;border:1px solid rgba(148,163,184,.14);background:rgba(22,32,51,.75)}
+#quick svg{display:block;margin:0 auto 6px;width:26px;height:26px;fill:none;stroke:#60a5fa;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tiles{grid-template-columns:repeat(3,1fr)}.tile{border-radius:16px;padding:10px}.tile b{font-size:16px}.tile small{font-size:11px}
+#ai-open{width:64px!important;height:64px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:conic-gradient(from 210deg,#22d3ee,#6366f1,#d946ef,#22d3ee)!important;box-shadow:0 0 0 4px #090d16,0 8px 28px #8b5cf6aa!important}
+#ai-open svg{width:34px;height:34px}
+#ai-open.listening{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #090d16,0 0 0 12px #8b5cf655}}
+@media (prefers-reduced-motion:reduce){#ai-open.listening{animation:none;outline:3px solid #fff}}
+#ai-open{width:76px!important;height:76px;touch-action:none;cursor:grab;background:none!important;box-shadow:0 8px 26px #000a!important;border:3px solid #fff3!important;z-index:15}
+#ai-open .av{width:100%;height:100%;border-radius:50%;pointer-events:none}#ai-open svg.av{width:100%;height:100%}
+#ai-face{align-self:center;width:96px;height:96px;flex:none}#ai-face .av{width:100%;height:100%}
+.av .head{animation:float 3.5s ease-in-out infinite}.av .eyes{transform-origin:50px 54px;animation:blink 4.2s infinite}
+.talking .av .mouth{transform-origin:50px 68px;animation:talk .32s ease-in-out infinite alternate}
+.thinking .av .head{animation:tilt 1.1s ease-in-out infinite alternate;transform-origin:50px 80px}
+@keyframes float{50%{transform:translateY(-2px)}}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes talk{to{transform:scaleY(2)}}@keyframes tilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#bubble{position:fixed;z-index:14;max-width:230px;background:#fff;color:#111827;border-radius:16px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px #0008}
+@media (prefers-reduced-motion:reduce){.av *{animation:none!important}}
+#ai-open{width:80px!important;height:112px;border:0!important;border-radius:20px!important;box-shadow:none!important;transition:left 1.6s ease-in-out,top 1.6s ease-in-out}
+#ai-open.drag{transition:none}#ai-open .pal{width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 4px 8px #0009)}
+#ai-open.listening{animation:none;filter:drop-shadow(0 0 10px #a855f7)}
+.pal .all{animation:idle 2.6s ease-in-out infinite}.pal .eyes{transform-origin:50px 44px;animation:blink 4.2s infinite}
+.pal .armr{transform-origin:64px 72px;transition:transform .3s}
+#ai-open.g-wave .armr{animation:wave .45s ease-in-out 6 alternate}
+#ai-open.g-jump .all{animation:jump .7s ease-in-out 3}
+#ai-open.g-dance .all{transform-origin:50px 130px;animation:dance .5s ease-in-out 6 alternate}
+#ai-open.g-spin .pal{animation:spin 1.2s ease-in-out}
+#ai-open.g-wink .eyer{transform-origin:58px 44px;animation:wink 1.4s}#ai-open.g-wink .armr{transform:rotate(-55deg)}
+#ai-open.walking .legl{animation:step .3s infinite alternate;transform-origin:43px 98px}#ai-open.walking .legr{animation:step .3s infinite alternate-reverse;transform-origin:57px 98px}
+.talking .pal .mouth{transform-origin:50px 57px;animation:talk .32s ease-in-out infinite alternate}
+@keyframes idle{50%{transform:translateY(-3px)}}@keyframes wave{from{transform:rotate(-95deg)}to{transform:rotate(-140deg)}}
+@keyframes jump{40%{transform:translateY(-20px)}}@keyframes dance{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes spin{to{transform:rotateY(360deg)}}@keyframes wink{20%,80%{transform:scaleY(.12)}}@keyframes step{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+@media (prefers-reduced-motion:reduce){.pal,.pal *{animation:none!important}#ai-open{transition:none}}
+#ai-open{width:112px!important;height:121px}
+#ai-open .pal{filter:drop-shadow(0 0 2px #e2e8f0) drop-shadow(0 4px 10px #000c)}
+.pal .eyes{transform-origin:78px 33px}.pal .armr{transform-origin:64px 57px}#ai-open.g-wink .eyer{transform-origin:83px 33px}
+#ai-open.g-wave .armr{animation:hello .45s ease-in-out 6 alternate}#ai-open.g-wink .armr{transform:rotate(-45deg)}
+.pal .trail{opacity:0}#ai-open.walking .trail{opacity:1}
+#ai-open.walking .wheel{animation:roll .4s linear infinite}#ai-open.walking .all{animation:lean 1.7s ease-in-out}
+#ai-open.g-jump .all{transform-origin:30px 135px;animation:wheelie 1.1s ease-in-out 2}
+#ai-open.back .pal{transform:scaleX(-1)}
+.talking .pal .mouth{transform-origin:76px 47px;animation:glow .25s ease-in-out infinite alternate}
+@keyframes hello{from{transform:rotate(-80deg)}to{transform:rotate(-115deg)}}@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes lean{20%,80%{transform:translateX(3px) skewX(-6deg)}}@keyframes wheelie{45%{transform:rotate(-16deg)}}
+@keyframes glow{to{transform:scaleX(.3)}}
+#ai-open{width:144px!important;height:126px}
+.pal .eyes{transform-origin:97px 25px}.pal .armr{transform-origin:76px 46px}#ai-open.g-wink .eyer{transform-origin:101px 25px}
+#ai-open.g-jump .all{transform-origin:33px 129px}.talking .pal .mouth{transform-origin:94px 39px}
+.pal .sparks{opacity:0}#ai-open.g-jump .sparks{animation:spark .25s steps(2) 12}
+#ai-open.g-jump .all{animation:wheelie 1.5s ease-in-out 2}#ai-open.g-jump .wheel{animation:roll .35s linear infinite}
+@keyframes wheelie{0%,100%{transform:rotate(0)}30%{transform:rotate(-32deg)}45%{transform:rotate(-27deg)}60%{transform:rotate(-33deg)}75%{transform:rotate(-28deg)}}
+@keyframes spark{50%{opacity:1}}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><div><h1>Scooters List</h1><div id="status" role="status">Desconectado</div></div><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
+
+<section id="t-home" data-g="home" class="active"><div id="dash"><div class="panel" id="speedo"><b id="gps-v">0</b><span>km/h</span><p id="gps-info" role="status">Procurando GPS...</p></div><div class="hero"><div id="ring"><div><b id="ring-v">—</b><small>Bateria</small></div></div></div></div><div class="panel">
+<select id="brand" aria-label="Marca da scooter"><option value="auto">Detectar marca automaticamente</option><option value="m365">Xiaomi M365 (em teste)</option><option value="">Outra marca (só dados brutos)</option></select><button id="connect">Conectar scooter</button>
+<button id="disconnect" disabled>Desconectar</button>
+<details><summary>Opções avançadas</summary><input id="extra" placeholder="UUID de serviço extra" autocapitalize="off"></details>
+</div><div id="quick"><button id="q-shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a4 4 0 005 5l-9 9a2.5 2.5 0 01-4-4l9-9z"/></svg>Oficinas</button><button id="q-park"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/></svg>Estacionar</button><button id="q-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Checklist</button><button id="q-graph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>Gráficos</button></div><div class="tiles"><div class="tile"><small>Aparelho</small><b id="i-name">—</b></div><div class="tile"><small>Bateria</small><b id="i-bat">—</b></div><div class="tile"><small>Velocidade</small><b id="i-speed">—</b></div><div class="tile"><small>Km total</small><b id="i-km">—</b></div><div class="tile"><small>Temperatura</small><b id="i-temp">—</b></div><div class="tile"><small>Fabricante</small><b id="i-maker">—</b></div><div class="tile"><small>Modelo</small><b id="i-model">—</b></div><div class="tile"><small>Pacotes recebidos</small><b id="i-count">—</b></div><div class="tile"><small>Último dado</small><b id="i-last">—</b></div></div></section>
+<section id="t-check" data-g="safe"><div class="panel"><h2>Antes de sair</h2><p id="summary" role="status"></p><p id="when"></p><div id="items"></div><button id="reset">Nova conferência</button></div></section>
+<section id="t-map" data-g="safe">
+<div class="panel"><h2>Onde estacionei</h2><button id="park">📍 Salvar este local</button><button id="park-open">Abrir no Google Maps</button><p id="park-info" role="status"></p></div>
+<div class="panel"><h2>Minhas tags GPS</h2><input id="tag-name" placeholder="Nome (ex.: tag do banco)"><input id="tag-where" placeholder="Link https ou -23.55, -46.63" autocapitalize="off"><button id="tag-add">Adicionar tag</button><p id="tag-msg" role="status"></p><div id="tags"></div></div>
+</section>
+<section id="t-test" data-g="tools"><div class="panel"><h2>Qual comando você vai acionar?</h2>
+<div class="chips"><button>Freio</button><button>Farol</button><button>Acelerador</button><button>Buzina</button><button>Seta</button><button>Modo</button></div>
+<input id="label" placeholder="Outro comando"><button id="mark">Marcar</button></div></section>
+<section id="t-data" data-g="tools"><div class="panel"><h2>Dados ao vivo</h2><div id="data"><small>Conecte a scooter para ver os dados.</small></div></div></section>
+<section id="t-chart" data-g="chart"><div class="panel"><h2>Bateria</h2><canvas id="batchart"></canvas><p id="bat-info" role="status" style="color:#94a3b8;font-size:14px"></p>
+<input id="bat-pct" type="number" inputmode="numeric" min="0" max="100" placeholder="Bateria no painel (%)" style="margin-bottom:8px"><input id="bat-km" type="number" inputmode="decimal" min="0" placeholder="Km total no painel (opcional)" style="margin-bottom:8px"><button id="bat-add" style="margin-bottom:8px">Registrar leitura</button><div class="opts"><button id="bat-undo">Apagar última</button><button id="bat-clear">Apagar tudo</button></div></div><div class="panel"><h2>Gráfico ao vivo</h2><select id="src" aria-label="Fonte"></select><select id="byte" aria-label="Byte"></select><canvas id="chart"></canvas><div id="info">Aguardando dados da scooter.</div></div></section>
+
+<section id="t-log" data-g="tools"><div class="panel"><h2>Registro</h2><div id="log"></div><button id="copy">Copiar registro</button></div></section>
+<button id="ai-open" aria-label="Falar com a Charlote" title="Charlote"><svg class="pal" viewBox="0 0 160 140" aria-hidden="true"><defs><linearGradient id="jk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b8b"/><stop offset="0.55" stop-color="#e11d74"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="jc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d2fe"/></linearGradient><linearGradient id="hm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d79"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><linearGradient id="vs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="0.5" stop-color="#fb923c"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>
+<ellipse cx="80" cy="133" rx="68" ry="4" fill="#000" opacity=".4"/>
+<g class="trail" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"><path d="M2 76h16M0 88h12M6 64h10"/></g>
+<g class="sparks" stroke="#fde047" stroke-width="3" stroke-linecap="round"><path d="M18 128l-12 4M24 131l-7 7M14 121l-12-1"/></g>
+<g class="all">
+<g class="wheel" style="transform-origin:33px 108px"><circle cx="33" cy="108" r="21" fill="#05070b"/><circle cx="33" cy="108" r="14" fill="#1f2937" stroke="#fbbf24" stroke-width="2"/><path d="M33 95v26M22 101.5l22 13M22 114.5l22-13" stroke="#fde68a" stroke-width="2.5"/><circle cx="33" cy="108" r="4" fill="#e2e8f0"/></g><g class="wheel" style="transform-origin:127px 108px"><circle cx="127" cy="108" r="21" fill="#05070b"/><circle cx="127" cy="108" r="14" fill="#1f2937" stroke="#fbbf24" stroke-width="2"/><path d="M127 95v26M116 101.5l22 13M116 114.5l22-13" stroke="#fde68a" stroke-width="2.5"/><circle cx="127" cy="108" r="4" fill="#e2e8f0"/></g>
+<path d="M33 108L66 100" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+<path d="M127 108L110 60" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+<path d="M10 92q14-16 36-6" fill="none" stroke="url(#jk)" stroke-width="7" stroke-linecap="round"/>
+<path d="M108 89q17-14 36 2" fill="none" stroke="url(#jk)" stroke-width="6" stroke-linecap="round"/>
+<path d="M26 72l30 4q12-14 30-12l22-10 18 14-16 12-10 24q-2 7-10 7H68q-8 0-12-9l-8-15z" fill="url(#jk)" stroke="#e2e8f0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M66 91h30l-5 17H73z" fill="#111827"/><path d="M83 91l-6 9h7l-4 8 11-11h-7l4-6z" fill="#fde047"/>
+<path d="M30 70q22-4 44 4q6 4 0 7H52q-14-1-22-11z" fill="#111827"/>
+<path d="M116 57l20 9-8 7-14-9z" fill="#f8fafc"/><path d="M134 66l24-4v18l-24-9z" fill="#fde68a" opacity=".28"/>
+<path d="M12 80l12-4v7z" fill="#fb7185"/>
+<path d="M60 70l25 8-3 27" fill="none" stroke="#273449" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M78 103h13l5 7H78z" fill="#f8fafc"/>
+<path class="arml" d="M76 46q13 14 34 10" fill="none" stroke="#a5b4fc" stroke-width="7" stroke-linecap="round"/>
+<path d="M50 69q5-27 27-33q13 3 10 14L68 75q-13 3-18-6z" fill="url(#jc)" stroke="#e11d74" stroke-width="3"/>
+<g class="armr"><path d="M76 46q7 19 32 13" fill="none" stroke="url(#jc)" stroke-width="9" stroke-linecap="round"/><circle cx="109" cy="58" r="5" fill="#0b0f17"/></g>
+<path d="M103 56h12" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+<g class="head"><path d="M64 27q-22 1-34 16q18 3 36-7z" fill="#7c2d12"/>
+<path d="M62 25C62 8 73 1 86 1s23 9 23 26q0 15-12 17H76Q63 41 62 25z" fill="url(#hm)" stroke="#fff" stroke-width="1.2"/>
+<path d="M64 19q18-18 41-5" fill="none" stroke="#fde68a" stroke-width="3"/>
+<path class="visor" d="M83 17q16-4 26 4q0 11-7 13q-12 3-20-4q-3-8 1-13z" fill="url(#vs)" fill-opacity=".92" stroke="#fde68a" stroke-width="1.5"/>
+<g class="eyes" fill="#3b0764"><ellipse cx="92" cy="25" rx="2" ry="2.8"/><ellipse class="eyer" cx="101" cy="25" rx="2" ry="2.8"/></g>
+<path class="mouth" d="M88 39h13" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></g></g></svg></button>
+<dialog id="ai" aria-label="Charlote, assistente IA"><div id="ai-face"><svg class="av" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+<circle cx="50" cy="50" r="50" fill="url(#bg2)"/><g class="head">
+<path d="M24 50c-6 16-4 30 2 36 8-4 12-12 11-22zM76 50c6 16 4 30-2 36-8-4-12-12-11-22z" fill="#5b3425"/>
+<path d="M34 100c1-13 7-18 16-18s15 5 16 18z" fill="#1f2937"/><path d="M44 70h12v14q-6 5-12 0z" fill="#e3a982"/>
+<ellipse cx="50" cy="56" rx="22" ry="23" fill="#f2bd97"/>
+<path d="M29 45q12-2 22-10q8 9 21 10q-2-13-22-13t-21 13z" fill="#5b3425"/>
+<path d="M19 50C17 23 32 9 50 9s33 14 31 41l-8-3q-3-13-23-13t-23 13z" fill="#111827"/>
+<path d="M30 20q9-8 21-7" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+<path d="M25 36q25-13 50 0" fill="none" stroke="#374151" stroke-width="4"/>
+<path d="M24 50q2 22 16 29M76 50q-2 22-16 29" fill="none" stroke="#111827" stroke-width="2.5"/>
+<g class="eyes" fill="#2b1810"><ellipse cx="41" cy="54" rx="3.2" ry="4"/><ellipse cx="59" cy="54" rx="3.2" ry="4"/><circle cx="42" cy="52.6" r="1.1" fill="#fff"/><circle cx="60" cy="52.6" r="1.1" fill="#fff"/></g>
+<path d="M36 48q5-3 10 0M54 48q5-3 10 0" fill="none" stroke="#5b3425" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="35" cy="63" r="3.5" fill="#f0867d" opacity=".5"/><circle cx="65" cy="63" r="3.5" fill="#f0867d" opacity=".5"/>
+<path class="mouth" d="M43 66q7 7 14 0q-7 2-14 0z" fill="#b4343f" stroke="#b4343f" stroke-width="1.5" stroke-linejoin="round"/>
+</g></svg></div><button id="ai-close">Fechar</button><button id="ai-voice" aria-pressed="false">🎤 Ativar voz</button><div id="ai-msgs" role="log"></div>
+<small>Sua pergunta e os dados de bateria e checklist são enviados à IA. Não digite dados pessoais. Com a voz ativada, o Chrome pode enviar o áudio ao Google. A IA pode errar.</small>
+<form id="ai-form"><input id="ai-q" maxlength="500" placeholder="Pergunte à Charlote" autocomplete="off" style="margin-bottom:8px"><button id="ai-send">Enviar</button></form></dialog>
+<div id="bubble" role="status" hidden></div>
+<nav><button data-t="home" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Início</button><button data-t="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Segurança</button><button data-t="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>Gráficos</button><button data-t="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4"/></svg>Diagnóstico</button></nav>
+<script>
+const $ = (id) => document.getElementById(id);
+const KNOWN = [
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // UART Nordic
+  0xffe0, 0xfff0, 0xfee7,                  // comuns em módulos seriais
+  'battery_service', 'device_information'
+];
+let device, lines = [], cards = new Map();
+
+function log(text) {
+  lines.push(new Date().toLocaleTimeString('pt-BR') + '  ' + text);
+  if (lines.length > 1000) lines.shift();
+  $('log').textContent = lines.join('\n');
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function status(text) {
+  $('status').textContent = text;
+  document.body.classList.toggle('on', !!(device && device.gatt.connected));
+  log(text);
+}
+
+function show(ch, view) {
+  const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join(' ');
+  const ascii = [...bytes].map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('');
+  if (!cards.size) $('data').textContent = '';
+  let el = cards.get(ch.uuid);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'card';
+    el.append(document.createElement('small'), document.createElement('div'));
+    el.firstChild.textContent = ch.uuid;
+    el.lastChild.className = 'hex';
+    $('data').append(el);
+    cards.set(ch.uuid, el);
+  }
+  const old = el.prev || [];
+  el.lastChild.replaceChildren(...hex.split(' ').map((h, i) => {
+    const span = document.createElement('span');
+    span.textContent = h;
+    if (el.prev && old[i] !== h) span.className = 'chg';
+    return span;
+  }));
+  el.lastChild.title = ascii;
+  el.prev = hex.split(' ');
+  record(ch.uuid, bytes);
+  info(ch.uuid, bytes);
+  log(ch.uuid.slice(0, 8) + '  ' + hex);
+}
+
+async function inspect(server) {
+  const services = await server.getPrimaryServices();
+  if (!services.length) log('Nenhum serviço conhecido. Informe o UUID extra e conecte de novo.');
+  for (const service of services) {
+    log('Serviço ' + service.uuid);
+    for (const ch of await service.getCharacteristics()) {
+      const p = ch.properties;
+      log('  ' + ch.uuid + ' [' + ['read','write','writeWithoutResponse','notify','indicate'].filter((k) => p[k]).join(', ') + ']');
+      try {
+        if (p.notify || p.indicate) {
+          ch.addEventListener('characteristicvaluechanged', (e) => show(ch, e.target.value));
+          await ch.startNotifications();
+        }
+        if (p.read) show(ch, await ch.readValue());
+      } catch (err) { log('  erro: ' + err.message); }
+    }
+  }
+}
+
+$('connect').onclick = async () => {
+  if (!navigator.bluetooth) return status('Este navegador não tem Web Bluetooth. Use o Chrome no Android.');
+  let extra = $('extra').value.trim().toLowerCase();
+  if (/^(0x)?[0-9a-f]{4}$/.test(extra)) extra = parseInt(extra, 16);
+  $('connect').disabled = true;
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: extra ? [...KNOWN, extra] : KNOWN
+    });
+    device.ongattserverdisconnected = lost;
+    wanted = true;
+    cards.clear();
+    resetInfo();
+    $('i-name').textContent = device.name || 'sem nome';
+    history.clear(); $('src').replaceChildren(); $('byte').replaceChildren(); draw();
+    $('data').textContent = 'Aguardando dados...';
+    await session();
+  } catch (err) {
+    fail(err);
+  }
+};
+let wanted = false, lock = null;
+function fail(err) {
+  wanted = false;
+  status('Falha: ' + (/permissions policy/i.test(err.message) ? 'abra o link do site direto no Chrome.' : err.message));
+  if (device && device.gatt.connected) device.gatt.disconnect();
+  $('connect').disabled = false;
+  $('disconnect').disabled = true;
+}
+async function session() {
+  status('Conectando...');
+  let server;
+  for (let n = 1; !server; n++) {
+    if (!wanted) return;
+    try { server = await device.gatt.connect(); }
+    catch (err) {
+      if (n === 4) throw new Error('a scooter recusou a conexão (' + err.message + '). Feche o app do fabricante e esqueça o pareamento no Android.');
+      status('Tentativa ' + n + ' falhou, tentando de novo...');
+      await new Promise((r) => setTimeout(r, 1500 * n));
+    }
+  }
+  if (!wanted) { server.disconnect(); return; }
+  $('disconnect').disabled = false;
+  status('Conectado: ' + (device.name || 'sem nome'));
+  keepAwake();
+  try { localStorage.setItem('scooters-last', device.id); } catch (e) {}
+  await inspect(server);
+  const brand = $('brand').value;
+  if (brand === 'm365' || (brand === 'auto' && /^MIScooter/i.test(device.name || ''))) await startM365(server);
+}
+async function lost() {
+  if (!document.body.classList.contains('on')) return;
+  status('Desconectado');
+  savePark(true);
+  if (!wanted) { $('connect').disabled = false; $('disconnect').disabled = true; return; }
+  try { await session(); } catch (err) { fail(err); }
+}
+async function keepAwake() {
+  try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && wanted) keepAwake();
+});
+$('disconnect').onclick = () => {
+  wanted = false;
+  if (lock) lock.release().catch(() => {});
+  if (device.gatt.connected) device.gatt.disconnect();
+  else { status('Desconectado'); $('connect').disabled = false; $('disconnect').disabled = true; }
+};
+$('mark').onclick = () => log('--- ' + ($('label').value.trim() || 'marca') + ' ---');
+$('copy').onclick = () => navigator.clipboard.writeText(lines.join('\n'))
+  .then(() => status('Registro copiado'), () => status('Não foi possível copiar'));
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => log('SW: ' + e.message));
+
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x === b));
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('active', s.dataset.g === b.dataset.t));
+});
+document.querySelectorAll('.chips button').forEach((b) => b.onclick = () => {
+  log('--- ' + b.textContent + ' ---');
+  $('t-data').scrollIntoView({ behavior: 'smooth' });
+});
+
+const history = new Map();
+function record(id, bytes) {
+  if (!history.has(id)) {
+    history.set(id, []);
+    $('src').add(new Option('Fonte ' + id.slice(0, 8), id));
+  }
+  const list = history.get(id);
+  list.push([...bytes]);
+  if (list.length > 120) list.shift();
+  if ($('src').value === id) { options(bytes.length); draw(); }
+}
+function options(n) {
+  for (let i = $('byte').length; i < n; i++) $('byte').add(new Option('Byte ' + (i + 1), i));
+}
+function draw() {
+  const c = $('chart'), w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1;
+  if (!w) return;
+  c.width = w * r; c.height = h * r;
+  const g = c.getContext('2d');
+  g.scale(r, r);
+  g.font = '12px system-ui';
+  for (const v of [0, 128, 255]) {
+    const y = h - 14 - (v / 255) * (h - 28);
+    g.fillStyle = '#23304a'; g.fillRect(34, y, w - 42, 1);
+    g.fillStyle = '#64748b'; g.fillText(v, 6, y + 4);
+  }
+  const values = (history.get($('src').value) || []).map((p) => p[+$('byte').value]).filter((v) => v !== undefined);
+  if (!values.length) { $('info').textContent = 'Aguardando dados da scooter.'; return; }
+  g.strokeStyle = g.fillStyle = '#60a5fa'; g.lineWidth = 2; g.beginPath();
+  let x = 0, y = 0;
+  values.forEach((v, i) => {
+    x = 34 + (i / Math.max(values.length - 1, 1)) * (w - 42);
+    y = h - 14 - (v / 255) * (h - 28);
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  });
+  g.stroke(); g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+  $('info').textContent = 'Atual: ' + values.at(-1) + '  ·  Mín: ' + Math.min(...values) + '  ·  Máx: ' + Math.max(...values);
+}
+$('src').onchange = () => { $('byte').replaceChildren(); options(history.get($('src').value).at(-1).length); draw(); };
+$('byte').onchange = draw;
+document.querySelector('nav [data-t=chart]').addEventListener('click', draw);
+addEventListener('resize', draw);
+
+let count = 0;
+function resetInfo() {
+  count = 0;
+  for (const id of ['i-name', 'i-bat', 'i-maker', 'i-model', 'i-count', 'i-last', 'i-speed', 'i-km', 'i-temp']) $(id).textContent = '—';
+}
+function info(uuid, bytes) {
+  $('i-count').textContent = ++count;
+  $('i-last').textContent = new Date().toLocaleTimeString('pt-BR');
+  const short = uuid.slice(4, 8), text = () => new TextDecoder().decode(bytes).replace(/\0/g, '');
+  if (short === '2a19' && bytes[0] <= 100) {
+    $('i-bat').textContent = bytes[0] + '%';
+    if (!bat.length || bat.at(-1).p !== bytes[0]) addBat(bytes[0], null);
+  }
+  if (short === '2a29') $('i-maker').textContent = text();
+  if (short === '2a24') $('i-model').textContent = text();
+}
+
+const ITEMS = [
+  ['Freios', 'Seguram a roda ao empurrar a scooter'],
+  ['Pneus', 'Calibrados e sem cortes'],
+  ['Guidão e trava', 'Firmes, sem folga'],
+  ['Luzes, setas e buzina', 'Funcionando'],
+  ['Acelerador', 'Volta sozinho ao soltar'],
+  ['Bateria e cabos', 'Carga suficiente, sem fio solto, estufamento ou cheiro de queimado']
+];
+let check = { marks: {}, when: '' };
+try {
+  const saved = JSON.parse(localStorage.getItem('veloster-check'));
+  if (saved && saved.marks) check = saved;
+} catch (e) {}
+function save() { try { localStorage.setItem('veloster-check', JSON.stringify(check)); } catch (e) {} }
+function renderCheck() {
+  $('items').replaceChildren(...ITEMS.map(([name, hint], i) => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = '<p><b></b><small></small></p><div class="opts"><button class="ok">✅ OK</button><button class="bad">⚠️ Problema</button></div>';
+    el.querySelector('b').textContent = name;
+    el.querySelector('small').textContent = hint;
+    for (const b of el.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', check.marks[i] === b.className);
+      b.onclick = () => {
+        check.marks[i] = b.className;
+        check.when = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        save(); renderCheck();
+      };
+    }
+    return el;
+  }));
+  const marks = Object.values(check.marks), bad = marks.filter((m) => m === 'bad').length;
+  $('summary').textContent = bad ? '⚠️ ' + bad + ' problema(s): resolva antes de sair'
+    : marks.length === ITEMS.length ? '✅ Tudo conferido' : marks.length + ' de ' + ITEMS.length + ' conferidos';
+  $('when').textContent = check.when ? 'Última marcação: ' + check.when : 'Nenhuma conferência ainda';
+}
+$('reset').onclick = () => { check = { marks: {}, when: '' }; save(); renderCheck(); };
+renderCheck();
+
+let track = { park: null, tags: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem('scooters-track'));
+  if (saved && Array.isArray(saved.tags)) track = saved;
+} catch (e) {}
+function keep() {
+  try { localStorage.setItem('scooters-track', JSON.stringify(track)); return true; } catch (e) { return false; }
+}
+const mapUrl = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+function toUrl(where) {
+  const m = where.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180) return mapUrl(m[1] + ',' + m[2]);
+  return /^https:\/\/\S+$/i.test(where) ? where : null;
+}
+const open_ = (url) => window.open(url, '_blank', 'noopener');
+function renderTrack() {
+  $('park-open').disabled = !track.park;
+  $('park-info').textContent = track.park ? 'Salvo em ' + track.park.when + ' (precisão de ' + track.park.acc + ' m)' : 'Nenhum local salvo.';
+  $('tags').replaceChildren(...track.tags.map((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'tag';
+    el.innerHTML = '<b></b><small></small><div class="opts"><button>Abrir</button><button>Remover</button></div>';
+    el.querySelector('b').textContent = t.name;
+    el.querySelector('small').textContent = t.where;
+    const [go, del] = el.querySelectorAll('button');
+    go.onclick = () => open_(toUrl(t.where));
+    del.onclick = () => { if (confirm('Remover ' + t.name + '?')) { track.tags.splice(i, 1); keep(); renderTrack(); } };
+    return el;
+  }));
+}
+function savePark(auto) {
+  if (!navigator.geolocation) { $('park-info').textContent = 'Este navegador não tem localização.'; return; }
+  if (!auto) $('park-info').textContent = 'Buscando localização...';
+  navigator.geolocation.getCurrentPosition((p) => {
+    track.park = { q: p.coords.latitude + ',' + p.coords.longitude, acc: Math.round(p.coords.accuracy), when: new Date().toLocaleString('pt-BR') };
+    keep(); renderTrack();
+  }, () => { $('park-info').textContent = 'Não consegui a localização. Ative o GPS e permita o acesso.'; },
+  { enableHighAccuracy: true, timeout: 20000 });
+}
+$('park').onclick = () => savePark(false);
+$('park-open').onclick = () => open_(mapUrl(track.park.q));
+$('tag-add').onclick = () => {
+  const name = $('tag-name').value.trim(), where = $('tag-where').value.trim();
+  if (!name || !toUrl(where)) { $('tag-msg').textContent = 'Informe um nome e um link https ou coordenadas.'; return; }
+  track.tags.push({ name, where });
+  $('tag-msg').textContent = keep() ? 'Tag adicionada.' : 'Adicionada, mas o navegador não deixou salvar.';
+  $('tag-name').value = $('tag-where').value = '';
+  renderTrack();
+};
+renderTrack();
+
+let bat = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('scooters-bat'));
+  if (Array.isArray(saved)) bat = saved;
+} catch (e) {}
+function saveBat() { try { localStorage.setItem('scooters-bat', JSON.stringify(bat)); } catch (e) {} }
+function addBat(p, km) {
+  bat.push({ p, km, t: Date.now() });
+  if (bat.length > 200) bat.shift();
+  saveBat(); drawBat();
+}
+function summary() {
+  if (!bat.length) return 'Nenhuma leitura. Registre antes e depois de cada passeio.';
+  let used = 0, drop = 0, dist = 0;
+  for (let i = 1; i < bat.length; i++) {
+    const a = bat[i - 1], b = bat[i], d = a.p - b.p;
+    if (d < 0) continue; // recarga
+    used += d;
+    if (a.km !== null && b.km !== null && b.km > a.km) { drop += d; dist += b.km - a.km; }
+  }
+  let text = 'Atual: ' + bat.at(-1).p + '% · Consumido: ' + used + '%';
+  if (dist && drop) text += ' · ' + (drop / dist).toFixed(1).replace('.', ',') + '% por km · autonomia estimada: ' + Math.round(bat.at(-1).p * dist / drop) + ' km';
+  return text;
+}
+function drawBat() {
+  $('bat-info').textContent = summary();
+  const c = $('batchart'), w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1;
+  if (!w) return;
+  c.width = w * r; c.height = h * r;
+  const g = c.getContext('2d');
+  g.scale(r, r); g.font = '12px system-ui';
+  for (const v of [0, 50, 100]) {
+    const y = h - 24 - (v / 100) * (h - 38);
+    g.fillStyle = '#23304a'; g.fillRect(42, y, w - 50, 1);
+    g.fillStyle = '#64748b'; g.fillText(v + '%', 6, y + 4);
+  }
+  if (!bat.length) return;
+  const pts = bat.map((e, i) => [42 + (i / Math.max(bat.length - 1, 1)) * (w - 50), h - 24 - (e.p / 100) * (h - 38)]);
+  g.strokeStyle = g.fillStyle = '#22c55e'; g.lineWidth = 2; g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.stroke();
+  for (const [x, y] of pts) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  const day = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  g.fillStyle = '#64748b'; g.fillText(day(bat[0].t), 42, h - 6);
+  if (bat.length > 1) { g.textAlign = 'right'; g.fillText(day(bat.at(-1).t), w - 8, h - 6); }
+}
+$('bat-add').onclick = () => {
+  const p = $('bat-pct').value, km = $('bat-km').value;
+  if (p === '' || +p < 0 || +p > 100 || (km !== '' && +km < 0)) { $('bat-info').textContent = 'Informe a bateria entre 0 e 100.'; return; }
+  addBat(+p, km === '' ? null : +km);
+  $('bat-pct').value = $('bat-km').value = '';
+};
+$('bat-undo').onclick = () => { bat.pop(); saveBat(); drawBat(); };
+$('bat-clear').onclick = () => { if (confirm('Apagar todas as leituras?')) { bat = []; saveBat(); drawBat(); } };
+document.querySelector('nav [data-t=chart]').addEventListener('click', drawBat);
+addEventListener('resize', drawBat);
+drawBat();
+
+// Xiaomi M365: pede leitura dos registradores 0xB0 em diante. Não altera nada.
+const M365_READ = new Uint8Array([0x55, 0xaa, 0x03, 0x20, 0x01, 0xb0, 0x20, 0x0b, 0xff]);
+let rx = [], poll = null, lastReply = 0;
+function m365Data(chunk) {
+  rx.push(...chunk);
+  while (rx.length >= 2) {
+    if (rx[0] !== 0x55 || rx[1] !== 0xaa) { rx.shift(); continue; }
+    if (rx.length < 3 || rx.length < rx[2] + 6) return;
+    const frame = rx.splice(0, rx[2] + 6);
+    const sum = frame.slice(2, -2).reduce((a, b) => a + b, 0) ^ 0xffff;
+    if ((sum & 0xff) !== frame.at(-2) || ((sum >> 8) & 0xff) !== frame.at(-1)) continue;
+    if (frame[3] !== 0x23 || frame[5] !== 0xb0 || frame[2] !== 0x22) continue;
+    const d = new DataView(new Uint8Array(frame.slice(6, -2)).buffer);
+    const pct = d.getUint16(8, true), km = d.getUint32(14, true) / 1000;
+    if (pct > 100) continue;
+    lastReply = Date.now();
+    $('i-bat').textContent = pct + '%';
+    $('i-speed').textContent = (Math.abs(d.getInt16(10, true)) / 1000).toFixed(1).replace('.', ',') + ' km/h';
+    $('i-km').textContent = km.toFixed(1).replace('.', ',') + ' km';
+    $('i-temp').textContent = (d.getInt16(22, true) / 10).toFixed(1).replace('.', ',') + ' °C';
+    if (!bat.length || bat.at(-1).p !== pct) addBat(pct, km);
+  }
+}
+async function startM365(server) {
+  const uuid = (n) => '6e40000' + n + '-b5a3-f393-e0a9-e50e24dcca9e';
+  try {
+    const service = await server.getPrimaryService(uuid(1));
+    const tx = await service.getCharacteristic(uuid(2));
+    const notify = await service.getCharacteristic(uuid(3));
+    notify.addEventListener('characteristicvaluechanged', (e) => m365Data(new Uint8Array(e.target.value.buffer)));
+    await notify.startNotifications();
+    rx = []; lastReply = 0; clearInterval(poll);
+    const started = Date.now();
+    let warned = false;
+    poll = setInterval(async () => {
+      if (!server.connected) { clearInterval(poll); return; }
+      if (!warned && !lastReply && Date.now() - started > 8000) { warned = true; status('Sem resposta: este firmware pode usar criptografia.'); }
+      try { await tx.writeValueWithoutResponse(M365_READ); } catch (e) {}
+    }, 1000);
+  } catch (e) { log('M365: ' + e.message); status('Não parece ser uma Xiaomi M365 compatível.'); }
+}
+
+function ringUpdate() {
+  const t = $('i-bat').textContent, n = parseInt(t, 10);
+  $('ring-v').textContent = t;
+  $('ring').style.setProperty('--p', Number.isNaN(n) ? 0 : n);
+}
+new MutationObserver(ringUpdate).observe($('i-bat'), { childList: true, characterData: true, subtree: true });
+
+function aiMsg(text, me) {
+  const p = document.createElement('p');
+  if (me) p.className = 'me';
+  p.textContent = text;
+  $('ai-msgs').append(p);
+  p.scrollIntoView({ block: 'nearest' });
+  return p;
+}
+function aiContext() {
+  const problems = ITEMS.filter((_, i) => check.marks[i] === 'bad').map((i) => i[0]);
+  return ['Bateria: ' + $('i-bat').textContent, 'Histórico: ' + summary(), 'Velocidade: ' + $('i-speed').textContent,
+    'Km total: ' + $('i-km').textContent, 'Temperatura: ' + $('i-temp').textContent,
+    'Checklist: ' + $('summary').textContent, 'Itens com problema: ' + (problems.join(', ') || 'nenhum marcado')].join('\n');
+}
+$('ai-open').onclick = () => {
+  $('ai').showModal();
+  if (!$('ai-msgs').children.length) aiMsg('Olá! Eu sou a Charlote, sua assistente. Pergunte sobre bateria, manutenção ou segurança. Ex.: minha bateria está durando pouco, o que pode ser?');
+};
+$('ai-close').onclick = () => $('ai').close();
+const NAME = /(?:ch|x)arlot+[ei]?/i;
+function localReply(text) {
+  if (!NAME.test(text)) return null;
+  const rest = text.toLowerCase().replace(NAME, ' ').replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!rest || /^(oi|olá|ola|ei|e aí|e ai|hey|alô|alo)$/.test(rest)) return 'Oi! Estou aqui. Como posso ajudar?';
+  if (/^((oi|olá|ola) )?(como vai( você| voce)?|tudo bem|como (você|voce) (está|esta))$/.test(rest)) return 'Vou bem, obrigada! E a scooter, posso ajudar em algo?';
+  if (/^((oi|olá|ola) )?(bom dia|boa tarde|boa noite)$/.test(rest)) return 'Olá! Como posso ajudar?';
+  return null;
+}
+  // === Oficinas reais próximas (OpenStreetMap) ===
+  function isRepairPlaceIntent(text) {
+    const n = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return /(oficina|borracharia|assistencia tecnica|mecanico|loja de pecas)/.test(n)
+      || /(onde|perto|proxim)\w*.*(consert|arrum|repar|troc|levo|levar)/.test(n)
+      || /(consert|arrum|repar)\w*.*(onde|perto|proxim)/.test(n)
+      || /(pneu|camara|roda).*(fur|rasg|murch)|(fur|rasg)\w*.*(pneu|roda)/.test(n);
+  }
+  function kmBetween(a, b) {
+    const r = Math.PI / 180;
+    const x = (b.lng - a.lng) * r * Math.cos((a.lat + b.lat) * r / 2), y = (b.lat - a.lat) * r;
+    return Math.hypot(x, y) * 6371;
+  }
+  async function showRepairPlaces() {
+    const list = $('ai-msgs');
+    const card = document.createElement('div');
+    card.className = 'card';
+        const title = document.createElement('div');
+    title.textContent = 'Procurando oficinas perto de você...';
+    card.appendChild(title);
+    list.appendChild(card);
+    list.scrollTop = list.scrollHeight;
+    const link = (label, href) => {
+      const a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = label;
+      a.style.cssText = 'display:block;margin-top:8px;padding:10px;border-radius:12px;background:#1e3a8a;color:#fff;text-decoration:none';
+      card.appendChild(a);
+    };
+    let here = null;
+    try {
+      const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }));
+      here = { lat: p.coords.latitude, lng: p.coords.longitude };
+    } catch (e) {}
+    let places = [], failed = false;
+    if (here) {
+      const around = '(around:15000,' + here.lat + ',' + here.lng + ')';
+      const query = '[out:json][timeout:15];(nwr["shop"~"^(motorcycle|motorcycle_repair|bicycle|tyres|scooter)$"]' + around + ';nwr["craft"="electronics_repair"]' + around + ';);out center 60;';
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 18000);
+        const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: query }), signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(res.status);
+        const kinds = { motorcycle: 'Moto', motorcycle_repair: 'Oficina de moto', bicycle: 'Bicicletaria', tyres: 'Pneus', scooter: 'Scooter' };
+        places = (await res.json()).elements
+          .map((el) => {
+            const c = el.center || el, t = el.tags || {};
+            return { name: t.name, kind: kinds[t.shop] || 'Conserto de eletrônicos', lat: c.lat, lng: c.lon, phone: t.phone || t['contact:phone'] };
+          })
+          .filter((x) => x.name && typeof x.lat === 'number')
+          .map((x) => Object.assign(x, { km: kmBetween(here, x) }))
+          .sort((a, b) => a.km - b.km)
+          .slice(0, 5);
+      } catch (e) { failed = true; }
+    }
+    title.textContent = !here ? 'Não consegui sua localização. Ative o GPS e permita o acesso, ou busque no mapa:'
+      : places.length ? 'Locais perto de você. Ligue antes para confirmar se atendem scooter elétrica:'
+      : failed ? 'Não consegui consultar a lista agora. Busque no mapa:'
+      : 'Não achei locais cadastrados em 15 km. Busque no mapa:';
+    for (const x of places) {
+      link(x.name + ' · ' + x.kind + ' · ' + x.km.toFixed(1).replace('.', ',') + ' km',
+        'https://www.google.com/maps/dir/?api=1&destination=' + x.lat + ',' + x.lng);
+      if (x.phone) link('📞 ' + x.phone, 'tel:' + String(x.phone).split(';')[0].replace(/[^\d+]/g, ''));
+    }
+    const at = here ? '/@' + here.lat + ',' + here.lng + ',14z' : '';
+    for (const [label, q] of [['Oficina de scooter elétrica', 'oficina scooter elétrica'], ['Borracharia de moto', 'borracharia de moto']]) {
+      link('🔎 ' + label + ' no Google Maps', 'https://www.google.com/maps/search/' + encodeURIComponent(q) + at);
+    }
+    list.scrollTop = list.scrollHeight;
+  }
+
+async function ask(question) {
+  aiMsg(question, true);
+  if (isRepairPlaceIntent(question)) { await showRepairPlaces(); return 'Veja os locais na tela.'; }
+  const quick = localReply(question);
+  if (quick) { aiMsg(quick); return quick; }
+  $('ai-send').disabled = true;
+  const wait = aiMsg('Charlote está pensando...');
+  try {
+    const res = await fetch('api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, batterySummary: aiContext() }) });
+    if (res.status === 429) throw new Error('Muitas perguntas seguidas. Espere um minuto.');
+    if (res.status === 404) throw new Error('A IA ainda não foi publicada neste site.');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    wait.textContent = data.reply;
+  } catch (err) {
+    wait.textContent = navigator.onLine ? (err.message || 'Não consegui responder.') : 'Sem internet.';
+  }
+  $('ai-send').disabled = false;
+  return wait.textContent;
+}
+$('ai-form').onsubmit = (e) => {
+  e.preventDefault();
+  const question = $('ai-q').value.trim();
+  if (!question || $('ai-send').disabled) return;
+  $('ai-q').value = '';
+  ask(question);
+};
+
+// Voz: só funciona com o app aberto na tela.
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voice = false, rec = null, busy = false;
+function voiceLabel() {
+  $('ai-voice').textContent = voice ? '🎤 Ouvindo "Charlote" (tocar para parar)' : '🎤 Ativar voz';
+  $('ai-voice').setAttribute('aria-pressed', voice);
+  $('ai-open').classList.toggle('listening', voice);
+}
+function listen() {
+  if (!voice || busy || rec || document.hidden) return;
+  rec = new Recognition();
+  rec.lang = 'pt-BR';
+  rec.onresult = async (e) => {
+    const text = e.results[e.results.length - 1][0].transcript.trim();
+    if (busy || !NAME.test(text)) return;
+    busy = true;
+    rec.abort();
+    if (!$('ai').open) $('ai').showModal();
+    await speak(await ask(text));
+    busy = false;
+    listen();
+  };
+  rec.onerror = (e) => {
+    if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) {
+      voice = false; voiceLabel(); aiMsg('Não consegui usar o microfone. Permita o acesso nas configurações do site.');
+    }
+  };
+  rec.onend = () => { rec = null; setTimeout(listen, 600); };
+  try { rec.start(); } catch (e) { rec = null; }
+}
+function speak(text) {
+  return new Promise((done) => {
+    if (!window.speechSynthesis) return done();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR';
+    const timer = setTimeout(done, 60000);
+    u.onend = u.onerror = () => { clearTimeout(timer); done(); };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  });
+}
+$('ai-voice').onclick = () => {
+  if (!Recognition) { aiMsg('Este navegador não reconhece voz. Use o Chrome.'); return; }
+  voice = !voice;
+  voiceLabel();
+  if (voice) listen();
+  else { if (rec) rec.abort(); if (window.speechSynthesis) speechSynthesis.cancel(); }
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (rec) rec.abort(); } else listen();
+});
+
+const nav = document.querySelector('nav');
+function setMenu(open) { nav.classList.toggle('open', open); $('menu').setAttribute('aria-expanded', open); }
+$('menu').onclick = () => setMenu(!nav.classList.contains('open'));
+document.addEventListener('click', (e) => { if (!e.target.closest('#menu')) setMenu(false); });
+
+// Velocímetro pelo GPS do celular
+let watch = null, prev = null, trip = 0, stale = null;
+function onPos(p) {
+  const c = p.coords;
+  if (c.accuracy > 40) { $('gps-info').textContent = 'Sinal de GPS fraco (' + Math.round(c.accuracy) + ' m)'; return; }
+  const now = { lat: c.latitude, lng: c.longitude }, t = p.timestamp;
+  let ms = c.speed;
+  if (prev) {
+    const dt = (t - prev.t) / 1000, m = kmBetween(prev, now) * 1000;
+    if (ms === null && dt > 0) ms = m > c.accuracy / 2 ? m / dt : 0;
+    if (ms > 0.8 && dt < 15) trip += m;
+  }
+  prev = { lat: now.lat, lng: now.lng, t };
+  $('gps-v').textContent = Math.round((ms > 0.5 ? ms : 0) * 3.6);
+  $('gps-info').textContent = 'GPS ativo · percurso: ' + (trip / 1000).toFixed(2).replace('.', ',') + ' km';
+  clearTimeout(stale);
+  stale = setTimeout(() => { $('gps-v').textContent = '0'; }, 6000);
+}
+function startGps() {
+  if (watch !== null || !navigator.geolocation) return;
+  watch = navigator.geolocation.watchPosition(onPos,
+    () => { $('gps-info').textContent = 'Ative o GPS e permita a localização.'; },
+    { enableHighAccuracy: true, maximumAge: 1000 });
+  keepAwake();
+}
+function stopGps() {
+  if (watch !== null) navigator.geolocation.clearWatch(watch);
+  watch = null; prev = null;
+  $('gps-v').textContent = '0';
+}
+
+// Reconexão automática com a última scooter (só em navegadores que permitem)
+let trying = false;
+async function autoConnect() {
+  if (trying || wanted || document.hidden || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  let last = null;
+  try { last = localStorage.getItem('scooters-last'); } catch (e) {}
+  if (!last) return;
+  trying = true;
+  try {
+    const found = (await navigator.bluetooth.getDevices()).find((d) => d.id === last);
+    if (found && !wanted) {
+      device = found;
+      device.ongattserverdisconnected = lost;
+      $('i-name').textContent = device.name || 'sem nome';
+      wanted = true;
+      $('connect').disabled = true;
+      await session();
+    }
+  } catch (e) {
+    wanted = false;
+    $('connect').disabled = false;
+    status('Scooter não encontrada. Vou tentar de novo.');
+  }
+  trying = false;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopGps(); else { startGps(); autoConnect(); }
+});
+if (navigator.bluetooth && navigator.bluetooth.addEventListener) navigator.bluetooth.addEventListener('availabilitychanged', (e) => { if (e.value) autoConnect(); });
+setInterval(autoConnect, 20000);
+startGps();
+autoConnect();
+
+// Religa a voz se ela já estava ativada
+const voiceClick = $('ai-voice').onclick;
+$('ai-voice').onclick = () => { voiceClick(); try { localStorage.setItem('scooters-voice', voice ? '1' : ''); } catch (e) {} };
+try { if (Recognition && localStorage.getItem('scooters-voice') === '1') { voice = true; voiceLabel(); listen(); } } catch (e) {}
+
+function go(tab, id) {
+  document.querySelector('nav [data-t=' + tab + ']').click();
+  scrollTo(0, 0);
+  if (id) $(id).scrollIntoView({ block: 'center' });
+}
+$('q-shop').onclick = () => { $('ai').showModal(); ask('onde consertar minha scooter?'); };
+$('q-park').onclick = () => { go('safe', 'park'); savePark(false); };
+$('q-check').onclick = () => go('safe');
+$('q-graph').onclick = () => go('chart');
+
+// Botão arrastável
+const fab = $('ai-open');
+let drag = null, moved = false, bubbleTimer = null;
+function place(x, y) {
+  x = Math.min(Math.max(8, x), innerWidth - 152); y = Math.min(Math.max(8, y), innerHeight - 134);
+  fab.style.left = x + 'px'; fab.style.top = y + 'px'; fab.style.right = fab.style.bottom = 'auto';
+  $('bubble').hidden = true;
+}
+fab.addEventListener('pointerdown', (e) => {
+  const r = fab.getBoundingClientRect();
+  fab.classList.add('drag'); fab.classList.remove('walking');
+  drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY }; moved = false;
+  fab.setPointerCapture(e.pointerId);
+});
+fab.addEventListener('pointermove', (e) => {
+  if (!drag || (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8)) return;
+  moved = true; place(e.clientX - drag.dx, e.clientY - drag.dy);
+});
+fab.addEventListener('pointerup', () => {
+  drag = null; fab.classList.remove('drag'); pausedUntil = Date.now() + 60000;
+  if (moved) try { localStorage.setItem('scooters-fab', JSON.stringify([fab.offsetLeft, fab.offsetTop])); } catch (e) {}
+});
+fab.addEventListener('pointercancel', () => { drag = null; });
+const openChat = fab.onclick;
+fab.onclick = () => { if (moved) { moved = false; return; } $('bubble').hidden = true; openChat(); };
+try { const p = JSON.parse(localStorage.getItem('scooters-fab')); if (p) place(p[0], p[1]); } catch (e) {}
+addEventListener('resize', () => { if (fab.style.left) place(parseInt(fab.style.left, 10), parseInt(fab.style.top, 10)); });
+
+// Balão de fala
+function say(text) {
+  if ($('ai').open) return;
+  const b = $('bubble'), r = fab.getBoundingClientRect();
+  b.textContent = text; b.hidden = false;
+  b.style.left = Math.max(8, Math.min(r.right - b.offsetWidth, innerWidth - b.offsetWidth - 8)) + 'px';
+  b.style.top = (r.top > 90 ? r.top - b.offsetHeight - 8 : r.bottom + 8) + 'px';
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => { b.hidden = true; }, 6000);
+}
+setTimeout(() => {
+  const marks = Object.keys(check.marks).length;
+  say(marks < ITEMS.length ? 'Oi! Vamos conferir a scooter antes de sair?' : 'Oi! Precisa de ajuda?');
+}, 1500);
+new MutationObserver(() => {
+  const n = parseInt($('i-bat').textContent, 10);
+  if (n <= 20) say('Atenção: bateria em ' + n + '%.');
+}).observe($('i-bat'), { childList: true });
+
+// Comandos que a Charlote executa no app
+function command(text) {
+  const n = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const act = /(abr|mostr|ver|ir para|vai para)/.test(n);
+  const close = (msg) => { setTimeout(() => $('ai').close(), 900); return msg; };
+  if (act && /checklist|seguranca/.test(n)) { go('safe'); return close('Abrindo o checklist.'); }
+  if (act && /grafico/.test(n)) { go('chart'); return close('Abrindo os gráficos.'); }
+  if (act && /diagnostico|registro/.test(n)) { go('tools'); return close('Abrindo o diagnóstico.'); }
+  if (/(salv|marc).*(local|estacion|vaga)|estacionei/.test(n)) { savePark(false); return 'Vou salvar o local onde você está.'; }
+  if (/onde.*(estacionei|deixei)/.test(n)) return track.park ? (go('safe', 'park'), close('Mostrando o local salvo.')) : 'Ainda não há local salvo.';
+  if (/(qual|quanto|minha).*velocidade|velocidade atual/.test(n)) return 'Você está a ' + $('gps-v').textContent + ' km/h pelo GPS.';
+  if (/(quanto|nivel|como esta).*bateria/.test(n)) return $('i-bat').textContent === '—' ? 'Ainda não tenho a leitura da bateria.' : 'A bateria está em ' + $('i-bat').textContent + '.';
+  return null;
+}
+const askAI = ask;
+ask = async function (question) {
+  const clean = question.replace(NAME, ' ');
+  const done = command(clean);
+  if (done) { aiMsg(question, true); aiMsg(done); animate('talking', 1800); return done; }
+  document.body.classList.add('thinking');
+  const answer = await askAI(question);
+  document.body.classList.remove('thinking');
+  animate('talking', Math.min(5000, 800 + (answer || '').length * 30));
+  return answer;
+};
+let animTimer = null;
+function animate(cls, ms) {
+  document.body.classList.add(cls);
+  clearTimeout(animTimer);
+  animTimer = setTimeout(() => document.body.classList.remove(cls), ms);
+}
+
+// Gestos e passeios; ela fica quieta com o chat ou menu abertos e em movimento
+let pausedUntil = 0, turn = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function gesture(name) {
+  fab.classList.remove('g-wave', 'g-jump', 'g-dance', 'g-spin', 'g-wink');
+  void fab.offsetWidth;
+  fab.classList.add('g-' + name);
+  setTimeout(() => fab.classList.remove('g-' + name), 3200);
+}
+function walk() {
+  if (Date.now() < pausedUntil) return;
+  const r = fab.getBoundingClientRect();
+  if (!fab.style.left) { fab.classList.add('drag'); place(r.left, r.top); void fab.offsetWidth; fab.classList.remove('drag'); }
+  const x = r.left > innerWidth / 2 ? 8 : innerWidth - 152;
+  const y = innerHeight * (0.45 + Math.random() * 0.4) - 60;
+  fab.classList.add('walking');
+  fab.classList.toggle('back', x < r.left);
+  place(x, y);
+  setTimeout(() => { fab.classList.remove('walking', 'back'); gesture('wave'); }, 1700);
+}
+const ACTS = [['wave', 'Ei! Estou aqui se precisar.'], ['jump', 'Olha essa empinada! 🏍️'], ['walk', ''], ['wink', 'Que tal conferir os freios?'], ['jump', ''], ['walk', ''], ['spin', 'Toque em mim para conversar!']];
+setInterval(() => {
+  const riding = +$('gps-v').textContent > 5;
+  fab.style.opacity = riding ? '0.4' : '';
+  if (riding || calm.matches || document.hidden || $('ai').open || drag || document.querySelector('nav.open') || document.activeElement.matches('input,select')) return;
+  const [act, line] = ACTS[turn++ % ACTS.length];
+  if (act === 'walk') walk(); else gesture(act);
+  if (line) say(line);
+}, 9000);
+setTimeout(() => gesture('jump'), 1500);
+</script>
+</body>
+</html>
