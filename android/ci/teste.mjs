@@ -1,12 +1,12 @@
 // Abre o app no emulador e confere o que importa, conversando com a página pelo depurador do WebView.
 import { execSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
-const sh = (c) => { try { return execSync('adb ' + c, { encoding: 'utf8', maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return 'ERRO ' + (e.stderr || e.message); } };
+const sh = (c) => { try { return execSync('adb ' + c, { encoding: 'utf8', timeout: 25000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return 'ERRO ' + (e.stderr || e.message); } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const APP = 'br.scooterslist.app', OUT = 'saida'; mkdirSync(OUT, { recursive: true });
 let bad = 0; const lines = [];
-const ok = (name, v, extra = '') => { if (!v) bad++; const l = (v ? 'OK    ' : 'FALHA ') + name + ' ' + extra; lines.push(l); console.log(l); };
-const shot = (n) => writeFileSync(`${OUT}/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7 }));
+const ok = (name, v, extra = '') => { if (!v) bad++; const l = (v ? 'OK    ' : 'FALHA ') + name + ' ' + extra; lines.push(l); console.log(l); writeFileSync(`${OUT}/resultado.txt`, lines.join('\n')); };
+const shot = (n) => { try { writeFileSync(`${OUT}/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7, timeout: 25000 })); } catch (e) { console.log('sem foto', n); } };
 let ws, id = 0; const pend = new Map(), errs = [];
 async function attach() {
   for (let i = 0; i < 40; i++) {

@@ -3,7 +3,10 @@ on:
   push:
     branches: [apk-android]
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
 jobs:
   montar:
     runs-on: ubuntu-latest
@@ -21,13 +24,14 @@ jobs:
         run: |
           gradle --no-daemon :app:assembleDebug :app:assembleRelease :player:assembleDebug
           mkdir -p entrega && cp app/build/outputs/apk/release/*.apk entrega/ && cp $ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar entrega/
-      - uses: actions/upload-artifact@v4
-        with: { name: apk, path: android/entrega }
       - name: Ligar o emulador rápido
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Testar no Android
+        timeout-minutes: 14
+        continue-on-error: true
+        id: teste
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -39,7 +43,16 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r player/build/outputs/apk/debug/player-debug.apk
-            node ci/teste.mjs
-      - uses: actions/upload-artifact@v4
+            timeout 480 node ci/teste.mjs
+      - name: Guardar o resultado no ramo apk-resultado
         if: always()
-        with: { name: teste, path: android/saida, if-no-files-found: ignore }
+        run: |
+          mkdir -p r && cp -r android/entrega/* r/ 2>/dev/null || true
+          cp -r android/saida r/ 2>/dev/null || true
+          echo "${{ github.sha }} teste=${{ steps.teste.outcome }}" > r/origem.txt
+          cd r && git init -q -b apk-resultado && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Resultado de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-resultado
+      - name: Conferir o teste
+        if: steps.teste.outcome != 'success'
+        run: exit 1
