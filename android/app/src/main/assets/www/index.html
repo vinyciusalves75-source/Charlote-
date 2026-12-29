@@ -3291,7 +3291,7 @@ const LAYER_OF = (k) => (k === 'sem' ? 'sem' : k === 'rad' ? 'rad' : 'avi');
 let layers = { sem: true, rad: true, avi: true, ...(read('scooters-layers') || {}) };
 
 // ---- serviços de mapa: 1 pedido por segundo e endereço que dá para trocar pelo site ----
-let SVC = { lugar: 'https://nominatim.openstreetmap.org/search', rota: 'https://valhalla1.openstreetmap.de/route', pontos: 'https://overpass-api.de/api/interpreter', ligado: true };
+let SVC = { lugar: 'https://nominatim.openstreetmap.org/search', rota: 'https://valhalla1.openstreetmap.de/route', pontos: 'https://overpass-api.de/api/interpreter', pontos2: 'https://overpass.private.coffee/api/interpreter', ligado: true };
 fetch(API + 'mapas.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && typeof d.ligado === 'boolean') SVC = { ...SVC, ...d }; }).catch(() => {});
 const lastHit = {};
 async function polite(url, opt, ms = 15000) {
@@ -3331,7 +3331,14 @@ async function findPlaces(q, at) {
   cacheQ.set(key, out);
   return out;
 }
-const overpass = (q, ms) => polite(SVC.pontos, { method: 'POST', body: new URLSearchParams({ data: q }) }, ms || 20000).then((d) => d.elements || []);
+// o servidor público às vezes está cheio: tenta outro e, por fim, o primeiro de novo
+async function overpass(q) {
+  let last;
+  for (const u of [SVC.pontos, SVC.pontos2, SVC.pontos].filter(Boolean)) {
+    try { return (await polite(u, { method: 'POST', body: new URLSearchParams({ data: q }) }, 16000)).elements || []; } catch (e) { last = e; if (!navigator.onLine) break; }
+  }
+  throw last;
+}
 async function nearby(at, filter, km = 15) {
   const els = await overpass('[out:json][timeout:15];(' + filter.map((f) => 'nwr' + f + '(around:' + km * 1000 + ',' + at.lat + ',' + at.lng + ');').join('') + ');out center 60;');
   return els.map((e) => { const c = e.center || e, t = e.tags || {}; return { t, name: t.name || t.operator || t.brand || '', addr: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', '), lat: c.lat, lng: c.lon, phone: t.phone || t['contact:phone'] || t['contact:mobile'] || '' }; })

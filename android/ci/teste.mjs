@@ -115,7 +115,7 @@ try {
     lines.push('INFO  falas ' + (await js('JSON.stringify(__say)'))); la = path[Math.min(k, path.length) - 1][0];
     await js('endNav();fullMap(false)');
   }
-  const of1 = await js("hereNow().then(repairs).then(l=>JSON.stringify(l.slice(0,3).map(x=>[x.name,x.km.toFixed(1)])),e=>'ERRO '+e.message)"); ok('oficinas de verdade', /^\[\[/.test(of1), of1); parado('navegar');
+  const of1 = await js("hereNow().then(repairs).then(l=>JSON.stringify(l.slice(0,3).map(x=>[x.name,x.km.toFixed(1)])),e=>'ERRO '+e.message)"); ok('oficinas de verdade', /^\[\[/.test(of1), of1); const of2 = await js("(()=>{const k=SVC.pontos;SVC.pontos='https://overpass-api.de/nada';return hereNow().then(repairs).then(l=>'reserva '+l.length,e=>'ERRO '+e.message).finally(()=>{SVC.pontos=k})})()"); lines.push('INFO  servidor reserva: ' + of2); parado('navegar');
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
   parado('gps');
