@@ -787,9 +787,10 @@ async function lost() {
 // Tela: sempre ativa, ou o app deixa o celular apagar depois de alguns minutos sem toque
 let scr = { on: true, min: 10 }, scrT = 0, scrOff = null;
 try { scr = { ...scr, ...JSON.parse(localStorage.getItem('scooters-screen')) }; } catch (e) {}
+function letSleep() { if (lock) lock.release().catch(() => {}); else if (NAT) NAT.keepOn(false); lock = null; }
 async function keepAwake() {
   clearTimeout(scrOff);
-  if (!scr.on) scrOff = setTimeout(() => { if (lock) { lock.release().catch(() => {}); lock = null; } }, scr.min * 6e4);
+  if (!scr.on) scrOff = setTimeout(letSleep, scr.min * 6e4);
   if (lock && !lock.released) return;
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
@@ -3022,7 +3023,6 @@ $('ai-talk').onclick = async () => {
 function endTalk() {
   if (!LV) return;
   const me = LV; LV = null; clearInterval(me.tick); if (me.stop) me.stop(); hush(); $('live').hidden = true; busy = false; freeMusic();
-  if (lock && !wanted) { lock.release().catch(() => {}); lock = null; }
   setTimeout(listen, 800);
 }
 $('lv-end').onclick = endTalk;

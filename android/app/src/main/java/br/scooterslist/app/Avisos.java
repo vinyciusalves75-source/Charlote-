@@ -76,7 +76,7 @@ public class Avisos extends BroadcastReceiver {
     PendingIntent open = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class).putExtra("aviso", m[2]), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     Notification.Builder b = new Notification.Builder(c, "charlote").setSmallIcon(R.drawable.ic_note).setColor(0xFFFF2D8A)
         .setLargeIcon(BitmapFactory.decodeResource(c.getResources(), R.drawable.charlote)).setContentTitle(m[0]).setContentText(m[1])
-        .setStyle(new Notification.BigTextStyle().bigText(m[1])).setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true);
+        .setStyle(new Notification.BigTextStyle().bigText(m[1])).setContentIntent(open).setAutoCancel(true).setGroup("charlote");
     if (!m[3].isEmpty()) b.addAction(new Notification.Action.Builder(null, m[3], open).build())
         .addAction(new Notification.Action.Builder(null, "Agora não", PendingIntent.getBroadcast(c, 3, new Intent(c, Avisos.class).setAction(FECHAR), PendingIntent.FLAG_IMMUTABLE)).build());
     nm.notify(ID, b.build());

@@ -86,7 +86,7 @@ try {
 
   // tela sempre ativa ou não
   const kept = () => /KEEP_SCREEN_ON/.test(sh('shell dumpsys window windows').split('Window #').filter((x) => x.includes(APP)).join(''));
-  ok('tela sempre ativa', kept()); await js("setScr({on:false,min:5});lock.release();lock=null"); await wait(1200); ok('tela liberada para apagar', !kept()); await js("setScr({on:true})"); await wait(1200); ok('tela ativa de novo', kept());
+  ok('tela sempre ativa', kept()); const s5 = await js("setScr({on:false,min:5});letSleep();String(lock)+scr.on"); for (let i = 0; i < 10 && kept(); i++) await wait(1000); ok('tela liberada para apagar', !kept(), s5 + ' ' + sh('shell dumpsys window windows').split('\n').filter((x) => /KEEP_SCREEN_ON/.test(x)).join(' ').slice(0, 300)); await js("setScr({on:true})"); await wait(1200); ok('tela ativa de novo', kept());
 
   // GPS com o app aberto e com a tela apagada
   let la = -23.55; const move = async (n) => { for (let i = 0; i < n; i++) { la += 0.00005; geo(la, -46.63); await wait(1000); } };
@@ -119,7 +119,7 @@ try {
   await js("go('config')"); await wait(1200); await js("scrollTo(0,$('voice-list').getBoundingClientRect().top+scrollY-150)"); await wait(1500); shot('8-ajustes');
   await js("go('home');$('ai').showModal();ask('minha moto perdeu força')"); await wait(1500); shot('9-charlote'); await js("$('ai').close()");
   // avisos
-  const nts = () => sh('shell dumpsys notification --noredact').split('NotificationRecord').filter((x) => x.includes('pkg=' + APP) && x.includes('charlote'));
+  const nts = () => sh('shell cmd notification list').split('\n').filter((x) => x.includes('|' + APP + '|7|'));
   await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
   sh('root'); await wait(5000); sh('shell service call notification 1'); sh('shell input keyevent HOME'); await wait(2500);
   const fire = () => sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.AVISO`);

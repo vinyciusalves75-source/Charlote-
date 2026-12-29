@@ -58,7 +58,7 @@ public class TrackService extends Service implements LocationListener {
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
     PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, TrackService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
     Notification n = new Notification.Builder(this, "gps").setSmallIcon(R.drawable.ic_note).setContentTitle("Scooters List")
-        .setContentText("Gravando o percurso pelo GPS").setContentIntent(open).setOngoing(true)
+        .setContentText("Gravando o percurso pelo GPS").setContentIntent(open).setOngoing(true).setGroup("gps")
         .addAction(new Notification.Action.Builder(null, "Parar", stop).build()).build();
     try {
       if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION); else startForeground(1, n);
