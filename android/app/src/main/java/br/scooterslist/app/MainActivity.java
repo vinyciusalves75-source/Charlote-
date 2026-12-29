@@ -61,6 +61,10 @@ public class MainActivity extends Activity {
         if (HOST.equals(r.getUrl().getHost())) return false;
         external(r.getUrl()); return true;
       }
+      // só nos testes: o Android simulado não tem placa de vídeo para os efeitos
+      @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap i) {
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) v.evaluateJavascript("(()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important}';document.documentElement.append(s)})()", null);
+      }
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
     });
     web.setWebChromeClient(new WebChromeClient() {

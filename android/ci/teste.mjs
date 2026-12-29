@@ -69,13 +69,13 @@ try {
   shot('1d-recusa');
   sh(`shell am start -W -n ${PL}/.Main --ez recusa false`); await wait(2000); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2000);
   sh(`shell cmd notification allow_listener ${APP}/${APP}.MediaAccess`); await wait(2500);
-  const m = JSON.parse(await js('NAT.audio()')); ok('mostra a música', m.access && m.media && /Musica 2/.test(m.media.title), JSON.stringify(m.media));
+  const m = JSON.parse(await js('NAT.audio()')); ok('mostra a música', m.access && m.media && /Musica 1/.test(m.media.title), JSON.stringify(m.media));
   await js("$('mus-open').onclick()"); await wait(9000); shot('2-musica');
-  await js("$('ap-next').click()"); await wait(1800); ok('botão próxima', await js("$('ap-t').textContent") === 'Musica 3', await js("$('ap-t').textContent"));
+  await js("$('ap-next').click()"); await wait(1800); ok('botão próxima', await js("$('ap-t').textContent") === 'Musica 2', await js("$('ap-t').textContent"));
   await js("$('mus').close()");
   const say = async (t) => js(`ask(${JSON.stringify(t)})`);
   ok('Charlote pausa', /pausada/.test(await say('pausa a música'))); await wait(1200); ok('  e pausou mesmo', !JSON.parse(await js('NAT.audio()')).media.playing);
-  ok('Charlote diz a música', /Musica 3/.test(await say('que música é essa?')));
+  ok('Charlote diz a música', /Musica 2/.test(await say('que música é essa?')));
   await say('toca música'); await wait(1200); ok('Charlote toca', JSON.parse(await js('NAT.audio()')).media.playing);
   ok('Charlote volume', /30%/.test(await say('volume 30')));
 
