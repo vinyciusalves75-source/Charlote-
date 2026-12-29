@@ -18,7 +18,7 @@ export default async (req) => {
   try {
   const res = await fetch('https://api.fish.audio/v1/tts', {
     method: 'POST', signal: stop,
-    headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', model: process.env.FISH_MODEL || 's3-pro-free' },
+    headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', model: process.env.FISH_MODEL || 's2.1-pro-free' },
     body: JSON.stringify({ text, reference_id: voice, format: 'mp3', latency: process.env.FISH_LATENCY || 'low' })
   });
   if (!res.ok) { console.error(res.status, await res.text()); return reply(502, { error: 'A voz nao respondeu.' }); }
