@@ -1864,10 +1864,11 @@ const speaker = (n) => n.replace(/-(network|local)$/, '');
 function voiceChoices() {
   const home = L('pt-br', 'en-us'), by = new Map();
   let all = voicesNow().filter((v) => v.lang.replace('_', '-').toLowerCase() === home);
+  if (all.some((v) => !v.off)) all = all.filter((v) => !v.off); // só as já instaladas, quando houver
   if (all.some((v) => !/-language$/i.test(v.name))) all = all.filter((v) => !/-language$/i.test(v.name));
   for (const v of all) { const k = speaker(v.name), o = by.get(k) || { hz: 0 }; by.set(k, { v: !o.v || v.net ? v : o.v, hz: Math.max(o.hz, v.hz || 0) }); }
   const list = [...by.values()], women = list.some((x) => x.hz > 0) ? list.filter((x) => x.hz >= 165) : list.filter((x) => fem.test(x.v.name));
-  return (women.length ? women : list).sort((a, b) => Math.abs(a.hz - 215) - Math.abs(b.hz - 215)).map((x) => x.v).slice(0, 5);
+  return (women.length ? women : list).sort((a, b) => Math.abs(a.hz - 215) - Math.abs(b.hz - 215)).map((x) => Object.assign(x.v, { sure: x.hz >= 165 || fem.test(x.v.name) })).slice(0, 5);
 }
 function pickVoice() {
   const list = voiceChoices();
@@ -1890,7 +1891,7 @@ function fillVoices() {
     p.onclick = b.onclick; d.append(b, p); return d;
   };
   $('voice-list').replaceChildren(row('__fish', L('Charlote natural', 'Natural Charlote'), fishOk ? L('Voz própria, usa internet', 'Own voice, uses internet') : L('Falta ativar no site', 'Not activated yet'), fish, '', !fishOk),
-    ...list.map((v, i) => row(speaker(v.name), L('Voz feminina ', 'Female voice ') + (i + 1), v.net ? L('Mais natural com internet, funciona sem', 'More natural online, works offline') : L('Funciona sem internet', 'Works offline'), !fish && cur === v, i ? '' : L('INDICADA', 'BEST'))),
+    ...list.map((v, i) => row(speaker(v.name), (v.sure ? L('Voz feminina ', 'Female voice ') : L('Voz do celular ', 'Phone voice ')) + (i + 1), v.net ? L('Mais natural com internet, funciona sem', 'More natural online, works offline') : L('Funciona sem internet', 'Works offline'), !fish && cur === v, i || !v.sure ? '' : L('INDICADA', 'BEST'))),
     ...(list.length ? [] : [row('', L('Voz do celular', 'Phone voice'), L('Voz padrão do aparelho', 'Default voice'), !fish)]));
   $('lang-sel').value = lang;
   $('v-rate').value = tone.rate; $('v-pitch').value = tone.pitch;
@@ -2430,6 +2431,7 @@ function paintApps() {
   readAudio();
   const m = au.media, a = APPS[pickApp];
   $('hero').classList.toggle('play', !!(m && m.playing));
+  if (m && m.playing) $('ap-msg').textContent = '';
   $('ap-t').textContent = m && m.title ? m.title : NAT ? (au.access ? 'Nada tocando' : a[0]) : 'Abra seu app de música';
   $('ap-a').textContent = m ? [m.artist, m.app].filter(Boolean).join(' · ') : NAT ? (au.access ? 'Toque em um app abaixo' : 'Os botões controlam o app que estiver tocando') : 'O som sai na moto quando ela está conectada';
   $('ap-o').hidden = !NAT; $('ap-o').classList.toggle('off-chip', !motoOn()); $('ap-d').textContent = motoOn() ? 'Som em ' + moto : 'Som no celular';
@@ -2453,7 +2455,7 @@ function startApp(pkg) {
   if (rec) rec.abort();
   if (au.media && au.media.playing && au.media.pkg === pkg) return;
   waitApp = pkg; $('ap-msg').textContent = '';
-  NAT.playApp(pkg, true);
+  NAT.playApp(pkg);
   setTimeout(() => { if (waitApp === pkg) { waitApp = ''; paintApps(); } }, 25000);
 }
 if (NAT) {
