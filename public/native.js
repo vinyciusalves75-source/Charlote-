@@ -17,7 +17,7 @@
   window.natAsk = (k) => { queue = queue.then(async () => { if (N.has(k) || asked.has(k)) return N.has(k); asked.add(k); const p = once('perm'); N.ask(k); await p; return N.has(k); }); return queue; };
 
   // GPS
-  const pos = (j) => ({ timestamp: j.t, coords: { latitude: j.la, longitude: j.lo, accuracy: j.ac, speed: j.sp, altitude: j.al, altitudeAccuracy: j.aa, heading: null } });
+  const pos = (j) => ({ timestamp: j.t, coords: { latitude: j.la, longitude: j.lo, accuracy: j.ac, speed: j.sp, altitude: j.al, altitudeAccuracy: j.aa, speedAccuracy: j.sa, heading: null } });
   window.natPos = pos;
   const watchers = new Map();
   let wid = 0, last = null;

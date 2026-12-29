@@ -457,6 +457,19 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 #ap-open{min-height:42px;margin:0 0 8px;font-size:13px;background:none!important;border:1px solid #ffffff26!important;box-shadow:none!important}#ap-msg{color:#fcd34d!important}
 .off-chip{background:#ffffff14!important;color:#cbd5e1!important}
 #mus.apps>#mu-msg{display:none}
+.her{position:relative;--w:92px}#map-box.full .her{--w:158px}.her>*{position:absolute;left:0;top:0}
+.her b{width:var(--w);height:calc(var(--w)*.9125);margin:calc(var(--w)*-.8) 0 0 calc(var(--w)*-.5);transform-origin:50% 88%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 9px #ff2d8a) drop-shadow(0 7px 7px #0009) saturate(1.2) contrast(1.08) brightness(1.06)}
+.her b svg{display:block;width:100%!important;height:100%!important;transform:none!important;opacity:1!important}.her .eyes{animation:none!important}.her:not(.go) .trail,.her:not(.go) .sparks,.her .sparks{display:none}
+.her u{width:var(--w);height:calc(var(--w)*.36);margin:calc(var(--w)*-.18) 0 0 calc(var(--w)*-.5);border-radius:50%;border:2.5px solid #22d3ee;background:radial-gradient(closest-side,#22d3ee88,#ff2d8a44 70%,transparent);box-shadow:0 0 18px #22d3ee,inset 0 0 14px #22d3ee99}
+.her u+u{background:none;border-color:#ff4fa3;box-shadow:0 0 16px #ff4fa3;animation:hp 2.2s ease-out infinite}
+@keyframes hp{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.her i{display:none;width:0;height:0}.her.go i{display:block}.her i::before{content:'';position:absolute;left:-14px;top:calc(var(--w)*var(--r)*-1 - 22px);width:28px;height:24px;background:linear-gradient(#d9fbff,#0ea5e9);clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)}
+.her:not(.go) .wheel{animation:none!important}
+#ai-open .face{display:none}body.riding #ai-open{width:70px!important;height:70px;opacity:1!important;filter:none!important}body.riding #ai-open .pal{display:none}body.riding #ai-open .face{display:block;width:62px;height:62px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2.5px #fff,0 0 0 5px #ff2d8a,0 6px 18px #000a}
+.tm{padding:12px 16px 16px;border-top:1px solid #ffffff12;transition:opacity .2s}.tm p{margin:0 0 10px;font-size:15px;color:#f1f5f9}.tm.off{opacity:.42}.tm.off button{pointer-events:none}
+.tm div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:#ffffff0d}.tm .four{grid-template-columns:repeat(4,1fr)}
+#t-config .tm button{margin:0;min-height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:#cbd5e1;font-size:14.5px;font-weight:600}#t-config .tm button.on{background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff}
+.hours{border-top:1px solid #ffffff12}.hours .grow{flex:1}.hours select{width:auto!important;min-width:0;margin:0!important}.hours .ate{color:#94a3b8;font-size:14px;margin:0 2px}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -499,6 +512,14 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <label class="sl"><span>Tom<small id="v-pitch-t"></small></span><input type="range" id="v-pitch" min="90" max="130" step="5"></label>
 <button type="button" class="row sw" id="say-toggle" role="switch"><span class="grow"><b>Responder áudio com voz</b><small>Quando você manda uma mensagem de áudio</small></span><i></i></button></div><p class="note" id="voice-note" role="status"></p>
 <h3 class="st">Charlote</h3><div class="set"><button type="button" class="row sw" id="ai-voice" role="switch"><span class="grow"><b>Atender quando eu chamar</b><small>Diga “Oi, Charlote”. Com música tocando, ela para de ouvir para não pausar o som.</small></span><i></i></button><button type="button" class="row sw" id="calm-toggle" role="switch"><b>Passeios e empinadas</b><i></i></button></div>
+<h3 class="st">Tela</h3><div class="set"><button type="button" class="row sw" id="scr-toggle" role="switch"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg><span class="grow"><b>Tela sempre ativa</b><small>Não apaga enquanto o app estiver aberto</small></span><i></i></button>
+<div class="tm" id="scr-box"><p>Apagar depois de</p><div id="scr-min"><button type="button" value="5">5 min</button><button type="button" value="10">10 min</button><button type="button" value="15">15 min</button></div></div></div>
+<p class="note" id="scr-note"></p>
+<div id="ntc" hidden><h3 class="st">Avisos da Charlote</h3><div class="set"><button type="button" class="row sw" id="ntc-toggle" role="switch"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0112 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5a2 2 0 004 0"/></svg><span class="grow"><b>Receber avisos</b><small>Dicas e lembretes sobre a sua scooter</small></span><i></i></button>
+<div class="tm" id="ntc-box"><p>Enviar a cada</p><div class="four" id="ntc-every"><button type="button" value="10">10 min</button><button type="button" value="30">30 min</button><button type="button" value="60">1 hora</button><button type="button" value="180">3 horas</button></div></div>
+<div class="row hours"><span class="grow"><b>Horário dos avisos</b><small>Fora dele, ela fica em silêncio</small></span><select id="ntc-from" aria-label="A partir de"><option value="5">5h</option><option value="6">6h</option><option value="7">7h</option><option value="8">8h</option><option value="9">9h</option><option value="10">10h</option><option value="11">11h</option><option value="12">12h</option></select><span class="ate">às</span><select id="ntc-to" aria-label="Até"><option value="14">14h</option><option value="15">15h</option><option value="16">16h</option><option value="17">17h</option><option value="18">18h</option><option value="19">19h</option><option value="20">20h</option><option value="21">21h</option><option value="22">22h</option><option value="23">23h</option></select></div>
+<button type="button" class="row sw" id="ntc-ride" role="switch"><span class="grow"><b>Silenciar durante o passeio</b><small>Para não tirar a atenção de quem pilota</small></span><i></i></button>
+<button type="button" class="row" id="ntc-test"><b>Ver um exemplo</b><span>›</span></button></div><p class="note" id="ntc-note" role="status"></p></div>
 <h3 class="st">Aplicativo</h3><div class="set">
 <button type="button" class="row" id="open-diag"><b>Diagnóstico da scooter</b><span>›</span></button>
 <button type="button" class="row" id="open-upd"><span class="grow"><b>Procurar atualizações</b><small id="ver-row"></small></span><span>›</span></button>
@@ -513,7 +534,7 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <input id="bat-pct" type="number" inputmode="numeric" min="0" max="100" placeholder="Bateria no painel (%)" style="margin-bottom:8px"><input id="bat-km" type="number" inputmode="decimal" min="0" placeholder="Km total no painel (opcional)" style="margin-bottom:8px"><button id="bat-add" style="margin-bottom:8px">Registrar leitura</button><div class="opts"><button id="bat-undo">Apagar última</button><button id="bat-clear">Apagar tudo</button></div></div><div class="panel"><h2>Gráfico ao vivo</h2><select id="src" aria-label="Fonte"></select><select id="byte" aria-label="Byte"></select><canvas id="chart"></canvas><div id="info">Aguardando dados da scooter.</div></div></section>
 
 <section id="t-log" data-g="tools"><div class="panel"><h2>Registro</h2><div id="log"></div><button id="copy">Copiar registro</button></div></section>
-<button id="ai-open" aria-label="Falar com a Charlote" title="Charlote"><svg class="pal" viewBox="0 -6 160 146" aria-hidden="true"><defs><radialGradient id="gh" cx="0.35" cy="0.28" r="0.8"><stop offset="0" stop-color="#ffb3c7"/><stop offset="0.25" stop-color="#ff2d6f"/><stop offset="0.65" stop-color="#b0105f"/><stop offset="1" stop-color="#3b0a52"/></radialGradient><radialGradient id="gs" cx="0.6" cy="0.4" r="0.7"><stop offset="0" stop-color="#ffe8d9"/><stop offset="0.6" stop-color="#f6bfa0"/><stop offset="1" stop-color="#d98a72"/></radialGradient><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb45c"/><stop offset="0.25" stop-color="#c2501f"/><stop offset="0.65" stop-color="#7a2413"/><stop offset="1" stop-color="#3c0f0c"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa2"/><stop offset="0.3" stop-color="#f0145f"/><stop offset="0.62" stop-color="#8b0f78"/><stop offset="1" stop-color="#2a0a5e"/></linearGradient><linearGradient id="gj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5578"/><stop offset="0.35" stop-color="#1b2036"/><stop offset="1" stop-color="#05060d"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#aab6cf"/><stop offset="0.55" stop-color="#59647f"/><stop offset="1" stop-color="#e8eefc"/></linearGradient><linearGradient id="gv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset="0.5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+<button id="ai-open" aria-label="Falar com a Charlote" title="Charlote"><img class="face" src="charlote-pin.png" alt=""><svg class="pal" viewBox="0 -6 160 146" aria-hidden="true"><defs><radialGradient id="gh" cx="0.35" cy="0.28" r="0.8"><stop offset="0" stop-color="#ffb3c7"/><stop offset="0.25" stop-color="#ff2d6f"/><stop offset="0.65" stop-color="#b0105f"/><stop offset="1" stop-color="#3b0a52"/></radialGradient><radialGradient id="gs" cx="0.6" cy="0.4" r="0.7"><stop offset="0" stop-color="#ffe8d9"/><stop offset="0.6" stop-color="#f6bfa0"/><stop offset="1" stop-color="#d98a72"/></radialGradient><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb45c"/><stop offset="0.25" stop-color="#c2501f"/><stop offset="0.65" stop-color="#7a2413"/><stop offset="1" stop-color="#3c0f0c"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa2"/><stop offset="0.3" stop-color="#f0145f"/><stop offset="0.62" stop-color="#8b0f78"/><stop offset="1" stop-color="#2a0a5e"/></linearGradient><linearGradient id="gj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5578"/><stop offset="0.35" stop-color="#1b2036"/><stop offset="1" stop-color="#05060d"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#aab6cf"/><stop offset="0.55" stop-color="#59647f"/><stop offset="1" stop-color="#e8eefc"/></linearGradient><linearGradient id="gv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset="0.5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
 <ellipse cx="80" cy="131" rx="66" ry="4" fill="#22d3ee" opacity=".22"/>
 <g class="trail" stroke="#67e8f9" stroke-width="2.5" stroke-linecap="round"><path d="M2 76h14M0 88h10M6 64h9"/></g>
 <g class="sparks" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"><path d="M18 128l-12 4M24 131l-7 7M14 121l-12-1"/></g>
@@ -763,16 +784,22 @@ async function lost() {
   if (!wanted) { $('connect').disabled = false; $('disconnect').disabled = true; return; }
   try { await session(); } catch (err) { fail(err); }
 }
+// Tela: sempre ativa, ou o app deixa o celular apagar depois de alguns minutos sem toque
+let scr = { on: true, min: 10 }, scrT = 0, scrOff = null;
+try { scr = { ...scr, ...JSON.parse(localStorage.getItem('scooters-screen')) }; } catch (e) {}
 async function keepAwake() {
+  clearTimeout(scrOff);
+  if (!scr.on) scrOff = setTimeout(() => { if (lock) { lock.release().catch(() => {}); lock = null; } }, scr.min * 6e4);
+  if (lock && !lock.released) return;
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { if (Date.now() - scrT > 2000) { scrT = Date.now(); if (!scr.on || !lock) keepAwake(); } }, { passive: true, capture: true });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && wanted) keepAwake();
+  if (document.visibilityState === 'visible') keepAwake(); else if (NAT) lock = null;
 });
 $('disconnect').onclick = () => {
   if (NAT && motoOn() && !wanted) { NAT.openBluetooth(); return; } // o som é desligado na tela do Android
   wanted = false; stopped = true; // não reconecta sozinho depois de um toque em Desconectar
-  if (lock) { lock.release().catch(() => {}); lock = null; }
   const was = document.body.classList.contains('on');
   if (device) device.gatt.disconnect();
   if (!was) status('Desconectado');
@@ -1074,12 +1101,6 @@ function aiMsg(text, me) {
   p.scrollIntoView({ block: 'nearest' });
   return p;
 }
-function aiContext() {
-  const problems = ITEMS.filter((_, i) => check.marks[i] === 'bad').map((i) => i[0]);
-  return [tripText(), 'Bateria: ' + $('i-bat').textContent, 'Histórico: ' + summary(), 'Velocidade: ' + $('i-speed').textContent,
-    'Km total: ' + $('i-km').textContent, 'Temperatura: ' + $('i-temp').textContent,
-    'Checklist: ' + $('summary').textContent, 'Itens com problema: ' + (problems.join(', ') || 'nenhum marcado')].join('\n');
-}
 let lang = 'pt';
 try { if (localStorage.getItem('scooters-lang') === 'en') lang = 'en'; } catch (e) {}
 const L = (pt, en) => (lang === 'en' ? en : pt);
@@ -1178,12 +1199,13 @@ async function ask(question) {
   $('ai-send').disabled = true;
   const wait = aiMsg(L('Charlote está pensando...', 'Charlote is thinking...'));
   try {
-    const res = await fetch(API + 'api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, history: turns.slice(-8), batterySummary: aiContext(), lang, weather: weather ? weatherText() : '' }) });
+    const res = await fetch(API + 'api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, history: turns.slice(-8), data: await Promise.race([getWeather(), new Promise((r) => setTimeout(r, 4000))]).then(aiContext, aiContext), batterySummary: batteryAnswer('como esta a bateria') + ' ' + riddenText('hoje'), lang }) });
     if (res.status === 429) throw new Error(L('Muitas perguntas seguidas. Espere um minuto.', 'Too many questions. Wait a minute.'));
     if (res.status === 404 || res.status === 503) throw new TypeError();
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
-    wait.textContent = data.reply;
+    const did = (data.actions || []).map((a) => doAction(a.name, a.input)).filter(Boolean).join(' ');
+    wait.textContent = data.reply || did || 'Não consegui fazer isso por aqui.';
   } catch (err) {
     wait.textContent = !navigator.onLine ? L('Sem internet para essa pergunta. Sem ela, ainda ajudo com defeitos, manutenção, bateria e percurso.', 'No internet for that one. Offline I can still help with faults, maintenance, battery and trips.')
       : err instanceof TypeError ? L('Essa eu ainda não sei responder sozinha. Me pergunte sobre a sua moto: um defeito, a bateria, o clima, a manutenção ou o percurso.', 'I cannot answer that on my own yet. Ask me about your bike: a fault, battery, weather, maintenance or your trip.')
@@ -1292,7 +1314,7 @@ $('menu').onclick = () => go('config');
 document.addEventListener('click', (e) => { if (!e.target.closest('#menu')) setMenu(false); });
 
 // Velocímetro pelo GPS do celular
-let watch = null, prev = null, trip = 0, stale = null;
+let watch = null, prev = null, trip = 0, stale = null, speedNow = 0, pin = null;
 window.L_ = window.L && window.L.map ? window.L : null;
 const newTrip = () => ({ d: 0, e: 0, moving: 0, max: 0, pts: [], start: null, bat: null });
 let T = newTrip(), past = [];
@@ -1308,11 +1330,34 @@ const num = (v, d = 0) => v.toFixed(d).replace('.', ',');
 let calib = [];
 try { const c = JSON.parse(localStorage.getItem('scooters-calib')); if (Array.isArray(c)) calib = c; } catch (e) {}
 const START_KM = 45; // autonomia inicial, até o app aprender a da moto
-function usage() {
-  let drop = 0, km = 0;
-  for (const c of calib) { drop += c.drop; km += c.km; }
-  return drop && km ? { per: Math.min(8, Math.max(0.8, drop / km)), n: calib.length } : { per: 100 / START_KM, n: 0 };
+function usageOf(list) {
+  // leituras novas pesam mais; uma muito fora do padrão pesa menos
+  const rate = list.map((c) => c.drop / c.km).sort((a, b) => a - b), mid = rate[rate.length >> 1];
+  const w = list.map((c, i) => 0.85 ** (list.length - 1 - i) * (list.length > 2 && (c.drop / c.km > mid * 1.8 || c.drop / c.km < mid * 0.55) ? 0.25 : 1));
+  let drop = 1, km = START_KM / 100;
+  list.forEach((c, i) => { drop += c.drop * w[i]; km += c.km * w[i]; });
+  const per = Math.min(12, Math.max(0.5, drop / km));
+  // o marcador da moto cai em ritmo diferente cheio, no meio e no fim
+  const band = BANDS.map(([lo, hi]) => {
+    let a = 15, b = 15;
+    list.forEach((c, i) => { if (c.hi === undefined) return; const part = Math.max(0, Math.min(hi, c.hi) - Math.max(lo, c.lo)) * w[i]; a += part * c.drop / c.km / per; b += part; });
+    return Math.min(1.5, Math.max(0.65, a / b));
+  });
+  return { per, band, n: list.length };
 }
+const BANDS = [[0, 30], [30, 60], [60, 100]];
+const usage = () => usageOf(calib);
+// carga que sobra depois de rodar "km"
+function drain(pct, km, u) {
+  for (let i = 2; i >= 0; i--) { const lo = BANDS[i][0], r = u.per * u.band[i]; if (pct <= lo) continue; const s = Math.min(km, (pct - lo) / r); pct -= s * r; km -= s; if (km <= 0) break; }
+  return Math.max(0, pct);
+}
+// carga que havia antes de rodar "km"
+function before(pct, km, u) {
+  for (let i = 0; i < 3; i++) { const hi = BANDS[i][1], r = u.per * u.band[i]; if (pct >= hi) continue; const s = Math.min(km, (hi - pct) / r); pct += s * r; km -= s; if (km <= 0) break; }
+  return pct + Math.max(0, km) * u.per;
+}
+const reach = (pct, u) => BANDS.reduce((a, [lo, hi], i) => a + Math.max(0, Math.min(pct, hi) - lo) / (u.per * u.band[i]), 0);
 // B: bateria informada à mão e o ponto do percurso em que foi informada
 let B = { pct: null, auto: true }, O = { m: 0, e: 0 }; // O: total rodado pelo GPS (metros e esforço)
 try {
@@ -1340,13 +1385,14 @@ function charge() {
   const now = readAuto(), u = usage();
   if (!Number.isNaN(now)) { const from = T.bat !== null && T.bat >= now ? T.bat : now; return { mode: 'auto', from, spent: from - now, left: now, u }; }
   if (B.pct === null) return { mode: 'none', from: null, spent: null, left: null, u };
-  const km = (O.m - B.m0) / 1000, spent = Math.min(B.pct, (O.e - B.e0) / 1000 * u.per);
-  return { mode: 'manual', from: B.pct, spent, left: B.pct - (spent || 0), km, u };
+  const km = (O.m - B.m0) / 1000, left = drain(B.pct, (O.e - B.e0) / 1000, u);
+  return { mode: 'manual', from: B.pct, spent: B.pct - left, left, km, u };
 }
 function tripInfo() {
   const km = T.d / 1000, now = readAuto(), u = usage();
   const real = T.bat !== null && !Number.isNaN(now) && T.bat >= now ? T.bat - now : null;
-  const spent = real !== null && (real > 0 || !u) ? real : Math.min(100, T.e / 1000 * u.per);
+  const at = B.pct === null ? 60 : charge().left;
+  const spent = real !== null && (real > 0 || !u) ? real : Math.min(100, before(at, T.e / 1000, u) - at);
   return { km, spent, real: real !== null && real > 0, avg: T.moving ? km / (T.moving / 3600) : 0, max: T.max * 3.6, min: Math.round(T.moving / 60) };
 }
 let map = null, layer = null, view = 'me', fitted = '';
@@ -1371,17 +1417,39 @@ function drawRoute() {
     window.L_.polyline(line, { color: '#ff0a6c', weight: 6, className: 'glow' }).addTo(layer);
   }
   const all = T.pts.map((p) => [p[0], p[1]]);
+  const her = (at, pts) => {
+    let from = null;
+    for (let i = pts.length - 2; i >= 0 && !from; i--) if (kmBetween({ lat: pts[i][0], lng: pts[i][1] }, { lat: at[0], lng: at[1] }) > 0.012) from = pts[i];
+    const go = !!from && speedNow > 1.2, dx = from ? (at[1] - from[1]) * Math.cos(at[0] * Math.PI / 180) : 1, dy = from ? at[0] - from[0] : 0;
+    const deg = Math.atan2(dx, dy) * 180 / Math.PI, left = dx < -Math.abs(dy) * 0.05, tilt = go ? Math.max(-24, Math.min(24, -Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI)) : 0;
+    if (!pin) pin = window.L_.marker(at, { interactive: false, zIndexOffset: 1000, icon: window.L_.divIcon({ className: 'her', iconSize: [0, 0], html: '<u></u><u></u><i></i><b>' + rider + '</b>' }) }).addTo(map);
+    pin.setLatLng(at);
+    const el = pin.getElement(), arrow = el.querySelector('i');
+    el.classList.toggle('go', go);
+    arrow.style.setProperty('--r', (0.58 + 0.28 * Math.max(0, Math.cos(deg * Math.PI / 180))).toFixed(2)); arrow.style.transform = 'rotate(' + deg.toFixed(0) + 'deg)';
+    el.querySelector('b').style.transform = 'scaleX(' + (left ? -1 : 1) + ') rotate(' + tilt.toFixed(0) + 'deg)';
+  };
   const dot = (at, color, text) => window.L_.circleMarker(at, { radius: 7, color: '#fff', weight: 3, fillColor: color, fillOpacity: 1 }).bindTooltip(text).addTo(layer);
-  if (all.length) { dot(all[0], '#22c55e', 'Início'); dot(all.at(-1), '#e11d74', 'Você'); }
-  else if (prev) dot([prev.lat, prev.lng], '#3b82f6', 'Você');
+  if (all.length) { dot(all[0], '#22c55e', 'Início'); her(all.at(-1), all); }
+  else if (prev) her([prev.lat, prev.lng], []);
+  else if (pin) { pin.remove(); pin = null; }
   const key = view + all.length + (prev ? 'p' : '') + box.clientHeight;
   if (key === fitted) return;
   fitted = key;
   if (view === 'br') map.fitBounds([[-33.8, -74], [5.3, -34.8]], { animate: false });
-  else if (all.length > 1) map.fitBounds(all, { paddingTopLeft: [24, 58], paddingBottomRight: [84, 26], maxZoom: 17, animate: false });
+  else if (all.length > 1 && $('map-box').classList.contains('full')) map.setView(all.at(-1), 17, { animate: false });
+  else if (all.length > 1) map.fitBounds(all, { paddingTopLeft: [54, 150], paddingBottomRight: [60, 30], maxZoom: 17, animate: false });
   else if (all.length || prev) map.setView(all[0] || [prev.lat, prev.lng], 16, { animate: false });
   else map.fitBounds([[-33.8, -74], [5.3, -34.8]], { animate: false });
 }
+
+let riderSvg = $('ai-open').querySelector('svg').outerHTML;
+{ const t = document.createElement('div'); t.innerHTML = riderSvg; const q = (x) => t.querySelector(x);
+  q('.eyes').innerHTML = '<g><ellipse cx="91.300" cy="25.200" rx="4.500" ry="4.200" fill="#fff"/><circle cx="92.200" cy="25.500" r="3.300" fill="#0b8f8f"/><path d="M89.600 26.800a3 3 0 005.200 0q-2.600 1.200-5.200 0z" fill="#8ffff0"/><circle cx="92.300" cy="25.400" r="1.600" fill="#031216"/><circle cx="93.500" cy="24" r="1.150" fill="#fff"/></g><g class="eyer"><ellipse cx="103.500" cy="25.200" rx="3.900" ry="4.100" fill="#fff"/><circle cx="104.200" cy="25.500" r="3.050" fill="#0b8f8f"/><path d="M101.900 26.800a3 3 0 004.700 0q-2.300 1.200-4.700 0z" fill="#8ffff0"/><circle cx="104.300" cy="25.400" r="1.500" fill="#031216"/><circle cx="105.400" cy="24" r="1.050" fill="#fff"/></g><path d="M86.300 23.800q4.600-5 10 -.2M86.800 22.800l-2.200-1.500M88.600 21.300l-1.500-2M99.400 23.600q4-4.600 8.100.2M106.900 22.600l1.700-1.500" fill="none" stroke="#2a0d0a" stroke-width="1.350" stroke-linecap="round"/>';
+  q('.mouth').outerHTML = '<path d="M91.500 34.800q4.500 1.500 9.300 0-.6 5-4.600 5t-4.700-5z" fill="#c2184f"/><path d="M92.500 35.300q3.800 1.100 7.300 0-.6 1.900-3.600 1.900t-3.700-1.900z" fill="#fff"/>';
+  q('.visor').setAttribute('style', 'fill:none;opacity:1;animation:none'); t.querySelectorAll('ellipse').forEach((e) => { if (e.getAttribute('cy') === '131') e.remove(); if (e.getAttribute('fill') === '#ff5d7a') e.setAttribute('opacity', '.6'); });
+  riderSvg = t.innerHTML; }
+const rider = riderSvg.replace(/id="(\w+)"/g, 'id="mp$1"').replace(/url\(#(\w+)\)/g, 'url(#mp$1)');
 function setView(v) { view = v; fitted = ''; $('map-me').classList.toggle('on', v === 'me'); $('map-br').classList.toggle('on', v === 'br'); drawRoute(); }
 $('more-open').onclick = () => $('more').showModal();
 $('more-close').onclick = () => $('more').close();
@@ -1398,6 +1466,7 @@ $('map-full').onclick = () => {
 };
 $('map-me').classList.add('on');
 function paintTrip() {
+  document.body.classList.toggle('riding', T.d >= 50);
   const t = tripInfo();
   $('tr-km').textContent = num(t.km, 2);
   $('tr-time').textContent = t.min + ' min';
@@ -1442,11 +1511,11 @@ $('b-auto').onclick = () => { B.auto = !B.auto; keepB(); paintTrip(); };
 function lesson(pct) {
   if (B.pct === null || pct >= B.pct) return null;
   const drop = B.ap - pct, km = (O.e - B.ae) / 1000;
-  return drop >= 3 && km >= 1 ? { drop, km } : null;
+  return drop >= 3 && km >= 1 ? { drop, km, hi: B.ap, lo: pct } : null;
 }
 function setBase(pct) {
   const l = lesson(pct), charged = B.pct === null || pct >= B.pct;
-  if (l) { calib = [...calib, l].slice(-6); try { localStorage.setItem('scooters-calib', JSON.stringify(calib)); } catch (e) {} }
+  if (l) { calib = [...calib, l].slice(-12); try { localStorage.setItem('scooters-calib', JSON.stringify(calib)); } catch (e) {} }
   if (l || charged) { B.ap = pct; B.ae = O.e; B.am = O.m; }
   B.pct = pct; B.m0 = O.m; B.e0 = O.e; keepB(); paintTrip();
 }
@@ -1455,15 +1524,15 @@ function paintGps() {
   $('g-t').textContent = known ? 'GPS desde ' + B.ap + '%' : 'GPS';
   $('g-km').textContent = num(km, 1);
   $('g-use').textContent = known ? '~' + Math.round(B.ap - charge().left) + '%' : '—';
-  $('g-range').textContent = '~' + Math.round(100 / u.per);
+  $('g-range').textContent = '~' + Math.round(reach(100, u));
   const l = touched ? lesson(v) : null;
   $('g-tip').className = l ? 'good' : '';
-  $('g-tip').textContent = l ? '✓ Com ' + v + '%, o cálculo passa a usar cerca de ' + Math.round(100 / Math.min(8, Math.max(0.8, (l.drop + calib.reduce((a, c) => a + c.drop, 0)) / (l.km + calib.reduce((a, c) => a + c.km, 0))))) + ' km por carga.'
+  $('g-tip').textContent = l ? '✓ Com ' + v + '%, o cálculo passa a usar cerca de ' + Math.round(reach(100, usageOf([...calib, l].slice(-12)))) + ' km por carga.'
     : u.n ? 'Já ajustado ' + u.n + (u.n === 1 ? ' vez' : ' vezes') + ' com a sua moto.' : 'Depois de rodar, diga quanto a moto marca. O app compara com o GPS e se corrige.';
 }
 $('b-save').onclick = () => { if (touched && $('tr-start').value !== '') setBase(Math.min(100, Math.max(0, +$('tr-start').value))); $('batt').close(); };
 // Esforço em "metros equivalentes": vento cresce com a velocidade e subida pesa muito
-let alt = null, ref = null;
+let alt = null, ref = null, kv = 0;
 function effort(m, v, c) {
   let climb = 0;
   if (c && typeof c.altitude === 'number' && c.altitudeAccuracy > 0 && c.altitudeAccuracy <= 12) {
@@ -1471,17 +1540,21 @@ function effort(m, v, c) {
     if (ref === null || ref - alt > 4) ref = alt;
     else if (alt - ref > 4) { climb = Math.min(alt - ref, 12); ref = alt; }
   }
-  return m * (22 + 0.42 * Math.min(v, 20) ** 2) / 42.3 + climb * 34;
+  // cada arrancada também gasta: conta só o ganho real de velocidade
+  let push = 0;
+  if (v < kv) kv = v; else if (v - kv > 1) { push = Math.min(v, 20) ** 2 - Math.min(kv, 20) ** 2; kv = v; }
+  return m * (22 + 0.42 * Math.min(v, 20) ** 2) / 45 + climb * 34 + push * 0.45;
 }
 function addMove(m, v, c, dt) {
   const now2 = fixAt || Date.now();
   const e = effort(m, v, c);
   T.last = now2; T.d += m; T.e += e; O.m += m; O.e += e; T.moving += dt; if (!bulk) keepB();
 }
-function trackPoint(now, m, dt, ms, fresh, c) {
-  if (ms > 0.8 && dt > 0 && dt < 15) { addMove(Math.min(m, ms * dt * 1.3 + 3), ms, c, dt); if (ms < 40) T.max = Math.max(T.max, ms); }
+function trackPoint(now, d, dt, ms, fresh, c, draw = true) {
+  if (d > 0 && dt > 0) addMove(d, ms, c, dt);
+  if (ms > 0.8 && ms < 40 && prev && prev.v !== undefined) T.max = Math.max(T.max, Math.min(ms, prev.v)); // duas leituras seguidas: ignora pico falso
   const last = T.pts.at(-1);
-  if (ms > 0.8 && (!last || kmBetween({ lat: last[0], lng: last[1] }, now) > 0.008)) {
+  if (draw && ms > 0.8 && (!last || kmBetween({ lat: last[0], lng: last[1] }, now) > 0.008)) {
     T.pts.push([+now.lat.toFixed(6), +now.lng.toFixed(6), fresh ? 1 : 0]);
     T.start = T.start || fixAt || Date.now();
     const b = parseInt($('i-bat').textContent, 10);
@@ -1630,30 +1703,57 @@ paintTrip();
 let lastFix = null;
 function bridge(now, t, from, ms, c) {
   const dt = (t - from.t) / 1000, m = kmBetween(from, now) * 1000, v = m / dt;
-  if (dt > 0 && dt < 900 && m > 80 && v > 1.5 && v < 20) addMove(m, v, null, dt);
-  ref = alt = null;
-  trackPoint(now, 0, 0, Math.max(ms || 0, m > 80 ? 1 : 0), true, c);
+  if (dt > 0 && dt < 900 && m > 30 && v > 1.2 && v < 33) {
+    const run = ms > 1 && from.v > 1 && dt < 120 ? (ms + from.v) / 2 * dt : m * 1.1; // a rua faz curvas: a linha reta conta de menos
+    addMove(Math.min(Math.max(run, m), m * 1.3), v, null, dt);
+  }
+  ref = alt = null; kv = v;
+  trackPoint(now, 0, 0, Math.max(ms || 0, m > 30 ? 1 : 0), true, c);
 }
-let fixAt = 0;
+let fixAt = 0, anchor = null, look = null;
+// metros rodados entre duas leituras. A velocidade do satélite é bem mais exata que a posição.
+function step(now, t, dt, m, ms, c) {
+  if (ms === null) { // aparelho sem velocidade: espera andar mais que o erro do GPS
+    if (!anchor || t - anchor.t > 3e4) anchor = { ...prev };
+    const d = kmBetween(anchor, now) * 1000, s = (t - anchor.t) / 1000;
+    if (d <= Math.max(12, c.accuracy) || d / s > 33) return { d: 0, dt: 0, v: s > 6 ? 0 : prev.v || 0 };
+    anchor = { ...now, t };
+    return { d, dt: s, v: d / s };
+  }
+  const v0 = prev.v === undefined ? ms : prev.v;
+  if (ms > 0.6 || v0 > 0.6) {
+    look = null;
+    const run = (v0 + ms) / 2 * dt;
+    return { d: dt > 4 ? Math.min(Math.max(run, m), m * 1.35 + 5) : run, dt, v: ms };
+  }
+  // alguns celulares travam a velocidade em zero: confere pela posição
+  if (!look || t - look.t > 2e4) look = { ...now, t };
+  const d = kmBetween(look, now) * 1000, s = (t - look.t) / 1000;
+  if (d > 22 && c.accuracy <= 12 && s > 0 && d / s < 33) { look = { ...now, t }; return { d, dt: s, v: d / s }; }
+  return { d: 0, dt: 0, v: ms };
+}
 function onPos(p) {
-  fixAt = p.timestamp;
-  const c = p.coords;
+  const c = p.coords, t = p.timestamp;
   if (c.accuracy > 40) { $('gps-info').textContent = 'Sinal de GPS fraco (' + Math.round(c.accuracy) + ' m)'; return; }
-  const now = { lat: c.latitude, lng: c.longitude }, t = p.timestamp;
-  let ms = c.speed;
+  if (prev && t <= prev.t) return; // leitura repetida ou fora de ordem
+  fixAt = t;
+  const now = { lat: c.latitude, lng: c.longitude };
+  const raw = typeof c.speed === 'number' && !(c.speedAccuracy > 3) ? Math.max(0, c.speed) : null;
+  let ms = raw; // === 'number' && !(c.speedAccuracy > 3) ? Math.max(0, c.speed) : null;
   if (prev) {
     const dt = (t - prev.t) / 1000, m = kmBetween(prev, now) * 1000;
-    if (ms === null && dt > 0) ms = m > c.accuracy ? m / dt : 0;
-    if (dt < 15) trackPoint(now, m, dt, ms, false, c); else bridge(now, t, prev, ms, c);
+    if (dt < 15) { const x = step(now, t, dt, m, ms, c); ms = x.v; trackPoint(now, x.d, x.dt, ms, false, c, c.accuracy <= 25 && m < ms * dt * 3 + 30); }
+    else { bridge(now, t, prev, ms, c); if (ms === null) ms = m / dt < 33 ? m / dt : 0; anchor = look = null; }
   } else if (lastFix) bridge(now, t, lastFix, ms, c);
   else if (ms > 0.8) trackPoint(now, 0, 0, ms, true, c);
   const first = !prev;
-  prev = lastFix = { lat: now.lat, lng: now.lng, t };
+  prev = lastFix = { lat: now.lat, lng: now.lng, t, v: raw === null ? ms || 0 : raw };
+  speedNow = ms || 0;
   if (first && !bulk) drawRoute();
   $('gps-v').textContent = Math.round((ms > 0.5 ? ms : 0) * 3.6);
   $('gps-info').textContent = 'GPS ativo';
   clearTimeout(stale);
-  stale = setTimeout(() => { $('gps-v').textContent = '0'; }, 6000);
+  stale = setTimeout(() => { $('gps-v').textContent = '0'; speedNow = 0; drawRoute(); }, 6000);
 }
 // APK: recebe de uma vez o caminho gravado com a tela apagada
 let bulk = false;
@@ -1780,16 +1880,9 @@ new MutationObserver(() => {
 
 // Comandos que a Charlote executa no app
 function command(text) {
-  const n = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const act = /(abr|mostr|ver|ir para|vai para)/.test(n);
-  const close = (msg) => { setTimeout(() => $('ai').close(), 900); return msg; };
-  if (act && /checklist|seguranca/.test(n)) { go('check'); return close('Abrindo o checklist.'); }
-  if (act && /grafico/.test(n)) { go('chart'); return close('Abrindo os gráficos.'); }
-  if (act && /diagnostico|registro/.test(n)) { go('tools'); return close('Abrindo o diagnóstico.'); }
-  if (/onde.*(estacionei|deixei)/.test(n)) return track.park ? (go('park'), close('Mostrando o local salvo.')) : 'Ainda não há local salvo.';
-  if (/(salv|marc).*(local|estacion|vaga)|estacionei/.test(n)) { savePark(false); return 'Vou salvar o local onde você está.'; }
-  if (/(qual|quanto|minha).*velocidade|velocidade atual/.test(n)) return 'Você está a ' + $('gps-v').textContent + ' km/h pelo GPS.';
-  if (/(quanto|nivel|como esta).*bateria/.test(n)) return $('i-bat').textContent === '—' ? 'Ainda não tenho a leitura da bateria.' : 'A bateria está em ' + $('i-bat').textContent + '.';
+  const n = flat(text);
+  if (/\b(salv[ae]\w*|marc[ae]\w*)\b.*\b(local|lugar|vaga|onde (parei|estacionei))|^\W*(ja )?estacionei\W*$/.test(n)) { savePark(false); return L('Vou salvar o local onde você está.', 'Saving where you are now.'); }
+  if (/(qual|quanto).*velocidade|velocidade (atual|agora)/.test(n) && !/max|media|maior|limite|permitid|ontem|hoje|semana|mes/.test(n)) return L('Você está a ', 'You are at ') + $('gps-v').textContent + L(' km/h pelo GPS.', ' km/h by GPS.');
   return null;
 }
 const askAI = ask;
@@ -1835,7 +1928,7 @@ const ACTS = [['wave', 'Ei! Estou aqui se precisar.'], ['jump', 'Olha essa empin
 setInterval(() => {
   const riding = +$('gps-v').textContent > 5;
   fab.style.opacity = riding ? '0.4' : '';
-  if (riding || calm.matches || quiet || !$('gate').hidden || document.hidden || $('ai').open || $('more').open || $('batt').open || $('mus').open || $('con').open || document.body.classList.contains('map-open') || drag || document.querySelector('nav.open') || document.activeElement.matches('input,select')) return;
+  if (riding || document.body.classList.contains('riding') || calm.matches || quiet || !$('gate').hidden || document.hidden || $('ai').open || $('more').open || $('batt').open || $('mus').open || $('con').open || document.body.classList.contains('map-open') || drag || document.querySelector('nav.open') || document.activeElement.matches('input,select')) return;
   const [act, line] = ACTS[turn++ % ACTS.length];
   if (act === 'walk') walk(); else gesture(act);
   if (line) say(lang === 'en' ? { 'Ei! Estou aqui se precisar.': 'Hey! I am here if you need me.', 'Olha essa empinada! 🏍️': 'Check out this wheelie! 🏍️', 'Que tal conferir os freios?': 'How about checking the brakes?' }[line] || 'Tap me to chat!' : line);
@@ -1879,7 +1972,19 @@ function pickVoice() {
 function wantsFish() {
   try { const v = localStorage.getItem('scooters-voz-' + lang); return v === null || v === '__fish'; } catch (e) { return true; }
 }
-fetch(API + 'api/voz').then((r) => (r.ok ? r.json() : null)).then((d) => { fishOk = !!(d && d.ready); fillVoices(); $('voice-note').textContent = fishOk ? L('O texto que ela fala é enviado ao Fish Audio.', 'The text she speaks is sent to Fish Audio.') : ''; }).catch(() => {});
+let fishAt = 0;
+// Confere a voz natural sempre que o app volta, até ela responder que está pronta
+function checkFish() {
+  if (fishOk || document.hidden || Date.now() - fishAt < 8000) return;
+  fishAt = Date.now();
+  fetch(API + 'api/voz', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    fishOk = !!(d && d.ready); fillVoices();
+    if (fishOk) $('voice-note').textContent = L('Na voz natural, o texto que ela fala é enviado ao Fish Audio.', 'With the natural voice, the text she speaks is sent to Fish Audio.');
+  }).catch(() => {});
+}
+checkFish();
+document.addEventListener('visibilitychange', checkFish);
+for (const id of ['menu', 'ai-open']) $(id).addEventListener('click', checkFish);
 function fillVoices() {
   const fish = fishOk && wantsFish(), cur = pickVoice(), list = voiceChoices();
   const HELLO = L('Oi! Eu sou a Charlote. Vamos rodar juntas?', "Hi! I'm Charlote. Shall we ride together?");
@@ -1914,12 +2019,16 @@ const sky = (code) => SKY.find((x) => code <= x[0]) || SKY[1];
 async function getWeather() {
   if (weather && Date.now() - weather.at < 9e5) return weather;
   try {
-    const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 10000, maximumAge: 600000 }));
-    const q = new URLSearchParams({ latitude: p.coords.latitude.toFixed(2), longitude: p.coords.longitude.toFixed(2), current: 'temperature_2m,precipitation,weather_code,wind_speed_10m', hourly: 'precipitation_probability', forecast_hours: '6', timezone: 'auto' });
+    const known = prev || read('scooters-place');
+    const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: known ? 3000 : 10000, maximumAge: 600000 })).catch((e) => { if (!known) throw e; return { coords: { latitude: known.lat, longitude: known.lng } }; });
+    write('scooters-place', { lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2) });
+    const q = new URLSearchParams({ latitude: p.coords.latitude.toFixed(2), longitude: p.coords.longitude.toFixed(2), current: 'temperature_2m,precipitation,weather_code,wind_speed_10m', hourly: 'precipitation_probability,temperature_2m', daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max', forecast_days: '7', forecast_hours: '48', timezone: 'auto' });
     const res = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: AbortSignal.timeout(12000) });
     if (!res.ok) throw new Error(res.status);
-    const d = await res.json(), c = d.current;
-    weather = { at: Date.now(), temp: Math.round(c.temperature_2m), wind: Math.round(c.wind_speed_10m), rain: c.precipitation, code: c.weather_code, chance: Math.max(0, ...((d.hourly || {}).precipitation_probability || []).map(Number)), hours: ((d.hourly || {}).time || []).map((t, i) => [String(t).slice(11, 13) + 'h', Number(d.hourly.precipitation_probability[i]) || 0]) };
+    const d = await res.json(), c = d.current, hh = d.hourly || {}, dd = d.daily || {}, pr = (hh.precipitation_probability || []).slice(0, 6);
+    weather = { at: Date.now(), temp: Math.round(c.temperature_2m), wind: Math.round(c.wind_speed_10m), rain: c.precipitation, code: c.weather_code, chance: Math.max(0, ...pr.map(Number)), hours: (hh.time || []).slice(0, 6).map((t, i) => [String(t).slice(11, 13) + 'h', Number(pr[i]) || 0]), at0: { lat: p.coords.latitude, lng: p.coords.longitude },
+      h48: (hh.time || []).map((t, i) => ({ data: String(t).slice(0, 10), h: +String(t).slice(11, 13), temp: Math.round((hh.temperature_2m || [])[i]), chuva_pct: Number((hh.precipitation_probability || [])[i]) || 0 })),
+      days: (dd.time || []).map((t, i) => { const [y, m, x] = String(t).split('-').map(Number), w = new Date(y, m - 1, x); return { data: t, nome: (i === 0 ? 'hoje' : i === 1 ? 'amanhã' : w.toLocaleDateString('pt-BR', { weekday: 'long' })) + (i > 1 ? ', ' + String(x).padStart(2, '0') + '/' + String(m).padStart(2, '0') : ''), min: Math.round(dd.temperature_2m_min[i]), max: Math.round(dd.temperature_2m_max[i]), ceu: sky(dd.weather_code[i])[2], chuva_pct: Number(dd.precipitation_probability_max[i]) || 0, vento_kmh: Math.round(dd.wind_speed_10m_max[i]) }; }) };
   } catch (e) { weather = null; }
   paintWeather();
   return weather;
@@ -2058,6 +2167,205 @@ function showReady() {
   follow(c, [[L('✅ Abrir checklist', '✅ Open checklist'), () => { $('ai').close(); go('check'); }], [L('⛅ Ver clima', '⛅ See weather'), () => ask(L('como está o clima?', "how's the weather?"))]]);
   return title + '.';
 }
+// ===== Leitura do app: números exatos, calculados aqui e não pela IA =====
+const flat = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const DAY0 = (d = new Date(), plus = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + plus);
+const MONTHS = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const WEEK = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+const dm = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const wd = (t) => new Date(t).toLocaleDateString('pt-BR', { weekday: 'long' });
+// rotas salvas mais o percurso que está sendo feito agora
+function rides() {
+  const list = routes.map((r) => ({ start: r.start, end: r.end, m: r.m, moving: r.moving, max: r.max, spent: r.spent }));
+  if (T.d >= 50 && T.start) list.push({ start: T.start, end: T.last || Date.now(), m: T.d, moving: T.moving, max: T.max, spent: tripInfo().spent, now: true });
+  return list.sort((a, b) => a.start - b.start);
+}
+function total(list) {
+  const t = list.reduce((a, r) => ({ m: a.m + r.m, s: a.s + r.moving, b: a.b + (r.spent || 0), top: Math.max(a.top, r.max || 0) }), { m: 0, s: 0, b: 0, top: 0 });
+  return { rotas: list.length, km: +(t.m / 1000).toFixed(1), minutos: Math.round(t.s / 60), media_kmh: t.s ? Math.round(t.m / t.s * 3.6) : 0, maxima_kmh: Math.round(t.top * 3.6), bateria_pct: Math.round(t.b) };
+}
+// Entende "ontem", "semana passada", "dia 20", "em novembro", "últimos 7 dias"...
+function rangeOf(n) {
+  const now = new Date(), d0 = DAY0(), mk = (from, to, label) => ({ from: +from, to: +to, label });
+  const mon = DAY0(now, -((now.getDay() + 6) % 7)), y = now.getFullYear(), m = now.getMonth();
+  let x;
+  if (/\banteontem\b/.test(n)) return mk(DAY0(now, -2), DAY0(now, -1), 'Anteontem');
+  if (/\bontem\b|\byesterday\b/.test(n)) return mk(DAY0(now, -1), d0, L('Ontem', 'Yesterday'));
+  if (/\bhoje\b|\btoday\b/.test(n)) return mk(d0, DAY0(now, 1), L('Hoje', 'Today'));
+  if ((x = n.match(/ultim[oa]s (\d{1,3}) (dia|semana|mes)/))) { const k = +x[1] * { dia: 1, semana: 7, mes: 30 }[x[2]]; return mk(DAY0(now, 1 - k), DAY0(now, 1), 'Nos últimos ' + k + ' dias'); }
+  if (/semana passada|ultima semana|last week/.test(n)) return mk(DAY0(mon, -7), mon, L('Na semana passada', 'Last week'));
+  if (/semana|this week/.test(n)) return mk(mon, DAY0(now, 1), L('Nesta semana', 'This week'));
+  if (/mes passado|ultimo mes|last month/.test(n)) return mk(new Date(y, m - 1, 1), new Date(y, m, 1), L('No mês passado', 'Last month'));
+  if (/\bmes\b|this month/.test(n)) return mk(new Date(y, m, 1), DAY0(now, 1), L('Neste mês', 'This month'));
+  if (/ano passado|last year/.test(n)) return mk(new Date(y - 1, 0, 1), new Date(y, 0, 1), L('No ano passado', 'Last year'));
+  if (/\bano\b|this year/.test(n)) return mk(new Date(y, 0, 1), DAY0(now, 1), L('Neste ano', 'This year'));
+  const name = MONTHS.findIndex((k) => new RegExp('\\b' + k + '\\b').test(n));
+  if ((x = n.match(/\bdia (\d{1,2})(?:\/(\d{1,2}))?\b/) || n.match(/\b(\d{1,2})\/(\d{1,2})\b/) || (name >= 0 && n.match(/\b(\d{1,2}) de /))) && +x[1] >= 1 && +x[1] <= 31) {
+    let mm = x[2] ? +x[2] - 1 : name >= 0 ? name : m, yy = y;
+    let d = new Date(yy, mm, +x[1]);
+    if (d > now) d = x[2] || name >= 0 ? new Date(yy - 1, mm, +x[1]) : new Date(yy, mm - 1, +x[1]);
+    if (d.getDate() === +x[1]) return mk(d, DAY0(d, 1), 'No dia ' + dm(d));
+  }
+  if (name >= 0) { const yy = name > m ? y - 1 : y; return mk(new Date(yy, name, 1), new Date(yy, name + 1, 1), 'Em ' + new Date(yy, name, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })); }
+  const w = WEEK.findIndex((k) => new RegExp('\\b' + k + '\\b').test(n));
+  if (w >= 0) { const d = DAY0(now, -((now.getDay() - w + 7) % 7)); return mk(d, DAY0(d, 1), (w === 0 || w === 6 ? 'No ' : 'Na ') + wd(d) + ', ' + dm(d)); }
+  if (/ao todo|no total|em total|\btudo\b|\btotal\b|desde (o|que)|ate (hoje|agora)|all time|in total/.test(n)) return mk(0, DAY0(now, 1), L('Ao todo', 'In total'));
+  return null;
+}
+const rideText = (r) => wd(r.start) + ', ' + dm(r.start) + ', das ' + hm(r.start) + (r.now ? ' até agora' : ' às ' + hm(r.end)) + ': ' + num(r.m / 1000, 1) + ' km em ' + mins(r.moving) + (r.moving ? ', média de ' + num(r.m / r.moving * 3.6) + ' km/h' : '') + (r.max ? ', máxima de ' + num(r.max * 3.6) + ' km/h' : '') + (r.spent ? ' e cerca de ' + num(r.spent) + '% de bateria' : '');
+const nR = (c) => c + (c === 1 ? ' rota' : ' rotas');
+function rideAnswer(n) {
+  if (lang === 'en') return null; // em inglês a IA responde com os mesmos dados
+  if (/\b(ainda|posso|consigo|resta\w*|falta\w*|autonomia|chego|aguenta|da para|da pra|carga)\b/.test(n) || /\d+ ?km.*\d+ ?(%|por ?cento)/.test(n)) return null;
+  if (/\b(compar\w*|por ?que|porque|motivo|diferenca|melhor|pior|dicas?|deveria|devo|acha|explica\w*|entre|versus|ou)\b/.test(n) || n.split(/\s+/).length > 14) return null;
+  const about = /\b(rotas?|percursos?|passeios?|trajetos?|viage[mn]s?|historico|rodei|rodamos|rodad[oa]s?|andei|andamos|pilotei|km|quilometr\w*)\b/.test(n) || /velocidade max|maxima|maior velocidade/.test(n) && /\b(minha|eu|cheguei|foi|hoje|ontem|semana|mes)\b/.test(n) && !/permitid|lei|limite/.test(n);
+  const drain = /bateria/.test(n) && /\b(gastei|gastou|usei|usou|consumi\w*|gasta|gasto)\b/.test(n);
+  if (!about && !drain) return null;
+  const all = rides(), q = rangeOf(n), list = q ? all.filter((r) => r.start >= q.from && r.start < q.to) : all, label = q ? q.label : 'Ao todo', plain = q ? q.label.toLowerCase().replace(/^(n[oa]s?|em) /, (s) => s) : '';
+  if (!all.length) return 'Ainda não há nenhuma rota gravada. Ela é salva quando você finaliza o percurso ou para por 45 minutos.';
+  const last = all.at(-1), none = () => label + ' não há rota gravada. A última foi ' + rideText(last) + '.';
+  const t = total(list), live = list.some((r) => r.now) ? ' Já contei o percurso de agora.' : '';
+  if (/(dia|quando).*(mais (rodei|andei|km)|(rodei|andei) mais)/.test(n)) {
+    if (!list.length) return none();
+    const days = {}; for (const r of list) { const k = +DAY0(new Date(r.start)); (days[k] = days[k] || []).push(r); }
+    const [k, best] = Object.entries(days).sort((a, b) => total(b[1]).km - total(a[1]).km)[0];
+    return 'Foi ' + wd(+k) + ', ' + dm(+k) + ': ' + num(best.reduce((a, r) => a + r.m, 0) / 1000, 1) + ' km em ' + nR(best.length) + '.';
+  }
+  const pick = (f, s) => (list.length ? s + rideText(list.reduce((a, r) => (f(r, a) ? r : a))) + '.' : none());
+  if (/\b(maior|mais long[ao]|mais comprid[ao])\b/.test(n) && !/velocidade/.test(n)) return pick((r, a) => r.m > a.m, 'Sua maior rota' + (q ? ' ' + plain : '') + ' foi ' );
+  if (/\b(menor|mais curt[ao])\b/.test(n)) return pick((r, a) => r.m < a.m, 'Sua menor rota' + (q ? ' ' + plain : '') + ' foi ');
+  if (/(velocidade max|maxima|maior velocidade|mais rapid)/.test(n)) return pick((r, a) => (r.max || 0) > (a.max || 0), 'Sua maior velocidade' + (q ? ' ' + plain : '') + ' foi nesta rota: ');
+  if (/\b(ultim[oa]|mais recente)\b/.test(n) && !/ultim[oa] (semana|mes)/.test(n)) return 'Sua última rota foi ' + rideText(last) + '.';
+  if (/quant[ao]s? (rotas?|percursos?|passeios?|viage\w+|trajetos?|vezes)/.test(n)) return list.length ? label + ' você fez ' + nR(t.rotas) + ', somando ' + num(t.km, 1) + ' km.' + live : none();
+  if (/\bmedia\b/.test(n)) return list.length ? label + ' sua média foi de ' + t.media_kmh + ' km/h e ' + num(t.km / t.rotas, 1) + ' km por rota, em ' + nR(t.rotas) + '.' + live : none();
+  if (/quanto tempo|quant[ao]s (horas|minutos)/.test(n)) return list.length ? label + ' você ficou ' + mins(list.reduce((a, r) => a + r.moving, 0)) + ' em movimento, em ' + nR(t.rotas) + '.' + live : none();
+  if (drain) {
+    if (!q) return tripText();
+    return list.length ? label + ' você usou cerca de ' + t.bateria_pct + '% de bateria em ' + num(t.km, 1) + ' km. É uma estimativa pelo GPS.' + live : none();
+  }
+  if (/\b(quant\w*|total|resumo|soma)\b/.test(n) || (q && /\b(rodei|andei|pilotei|rotas?|percursos?|passeios?)\b/.test(n) && !/\b(por ?que|como|melhor|dica|perigos\w*)\b/.test(n))) {
+    if (/percurso (atual|de agora)|agora/.test(n) && !q) return tripText();
+    if (q) return list.length ? label + ' você rodou ' + num(t.km, 1) + ' km em ' + nR(t.rotas) + ', ' + mins(list.reduce((a, r) => a + r.moving, 0)) + ' em movimento e cerca de ' + t.bateria_pct + '% de bateria.' + live : none();
+    const f = (k) => { const z = rangeOf(k); return num(total(all.filter((r) => r.start >= z.from && r.start < z.to)).km, 1) + ' km'; };
+    return 'Hoje você rodou ' + f('hoje') + ', neste mês ' + f('mes') + ' e, ao todo, ' + num(t.km, 1) + ' km em ' + nR(t.rotas) + '.' + live;
+  }
+  return null;
+}
+function batteryAnswer(n) {
+  if (/^\W*bateria\W*$/.test(n)) n = 'como esta a bateria';
+  const set = n.match(/bateria\D{0,24}?\b(?:em|com|de|para|pra|e|esta|ta)\D{0,6}?(\d{1,3}) ?(?:%|por ?cento)/);
+  if (set && /\b(esta|ta|marca\w*|coloca|coloque|anota|informa\w*|muda|ajusta|carreguei)\b/.test(n) && !/\?|quant|gast|usei|dura|roda|chega/.test(n) && +set[1] <= 100) { setBase(+set[1]); return L('Anotei: bateria em ', 'Noted: battery at ') + set[1] + L('%. Vou calcular o gasto pelos km a partir de agora.', '%. I will estimate use from here.'); }
+  if (!/\b(bateria|carga)\b/.test(n) || !/\b(quant\w*|nivel|como esta|porcentagem|tenho|resta\w*)\b/.test(n) || /gast|usei|usou|consum|custa|tempo|horas|dura|troc|vida|carregar|\bkm\b/.test(n)) return null;
+  const c = charge(), left = level();
+  if (left === null) return L('Ainda não sei a carga. Toque na bateria na tela inicial ou me diga: “minha bateria está em 80%”.', 'I do not know the level yet. Tap the battery on the home screen, or tell me “battery at 80%”.');
+  return L('A bateria está em ', 'Battery is at ') + left + '%' + (c.mode === 'auto' ? L(', lida do painel. ', ', read from the panel. ') : L(', calculada pelos km desde que você informou ' + Math.round(B.pct) + '%. ', ', estimated from your last reading. ')) + L('Dá para rodar cerca de ', 'About ') + Math.round(reach(left, c.u)) + L(' km.', ' km left.');
+}
+// Previsão exata para amanhã, um dia da semana, fim de semana ou um horário
+function skyAnswer(n) {
+  if (lang === 'en' || !/\b(clima|tempo|chuv\w*|chov\w*|previsao|temperatura|frio|calor|vento|sol|graus)\b/.test(n) || /quanto tempo|muito tempo|tempo de|quantas|\b(melhor|considerando|por ?que|compar\w*|bateria|rota|roupa)\b/.test(n) || n.split(/\s+/).length > 14) return null;
+  const w = WEEK.findIndex((k) => new RegExp('\\b' + k + '\\b').test(n)), hr = n.match(/\b(?:as|la pelas|umas) (\d{1,2}) ?(?:h|hora|:|\b)/);
+  const part = /\b(de |a |essa |esta |hoje a )?(noite)\b/.test(n) ? [18, 23, 'à noite'] : /\btarde\b/.test(n) ? [12, 17, 'à tarde'] : /\bmanha\b/.test(n.replace(/amanha/g, '')) ? [6, 11, 'de manhã'] : hr && +hr[1] < 24 ? [+hr[1], +hr[1], 'às ' + +hr[1] + 'h'] : null;
+  const off = /depois de amanha/.test(n) ? 2 : /amanha/.test(n) ? 1 : w >= 0 ? (w - new Date().getDay() + 7) % 7 : null, week = /semana/.test(n);
+  if (off === null && !part && !week) return n.split(/\s+/).length <= 6 ? getWeather().then(() => weatherText()) : null;
+  return getWeather().then(() => {
+    if (!weather || !weather.days || !weather.days.length) return weatherText();
+    const line = (d) => d.nome + ': ' + d.min + ' a ' + d.max + ' °C, ' + d.ceu + ', chuva ' + d.chuva_pct + '%, vento até ' + d.vento_kmh + ' km/h';
+    const advice = (r) => (r >= 60 ? ' Leve capa ou deixe para outra hora.' : r >= 30 ? ' Pode chover, vale olhar de novo antes de sair.' : ' Bom para rodar.');
+    if (week) { const l = /fim de semana/.test(n) ? weather.days.filter((d) => /sábado|domingo/.test(d.nome)) : weather.days; return l.length ? l.map(line).join('\n') : weatherText(); }
+    const d = weather.days[off || 0];
+    if (!d) return 'Minha previsão vai só até ' + weather.days.at(-1).nome + '.';
+    if (part) {
+      const h = weather.h48.filter((x) => x.data === d.data && x.h >= part[0] && x.h <= part[1]);
+      if (h.length) { const r = Math.max(...h.map((x) => x.chuva_pct)), a = Math.min(...h.map((x) => x.temp)), b = Math.max(...h.map((x) => x.temp)); return (off ? d.nome[0].toUpperCase() + d.nome.slice(1) : 'Hoje') + ' ' + part[2] + ': ' + (a === b ? a : a + ' a ' + b) + ' °C e chance de chuva de ' + r + '%.' + advice(r); }
+      if (!off) return 'Esse horário de hoje já passou. ' + weatherText();
+    }
+    return d.nome[0].toUpperCase() + d.nome.slice(1) + ': ' + d.min + ' a ' + d.max + ' °C, ' + d.ceu + ', chance de chuva de ' + d.chuva_pct + '% e vento de até ' + d.vento_kmh + ' km/h.' + advice(d.chuva_pct);
+  });
+}
+function checkAnswer(n) {
+  if (lang === 'en' || !/checklist|conferi|\bitens?\b/.test(n) || !/\b(falta\w*|problema\w*|quant\w*|como esta|status|o que|marquei|completo|pronto|feito|terminei)\b/.test(n)) return null;
+  const bad = badItems(), todo = ITEMS.filter((_, i) => !check.marks[i]).map((x) => x[0]);
+  return (bad.length ? 'Com problema: ' + bad.join(', ') + '. ' : '') + (todo.length ? 'Falta conferir: ' + todo.join(', ') + '.' : bad.length ? 'O resto está conferido.' : 'Tudo conferido, sem problemas.') + (check.when ? ' Última marcação: ' + check.when + '.' : '');
+}
+function parkedAt() {
+  if (!track.park) return null;
+  const [lat, lng] = track.park.q.split(',').map(Number), me = prev || (weather && weather.at0) || null;
+  return { salvo_em: track.park.when, distancia_m: me ? Math.round(kmBetween(me, { lat, lng }) * 1000) : null };
+}
+function parkAnswer(n) {
+  if (lang === 'en' || !/estacion\w*|\b(deixei|parei|larguei) (a |minha )?(moto|scooter)|\b(onde|cade) (esta |ta )?(a |minha )?(minha )?(moto|scooter)\b/.test(n) || !/\b(onde|cade|longe|distancia|local|lugar|quando)\b/.test(n) || /salv[ae]|marc[ae]/.test(n)) return null;
+  const p = parkedAt();
+  if (!p) return 'Você ainda não salvou onde estacionou. Diga “salvar local” quando parar a moto.';
+  setTimeout(() => { $('ai').close(); go('park'); showDistance(); }, 1200);
+  return 'A moto está ' + (p.distancia_m === null ? 'no local' : p.distancia_m < 1000 ? 'a ' + p.distancia_m + ' m de você, no local' : 'a ' + num(p.distancia_m / 1000, 1) + ' km de você, no local') + ' que você salvou em ' + p.salvo_em + '. Abrindo o mapa.';
+}
+// ---- telas e ações ----
+const SCREENS = {
+  inicio: ['a tela inicial', () => go('home')], estacionar: ['o Estacionar', () => { go('park'); showDistance(); }], checklist: ['o checklist', () => go('check')], graficos: ['os gráficos', () => go('chart')],
+  historico: ['o histórico de rotas', () => openRoutes()], mapa: ['o mapa ampliado', () => { go('home'); if (!$('map-box').classList.contains('full')) $('map-full').click(); }],
+  musica: ['a música', () => $('mus-open').click()], conexoes: ['as conexões', () => $('connect').click()], configuracoes: ['as configurações', () => $('menu').click()], bateria: ['a bateria', () => { go('home'); $('batt-open').click(); }],
+  atualizacoes: ['as atualizações', () => $('open-upd').click()], diagnostico: ['o diagnóstico', () => go('tools')]
+};
+const OPEN = [[/\b(historico|rotas|percursos)\b/, 'historico'], [/\bchecklist\b/, 'checklist'], [/\bgraficos?\b/, 'graficos'], [/\b(estacionar|estacionamento)\b/, 'estacionar'], [/\b(config\w*|ajustes|opcoes)\b/, 'configuracoes'], [/\b(atualizac\w*)\b/, 'atualizacoes'], [/\b(conex\w*|bluetooth)\b/, 'conexoes'], [/\bmusicas?\b/, 'musica'], [/\bbateria\b/, 'bateria'], [/\bmapa\b/, 'mapa'], [/\b(diagnostico|registro)\b/, 'diagnostico'], [/\b(tela inicial|inicio|velocimetro)\b/, 'inicio']];
+function openScreen(id) { const s = SCREENS[id]; if (!s) return null; setTimeout(() => { $('ai').close(); s[1](); }, 700); return 'Abrindo ' + s[0] + '.'; }
+function openAnswer(n) {
+  if (/^\W*(historico|checklist|graficos|configuracoes|mapa|conexoes)\W*$/.test(n)) return openScreen(OPEN.find((x) => x[0].test(n))[1]);
+  if (lang === 'en' || !/^\W*(por favor |charlot+e?,? |voce pode |pode |quero |me )*\b(abr\w+|mostr\w+|ver|ve|vai|va|ir|entr\w+|lev\w+)\b/.test(n) || n.split(/\s+/).length > 9 || /\b(quant\w*|qual|quais|quando|maior|menor|ultim[oa]|por ?que|como|melhor|ontem|hoje|se)\b/.test(n)) return null;
+  const hit = OPEN.find((x) => x[0].test(n));
+  return hit ? openScreen(hit[1]) : null;
+}
+// Ações pedidas pela IA. Só o que está nesta lista pode ser feito.
+function doAction(name, x = {}) {
+  if (name === 'abrir_tela') return openScreen(x.tela);
+  if (name === 'controlar_musica') {
+    const app = Object.entries(APPS).find(([, a]) => a[0].toLowerCase() === String(x.app || '').toLowerCase());
+    if (app && x.acao === 'tocar') { chooseApp(app[0]); return 'Colocando música no ' + app[1][0] + '.'; }
+    return musicCmd({ tocar: 'tocar musica', pausar: 'pausar musica', proxima: 'proxima musica', anterior: 'musica anterior', volume: 'volume ' + Math.round(+x.volume || 0) }[x.acao] || '');
+  }
+  if (name === 'salvar_estacionamento') { savePark(false); return 'Salvando o local onde você está.'; }
+  if (name === 'informar_bateria' && x.porcentagem >= 0 && x.porcentagem <= 100) { setBase(Math.round(x.porcentagem)); return 'Anotei: bateria em ' + Math.round(x.porcentagem) + '%.'; }
+  if (name === 'marcar_checklist') {
+    const i = ITEMS.findIndex((k) => k[0] === x.item);
+    if (i < 0 || !['ok', 'problema'].includes(x.estado)) return null;
+    check.marks[i] = x.estado === 'ok' ? 'ok' : 'bad'; check.when = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); save(); renderCheck();
+    return ITEMS[i][0] + ': ' + (x.estado === 'ok' ? 'marcado como OK.' : 'marcado com problema.');
+  }
+  if (name === 'finalizar_percurso') { const c = addCard('ok'); c.append(node('p', 'Quer finalizar o percurso de ' + num(T.d / 1000, 2) + ' km e salvar no histórico?')); follow(c, [['✅ Finalizar agora', () => { finishTrip(); aiMsg('Percurso salvo no histórico.'); }]]); return 'Toque para confirmar.'; }
+  return null;
+}
+// Tudo o que a IA pode consultar. Sem coordenadas, senha ou nomes de tags.
+function aiContext() {
+  const now = new Date(), all = rides(), at = (k) => { const z = rangeOf(k); return total(all.filter((r) => r.start >= z.from && r.start < z.to)); };
+  const one = (r) => ({ dia: wd(r.start) + ' ' + new Date(r.start).toLocaleDateString('pt-BR'), inicio: hm(r.start), fim: r.now ? 'em andamento' : hm(r.end), km: +(r.m / 1000).toFixed(1), minutos: Math.round(r.moving / 60), media_kmh: r.moving ? Math.round(r.m / r.moving * 3.6) : 0, maxima_kmh: Math.round((r.max || 0) * 3.6), bateria_pct: r.spent === null ? null : Math.round(r.spent) });
+  const best = (f) => (all.length ? one(all.reduce((a, r) => (f(r, a) ? r : a))) : null), months = {};
+  for (const r of all) { const k = new Date(r.start).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); (months[k] = months[k] || []).push(r); }
+  const c = charge(), left = level(), t = tripInfo(), yes = (id) => $(id).getAttribute('aria-checked') === 'true';
+  if (NAT) try { readAudio(); } catch (e) {}
+  const data = {
+    agora: now.toLocaleString('pt-BR', { weekday: 'long', dateStyle: undefined, day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    velocidade_kmh: +$('gps-v').textContent || 0, gps: $('gps-info').textContent,
+    bateria: { porcentagem: left, origem: left === null ? 'não informada' : c.mode === 'auto' ? 'lida do painel' : 'calculada pelos km desde o último valor informado', km_restantes: left === null ? null : Math.round(reach(left, c.u)), km_por_carga: Math.round(reach(100, c.u)), consumo_aprendido: c.u.n > 0 },
+    percurso_atual: { km: +t.km.toFixed(2), minutos: t.min, media_kmh: Math.round(t.avg), maxima_kmh: Math.round(t.max), bateria_usada_pct: t.spent === null ? null : +t.spent.toFixed(1) },
+    totais: { hoje: at('hoje'), ontem: at('ontem'), esta_semana: at('semana'), semana_passada: at('semana passada'), este_mes: at('mes'), mes_passado: at('mes passado'), este_ano: at('ano'), ao_todo: total(all) },
+    por_mes: Object.fromEntries(Object.entries(months).slice(-12).map(([k, v]) => [k, total(v)])),
+    recordes: { maior_rota: best((r, a) => r.m > a.m), mais_rapida: best((r, a) => (r.max || 0) > (a.max || 0)) },
+    ultimas_rotas: all.slice(-25).reverse().map(one),
+    checklist: { itens: Object.fromEntries(ITEMS.map((x, i) => [x[0], { ok: 'ok', bad: 'problema' }[check.marks[i]] || 'não conferido'])), ultima_marcacao: check.when || null },
+    estacionamento: parkedAt() || 'nenhum local salvo', tags_salvas: track.tags.length,
+    clima: weather ? { agora: { temp: weather.temp, ceu: sky(weather.code)[2], vento_kmh: weather.wind, chovendo: weather.rain > 0 }, proximas_horas: (weather.h48 || []).slice(0, 18).map((x) => x.h + 'h ' + x.temp + '°C chuva ' + x.chuva_pct + '%'), dias: weather.days } : 'indisponível',
+    musica: NAT ? { app: (au.media && au.media.app) || null, faixa: (au.media && au.media.title) || null, artista: (au.media && au.media.artist) || null, tocando: !!(au.media && au.media.playing) || !mp.paused, volume_pct: au.vol, som_em: au.outs[0] || 'celular' } : { faixa: songs[cur] ? songs[cur].name : null, tocando: !mp.paused, volume_pct: vol },
+    painel_bluetooth: $('status').textContent,
+    configuracoes: { idioma: lang, atender_quando_chamar: yes('ai-voice'), responder_audio_com_voz: yes('say-toggle'), passeios_da_charlote: yes('calm-toggle'), tela: scr.on ? 'sempre ativa' : 'apaga após ' + scr.min + ' min', avisos: NAT ? (ntc.on ? 'a cada ' + ntc.every + ' min, das ' + ntc.from + 'h às ' + ntc.to + 'h' : 'desligados') : 'só no APK' },
+    versao: $('ver-row').textContent
+  };
+  while (JSON.stringify(data).length > 11000 && data.ultimas_rotas.length > 5) data.ultimas_rotas.pop();
+  return data;
+}
+// Primeiro as respostas exatas do app; o resto vai para a IA com os dados completos
+function exact(q) {
+  const n = flat(q).trim();
+  return openAnswer(n) || batteryAnswer(n) || parkAnswer(n) || checkAnswer(n) || skyAnswer(n) || rideAnswer(n);
+}
 const LINES = [['Conte um sintoma, tipo “perdeu força na subida”, que eu ajudo a investigar.', 'Tell me a symptom, like “lost power uphill”, and I will help you investigate.'],
   ['Pneu calibrado poupa bateria e deixa a frenagem mais segura.', 'Properly inflated tyres save battery and brake better.'],
   ['Um barulho novo costuma ser aviso. Quer me descrever?', 'A new noise is usually a warning. Want to describe it?'],
@@ -2095,26 +2403,27 @@ $('ai-weather').onclick = () => ask(L('como está o clima?', "how's the weather?
 $('ai-bike').onclick = () => ask(L('posso sair agora?', 'can I ride now?'));
 $('ai-new').onclick = () => { hush(); $('ai-msgs').replaceChildren(); topic = null; turns = []; paintHello(); };
 function extra(q) {
+  const online = navigator.onLine, short = q.trim().split(/\s+/).length <= 8;
   const n = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  if (/historico|minhas rotas|route history/.test(n)) { $('ai').close(); openRoutes(); return L('Abrindo o histórico de rotas.', 'Opening route history.'); }
-  if (/(quant|how).*(rod|andei|andamos|ride|rode).*(hoje|mes|ano|today|month|year)|(hoje|mes|ano).*quant.*(rodei|andei)/.test(n)) return riddenText(n);
+  const real = exact(q);
+  if (real) return real;
   const mus = musicCmd(n.replace(/[^\w\s%]/g, ' ').replace(/\s+/g, ' ').trim());
   if (mus) return mus;
   if (/(fal[ae]|mud[ae]).*ingles|speak english/.test(n)) { setLang('en'); return "Sure, I'll speak English now."; }
   if (/(fal[ae]|mud[ae]).*portugues|speak portuguese/.test(n)) { setLang('pt'); return 'Claro, agora falo português.'; }
-  if (/\bclima\b|previsao|vai chover|tempo (hoje|agora|la fora)|como esta o tempo|weather|going to rain/.test(n)) return getWeather().then(() => ({ card: showWeather }));
+  if (/^\W*(como (esta|ta|vai) o |qual o |ver o |me fala o )?(clima|tempo)( (de )?(hoje|agora))?\W*$|vai chover( hoje| agora)?\W*$|tempo (hoje|agora|la fora)|^\W*como esta o tempo\W*$|^\W*(how is |how's |what is |what's )?the weather( now| today)?\W*$/.test(n)) return getWeather().then(() => ({ card: showWeather }));
   const smart = smartReply(n);
   if (smart) return smart;
   if (!/quant/.test(n) && /posso (sair|rodar|andar|pilotar)|da para (sair|rodar)|(can|should) i ride/.test(n)) return getWeather().then(() => ({ card: showReady }));
   if (/^(muito )?(obrigad[oa]|valeu|vlw|brigad[oa]|thanks|thank you)/.test(n)) return L('Por nada! Se algo mudar na moto, me conta.', 'You are welcome! Tell me if anything changes.');
   if (/quem (e|eh) voce|voce e (um robo|uma ia|real|humana)|who are you|are you (real|human|a robot)/.test(n)) return L('Sou a Charlote, uma assistente de IA do Scooters List. Ajudo com clima, manutenção e defeitos da sua moto.', "I'm Charlote, the Scooters List AI assistant. I help with weather, maintenance and faults.");
   if (/(o que|oque) (voce|vc) (sabe|faz|pode)|what can you do/.test(n)) return L('Posso investigar um defeito, montar o plano de manutenção, ver o clima, achar oficinas e dizer se está tudo certo para sair.', 'I can investigate a fault, plan maintenance, check the weather, find repair shops and tell you if you are ready to ride.');
-  if (/quant\w* custa|preco|valor (do|da)|how much|price/.test(n)) return L('O preço muda por marca, peça e cidade, e não quero chutar. Peça orçamento em duas oficinas e confirme a garantia.', "Prices vary by brand, part and city, so I won't guess. Get two quotes and ask about warranty.");
+  if (!online && /quant\w* custa|preco|valor (do|da)|how much|price/.test(n)) return L('O preço muda por marca, peça e cidade, e não quero chutar. Peça orçamento em duas oficinas e confirme a garantia.', "Prices vary by brand, part and city, so I won't guess. Get two quotes and ask about warranty.");
   if (/quant\w* (km|quilometr)|autonomia|ate onde|how far|range/.test(n)) { const p = level(), u = usage(); return p === null || !u ? L('Toque na bateria da tela inicial e diga quanto a moto marca, que eu calculo.', 'Tap the battery on the home screen, set the level, and I will work it out.') : L('Com ' + p + '% dá para rodar cerca de ' + Math.round(p / u.per) + ' km. É uma estimativa: subidas e peso mudam a conta.', 'With ' + p + '% you can ride about ' + Math.round(p / u.per) + ' km. It is an estimate: hills and weight change it.'); }
-  if (topic && /^(e (agora|dai)|o que (eu )?faco|como resolv\\w*|e se (continuar|nao resolver)|what now|what do i do)/.test(n)) return L('Sobre “' + topic[2][0].toLowerCase() + '”: se os passos não resolveram, não force a moto. Anote quando acontece e leve a uma oficina.', 'About “' + topic[3][0].toLowerCase() + '”: if the steps did not help, do not push it. Note when it happens and take it to a shop.');
-  if (!/onde|perto|proxim|oficina|borracharia|assistencia|\\bnear\\b|repair shop|\\babr\\w+|\\bopen\\b/.test(n)) { const k = KB.find((x) => x[0].test(n)); if (k) return { card: () => showTopic(k) }; }
+  if (topic && /^(e (agora|dai)|o que (eu )?faco|como resolv\w*|e se (continuar|nao resolver)|what now|what do i do)/.test(n)) return L('Sobre “' + topic[2][0].toLowerCase() + '”: se os passos não resolveram, não force a moto. Anote quando acontece e leve a uma oficina.', 'About “' + topic[3][0].toLowerCase() + '”: if the steps did not help, do not push it. Note when it happens and take it to a shop.');
+  if (!/onde|perto|proxim|oficina|borracharia|assistencia|\bnear\b|repair shop|\babr\w+|\bopen\b/.test(n)) { const k = KB.find((x) => x[0].test(n)); if (k && !(online && /custa|preco|valor|comprar/.test(n)) && (short || !online || k[1] === 'stop')) return { card: () => showTopic(k) }; }
   if (/como (esta|vai) (a )?(minha )?(moto|scooter)|status da (moto|scooter)|how is my (bike|scooter)/.test(n)) return bikeText();
-  if (/percurso|trajeto|quanto .*(andei|rodei|gastei)|my trip/.test(n)) return tripText();
+  if (/percurso atual|este percurso|percurso de agora|my trip/.test(n) || (!online && /percurso|trajeto|quanto .*(andei|rodei|gastei)/.test(n))) return tripText();
   if (/\bdicas?\b|\btips?\b/.test(n) && n.split(' ').length < 6) return tipText();
   if (lang === 'en') {
     if (/^(hi|hello|hey)?\W*$/.test(n)) return "Hi! I'm here. How can I help?";
@@ -2151,7 +2460,7 @@ ask = async function (question) {
 const toNum = (t) => parseFloat(t.replace(',', '.'));
 let lastTalk = '';
 function smartReply(n) {
-  const km = n.match(/(\d+(?:[.,]\d+)?) ?(km|quilomet|kilomet)/), pc = n.match(/(\d+(?:[.,]\d+)?) ?(%|por ?cento|percent)/), u = usage(), full = Math.round(100 / u.per);
+  const km = n.match(/(\d+(?:[.,]\d+)?) ?(km|quilomet|kilomet)/), pc = n.match(/(\d+(?:[.,]\d+)?) ?(%|por ?cento|percent)/), u = usage(), full = Math.round(reach(100, u));
   const after = lastTalk; lastTalk = '';
   if (after === 'gasto') {
     if (/plan|sem subida|flat|no hill/.test(n)) return L('Então vale investigar. Calibre os pneus, gire cada roda para ver se o freio raspa e compare de novo no próximo passeio. Se continuar gastando mais, peça para um técnico medir a bateria.', 'Then it is worth checking. Inflate the tyres, spin each wheel to see if a brake drags, and compare on the next ride. If it stays high, have a technician test the battery.');
@@ -2165,7 +2474,7 @@ function smartReply(n) {
       'At that rate a charge would last about ' + can + ' km. ' + (u.n ? 'Your bike usually does about ' : 'As a starting reference I use ') + full + ' km. ' + (r > 1.15 ? 'That is higher than expected. Common causes: soft tyres, dragging brake, hills, wind or weight. Were there many hills?' : r < 0.87 ? 'That is better than expected!' : 'That is within the expected range.'));
   }
   if (km && /\b(da (para|pra) |consigo|posso (ir|rodar|andar|fazer)|chego|aguenta|alcanca|can i|enough|reach)/.test(n)) {
-    const p = level(), need = Math.round(toNum(km[1]) * (/ir e volt|ida e volta|round trip|and back/.test(n) ? 2 : 1) * u.per);
+    const p = level(), go2 = toNum(km[1]) * (/ir e volt|ida e volta|round trip|and back/.test(n) ? 2 : 1), need = p === null ? 0 : Math.round(p - drain(p, go2, u) + Math.max(0, go2 - reach(p, u)) * u.per);
     if (p === null) return L('Para ' + km[1] + ' km eu preciso saber a bateria. Toque nela na tela inicial, diga quanto a moto marca e me pergunte de novo.', 'I need your battery level first. Tap it on the home screen, set it and ask me again.');
     return p - need >= 15 ? L('Dá sim. Esse caminho deve usar uns ' + need + '%, e você tem ' + p + '%. Sobrariam cerca de ' + (p - need) + '%. Subida e peso aumentam o gasto.', 'Yes. That should use about ' + need + '% and you have ' + p + '%, leaving about ' + (p - need) + '%. Hills and weight increase it.')
       : L((need >= p ? 'Eu não arriscaria. ' : 'Fica apertado. ') + 'Esse caminho deve usar uns ' + need + '%, e você tem ' + p + '%. Melhor carregar antes de sair.', 'I would not risk it. That should use about ' + need + '% and you have ' + p + '%. Better charge first.');
@@ -2291,7 +2600,43 @@ function renderConfig() {
   $('user-state').textContent = user ? user.email : GOOGLE_CLIENT_ID ? 'Não conectado' : 'Ainda não configurada';
   $('logout').hidden = !user;
   $('calm-toggle').setAttribute('aria-checked', !quiet);
+  $('scr-toggle').setAttribute('aria-checked', scr.on); $('scr-box').classList.toggle('off', scr.on);
+  for (const b of $('scr-min').children) b.classList.toggle('on', !scr.on && +b.value === scr.min);
+  $('scr-note').textContent = scr.on ? 'A tela ligada direto gasta mais bateria do celular.' : 'A tela apaga após ' + scr.min + ' minutos sem tocar nela. O percurso continua sendo gravado.';
+  $('ntc').hidden = !NAT; $('ntc-toggle').setAttribute('aria-checked', ntc.on); $('ntc-box').classList.toggle('off', !ntc.on); $('ntc-ride').setAttribute('aria-checked', ntc.ride);
+  for (const b of $('ntc-every').children) b.classList.toggle('on', +b.value === ntc.every);
+  $('ntc-from').value = ntc.from; $('ntc-to').value = ntc.to;
 }
+const setScr = (x) => { Object.assign(scr, x); write('scooters-screen', scr); renderConfig(); keepAwake(); };
+$('scr-toggle').onclick = () => setScr({ on: !scr.on });
+$('scr-min').onclick = (e) => { if (e.target.value) setScr({ on: false, min: +e.target.value }); };
+// Avisos da Charlote: quem envia é o Android, mesmo com o app fechado
+let ntc = { on: true, every: 180, from: 8, to: 21, ride: true, ...(read('scooters-notices') || {}) };
+const sendNtc = () => { if (NAT && NAT.notices) NAT.notices(JSON.stringify(ntc)); };
+const setNtc = (x) => { Object.assign(ntc, x); write('scooters-notices', ntc); renderConfig(); sendNtc(); };
+async function mayNotify() {
+  if (NAT.has('notif') || await natAsk('notif')) { $('ntc-note').textContent = ''; return true; }
+  $('ntc-note').textContent = 'O Android está bloqueando os avisos. Libere em Notificações, na tela que abriu.'; NAT.openAppInfo(); return false;
+}
+$('ntc-toggle').onclick = async () => { const on = !ntc.on; if (on && !await mayNotify()) return; setNtc({ on }); };
+$('ntc-every').onclick = (e) => { if (e.target.value) setNtc({ every: +e.target.value }); };
+$('ntc-from').onchange = () => setNtc({ from: +$('ntc-from').value });
+$('ntc-to').onchange = () => setNtc({ to: +$('ntc-to').value });
+$('ntc-ride').onclick = () => setNtc({ ride: !ntc.ride });
+$('ntc-test').onclick = async () => { if (!await mayNotify()) return; NAT.noticeTest(); $('ntc-note').textContent = 'Enviei um exemplo. Puxe a barra de cima do celular para ver.'; };
+// toque num aviso: abre a parte certa, depois do bloqueio
+function fromNotice() {
+  const k = NAT && NAT.takeNotice ? NAT.takeNotice() : '';
+  if (!k) return;
+  const run = () => {
+    if (!$('gate').hidden) { setTimeout(run, 500); return; }
+    for (const d of document.querySelectorAll('dialog[open]')) d.close();
+    if (k === 'salvar') { go('park'); savePark(false); } else if (k === 'clima') { $('ai').showModal(); ask('como está o clima?'); }
+    else if (k === 'charlote') $('ai').showModal(); else if (SCREENS[k]) SCREENS[k][1]();
+  };
+  run();
+}
+setTimeout(() => { sendNtc(); if (NAT) { natOn('notice', fromNotice); fromNotice(); } }, 1500);
 const delay = () => { const v = read('scooters-delay'); return typeof v === 'number' ? v : 30000; };
 $('lock-delay').onchange = () => write('scooters-delay', Number($('lock-delay').value));
 $('lock-now').onclick = () => showLock(false);
@@ -2687,8 +3032,8 @@ $('ai').addEventListener('close', () => { endTalk(); dropRec(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { dropRec(); if (LV && LV.state === 'hear' && LV.stop) LV.stop(); } });
 
 // ===== Atualizações =====
-const VERSION = NAT ? NAT.version() : '1.28';
-const NOTES = ['A música não para mais sozinha', 'Spotify, Deezer e Apple Music tocam sem sair do app', 'Funciona com qualquer Bluetooth de áudio', 'Charlote com mensagem de áudio e conversa ao vivo', 'Vozes femininas para escolher'];
+const VERSION = NAT ? NAT.version() : '1.30';
+const NOTES = ['A Charlote lê suas rotas, a bateria e o clima de 7 dias', 'GPS e cálculo da bateria mais precisos', 'Avisos da Charlote com o app fechado', 'Tela sempre ativa, ou 5, 10 e 15 minutos', 'A Charlote pilota a motinha no mapa'];
 $('ver-row').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
 function showNotes(title, list) {

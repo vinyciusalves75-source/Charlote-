@@ -1,11 +1,11 @@
 {
  "name": "Scooters List",
- "version": "1.28",
+ "version": "1.30",
  "notes": [
-  "A música não para mais sozinha",
-  "Spotify, Deezer e Apple Music tocam sem sair do app",
-  "Funciona com qualquer Bluetooth de áudio",
-  "Charlote com mensagem de áudio e conversa ao vivo",
-  "Vozes femininas para escolher"
+  "A Charlote lê suas rotas, a bateria e o clima de 7 dias",
+  "GPS e cálculo da bateria mais precisos",
+  "Avisos da Charlote com o app fechado",
+  "Tela sempre ativa, ou 5, 10 e 15 minutos",
+  "A Charlote pilota a motinha no mapa"
  ]
 }

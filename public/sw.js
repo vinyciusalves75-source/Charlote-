@@ -1,10 +1,10 @@
 const PREFIX = 'veloster-monitor-';
-const CACHE_NAME = PREFIX + 'v128';
+const CACHE_NAME = PREFIX + 'v130';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
+  './icon-192.png', './charlote-pin.png',
   './icon-512.png',
   './leaflet.js',
   './leaflet.css',
