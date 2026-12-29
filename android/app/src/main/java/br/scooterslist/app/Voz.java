@@ -104,6 +104,7 @@ class Voz {
   void measure(String lang, Runnable after) {
     if (measuring) return; measuring = true;
     new Thread(() -> {
+      android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
       SharedPreferences sp = c.getSharedPreferences("vozes", 0); SharedPreferences.Editor ed = sp.edit();
       CountDownLatch up = new CountDownLatch(1); int[] st = {-1};
       TextToSpeech t = new TextToSpeech(c, s -> { st[0] = s; up.countDown(); });

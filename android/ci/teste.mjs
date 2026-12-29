@@ -30,6 +30,7 @@ async function attach() {
   throw new Error('página não abriu');
 }
 const cmd = (method, params = {}) => new Promise((r) => { const n = ++id; pend.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+const pid = () => sh(`shell pidof ${APP}`);
 const js = async (e) => { const r = await Promise.race([cmd('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true, userGesture: true }), wait(25000).then(() => ({ result: { result: { value: 'TEMPO' } } }))]); return r.result?.exceptionDetails ? 'EXC ' + JSON.stringify(r.result.exceptionDetails.exception?.description) : r.result?.result?.value; };
 const geo = (la, lo) => sh(`emu geo fix ${lo.toFixed(6)} ${la.toFixed(6)} 500 10 12`);
 try {
@@ -54,8 +55,9 @@ try {
   await js("NAT.media('play','')"); await wait(1500);
   const s0 = stops(); await js("voice=true;listen()"); await wait(14000); ok('música segue com a escuta ligada', stops() === s0, 'pausas ' + (stops() - s0)); shot('1b-inicio');
   await js("voice=false;if(rec)rec.abort()");
-  const s1 = stops(); await js("NAT.listen('pt-BR')"); await wait(6000); console.log('INFO sem a correção, uma escuta causa pausas:', stops() - s1); lines.push('INFO  uma escuta causa pausas: ' + (stops() - s1)); await js('NAT.stopListen()'); await wait(1500);
+  const s1 = stops(); await js("NAT.listen('pt-BR')"); await wait(6000); console.log('INFO sem a correção, uma escuta causa pausas:', stops() - s1); shot('1c-escuta'); lines.push('INFO  uma escuta causa pausas: ' + (stops() - s1)); await js('NAT.stopListen()'); await wait(1500);
   // tocar sem sair do app, com o tocador fechado
+  lines.push('INFO  processo ' + pid());
   await js("window.pl=[];natOn('play',(d)=>pl.push(d))");
   const cold = async (no) => { sh(`shell am start -W -n ${PL}/.Main --ez recusa ${no}`); await wait(1500); sh('shell input keyevent HOME'); await wait(1000); sh(`shell am force-stop ${PL}`); await wait(800); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2500); await js('pl.length=0'); sh('logcat -c'); await js(`NAT.playApp('${PL}',true)`); await wait(14000); };
   await cold(false); let r1 = await js('JSON.stringify(pl)'); ok('toca sem abrir o outro app', /"fundo"/.test(r1) && /PLAY/.test(log()) && front() === APP, r1 + ' na frente: ' + front());
@@ -105,5 +107,6 @@ try {
 } catch (e) { ok('roteiro', false, e.stack); }
 ok('sem erros na página', !errs.length, errs.slice(0, 5).join(' | '));
 const crash = sh('logcat -d -b crash'); ok('sem travamento', !crash.includes(APP), crash.slice(0, 1500));
+sh('root'); await wait(4000); const anr = sh('shell "cat /data/anr/anr_* 2>/dev/null"'); if (/Cmd line: br.scooterslist.app/.test(anr)) { ok('sem ficar parado', false); writeFileSync(`${OUT}/anr.txt`, anr); }
 writeFileSync(`${OUT}/resultado.txt`, lines.join('\n')); writeFileSync(`${OUT}/log.txt`, sh('logcat -d -t 4000'));
 process.exit(bad ? 1 : 0);

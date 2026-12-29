@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
   private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
   private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
   private AudioFocusRequest focus; private Voz voz; private final Handler ui = new Handler(Looper.getMainLooper());
+  private final HandlerThread falaT = new HandlerThread("fala"); private Handler fala; // o serviço de voz pode demorar: nunca usar na tela principal
 
   void event(String name, Object data) {
     String js = "window.__nat&&__nat(" + JSONObject.quote(name) + "," + data + ")";
@@ -36,6 +37,7 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+    falaT.start(); fala = new Handler(falaT.getLooper());
     audio = new Audio(this);
     ble = new Ble(this, this::event);
     voz = new Voz(this, (n, d) -> {
@@ -92,7 +94,7 @@ public class MainActivity extends Activity {
     TrackService.sink = null; TrackService.visible = false;
     ble.scan(false); ble.close(); audio.close(); voz.close(); ui.removeCallbacksAndMessages(null);
     if (sr != null) sr.destroy();
-    if (tts != null) tts.shutdown();
+    fala.post(() -> { if (tts != null) tts.shutdown(); falaT.quitSafely(); });
     WebView w = web; web = null; w.destroy();
     super.onDestroy();
   }
@@ -203,7 +205,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void recText(String lang) { voz.text(lang); }
     /** "sim", "nao" ou "" quando ainda não foi conferido. */
     @JavascriptInterface public String recOk() { SharedPreferences p = getSharedPreferences("vozes", 0); return p.contains("texto13") ? p.getBoolean("texto13", false) ? "sim" : "nao" : ""; }
-    @JavascriptInterface public void measureVoices(String lang) { voz.measure(lang, MainActivity.this::voices); }
+    @JavascriptInterface public void measureVoices(String lang) { voz.measure(lang, () -> fala.post(MainActivity.this::voices)); }
     @JavascriptInterface public void volume(int v) { audio.volume(v); }
     @JavascriptInterface public void openApp(String pkg) {
       if (!Arrays.asList(Audio.APPS).contains(pkg)) return;
@@ -248,9 +250,9 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> MainActivity.this.listen(lang)); }
     @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) { sr.destroy(); sr = null; } }); }
     @JavascriptInterface public void ttsInit() {
-      runOnUiThread(() -> {
-        if (tts != null) { new Thread(MainActivity.this::voices).start(); return; }
-        tts = new TextToSpeech(MainActivity.this, st -> { ttsOk = st == TextToSpeech.SUCCESS; new Thread(MainActivity.this::voices).start(); });
+      fala.post(() -> {
+        if (tts != null) { MainActivity.this.voices(); return; }
+        tts = new TextToSpeech(MainActivity.this, st -> { ttsOk = st == TextToSpeech.SUCCESS; fala.post(MainActivity.this::voices); });
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
           @Override public void onStart(String i) {}
           @Override public void onDone(String i) { speechEnd(i); }
@@ -260,7 +262,7 @@ public class MainActivity extends Activity {
       });
     }
     @JavascriptInterface public void say(String id, String text, String lang, String voice, float pitch, float rate) {
-      runOnUiThread(() -> {
+      fala.post(() -> {
         if (!ttsOk) { speechEnd(id); return; }
         tts.setLanguage(Locale.forLanguageTag(lang));
         String want = voice.endsWith("-network") && !online() ? voice.replace("-network", "-local") : voice;
@@ -270,7 +272,7 @@ public class MainActivity extends Activity {
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) speechEnd(id);
       });
     }
-    @JavascriptInterface public void hush() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
+    @JavascriptInterface public void hush() { fala.post(() -> { if (tts != null) tts.stop(); }); }
     @JavascriptInterface public void save(String name, String text) {
       runOnUiThread(() -> { toSave = text; try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE); } catch (ActivityNotFoundException e) { event("saved", false); } });
     }
