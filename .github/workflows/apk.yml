@@ -35,7 +35,7 @@ jobs:
   testar:
     needs: montar
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 32
     strategy:
       fail-fast: false
       matrix:
@@ -57,7 +57,7 @@ jobs:
       - name: Testar no Android
         id: teste
         continue-on-error: true
-        timeout-minutes: 18
+        timeout-minutes: 24
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -74,7 +74,7 @@ jobs:
             adb shell wm density 210
             adb install -r -g testes/app-debug.apk
             adb install -r testes/player-debug.apk
-            timeout 600 node ci/teste.mjs
+            timeout 1000 node ci/teste.mjs
       - name: Guardar o teste
         if: always()
         run: |

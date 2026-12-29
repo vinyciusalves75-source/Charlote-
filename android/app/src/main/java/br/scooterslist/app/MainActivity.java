@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
   WebView web;
   private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
   private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
-  private AudioFocusRequest focus;
+  private AudioFocusRequest focus; private Voz voz; private final Handler ui = new Handler(Looper.getMainLooper());
 
   void event(String name, Object data) {
     String js = "window.__nat&&__nat(" + JSONObject.quote(name) + "," + data + ")";
@@ -38,6 +38,10 @@ public class MainActivity extends Activity {
     if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
     audio = new Audio(this);
     ble = new Ble(this, this::event);
+    voz = new Voz(this, (n, d) -> {
+      if (n.equals("txtProbe")) getSharedPreferences("vozes", 0).edit().putBoolean("texto13", ((JSONObject) (d instanceof JSONObject ? d : new JSONObject())).optString("text").length() > 5).apply();
+      event(n, d);
+    });
     focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
     web = new WebView(this);
@@ -47,7 +51,7 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.0");
+    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.1");
     WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
@@ -86,7 +90,7 @@ public class MainActivity extends Activity {
   @Override protected void onStop() { TrackService.visible = false; super.onStop(); }
   @Override protected void onDestroy() {
     TrackService.sink = null; TrackService.visible = false;
-    ble.scan(false); ble.close();
+    ble.scan(false); ble.close(); audio.close(); voz.close(); ui.removeCallbacksAndMessages(null);
     if (sr != null) sr.destroy();
     if (tts != null) tts.shutdown();
     WebView w = web; web = null; w.destroy();
@@ -116,6 +120,22 @@ public class MainActivity extends Activity {
     if (rq == PERM) { event("perm", true); }
   }
 
+  /** Quando o app de música não aceita tocar escondido: abre, dá o play e volta para cá. */
+  private void bounce(String pkg) {
+    Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+    if (i == null) { event("play", "{\"ok\":false}"); return; }
+    open(i);
+    ui.postDelayed(() -> audio.media("play", ""), 3000);
+    ui.postDelayed(() -> {
+      startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+      ui.postDelayed(() -> event("play", "{\"ok\":" + getSystemService(AudioManager.class).isMusicActive() + ",\"how\":\"tela\"}"), 800);
+    }, 4200);
+  }
+  private boolean online() {
+    android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class); android.net.NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
+    return n != null && n.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+  }
+
   private void listen(String lang) {
     if (!has(Manifest.permission.RECORD_AUDIO)) { event("sr", "{\"type\":\"error\",\"error\":\"not-allowed\"}"); return; }
     if (!SpeechRecognizer.isRecognitionAvailable(this)) { event("sr", "{\"type\":\"error\",\"error\":\"service-not-allowed\"}"); return; }
@@ -130,11 +150,12 @@ public class MainActivity extends Activity {
         String k = e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "not-allowed" : e == SpeechRecognizer.ERROR_AUDIO ? "audio-capture" : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "network" : "no-speech";
         event("sr", "{\"type\":\"error\",\"error\":\"" + k + "\"}");
       }
-      @Override public void onReadyForSpeech(Bundle b) {} @Override public void onBeginningOfSpeech() {} @Override public void onRmsChanged(float v) {}
-      @Override public void onBufferReceived(byte[] b) {} @Override public void onEndOfSpeech() {} @Override public void onPartialResults(Bundle b) {} @Override public void onEvent(int t, Bundle b) {}
+      @Override public void onReadyForSpeech(Bundle b) {} @Override public void onBeginningOfSpeech() {} @Override public void onRmsChanged(float v) { event("lvl", Math.max(0, Math.min(100, Math.round((v + 2) * 8)))); }
+      @Override public void onBufferReceived(byte[] b) {} @Override public void onEndOfSpeech() { event("srEnd", true); }
+      @Override public void onPartialResults(Bundle b) { ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); if (l != null && !l.isEmpty()) event("part", JSONObject.quote(l.get(0))); } @Override public void onEvent(int t, Bundle b) {}
     });
     sr.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName()));
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName()));
   }
 
   private void bio(int id, String title) {
@@ -154,7 +175,7 @@ public class MainActivity extends Activity {
     try {
       if (ttsOk) for (Voice v : tts.getVoices()) {
         String l = v.getLocale().toLanguageTag();
-        if (!v.isNetworkConnectionRequired() && (l.startsWith("pt-BR") || l.startsWith("en-US") || l.startsWith("en-GB"))) a.put(new JSONObject().put("name", v.getName()).put("lang", l));
+        if ((l.startsWith("pt-BR") || l.startsWith("en-US")) && Voz.ready(v)) a.put(new JSONObject().put("name", v.getName()).put("lang", l).put("net", v.isNetworkConnectionRequired()).put("hz", Math.round(voz.hz(v.getName()))));
       }
     } catch (Exception ignored) {}
     event("voices", a);
@@ -163,10 +184,26 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.0"; }
+    @JavascriptInterface public String version() { return "2.1"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
+    @JavascriptInterface public void prefer(String pkg) { if (known(pkg)) audio.prefer = pkg; }
+    @JavascriptInterface public void playApp(String pkg, boolean mayOpen) {
+      if (!known(pkg)) return;
+      runOnUiThread(() -> {
+        audio.prefer = pkg;
+        if (getPackageManager().getLaunchIntentForPackage(pkg) == null) { event("play", "{\"ok\":false,\"how\":\"falta\"}"); return; }
+        audio.playApp(pkg, ok -> { if (ok) event("play", "{\"ok\":true,\"how\":\"fundo\"}"); else if (mayOpen && TrackService.visible) bounce(pkg); else event("play", "{\"ok\":false}"); });
+      });
+    }
+    private boolean known(String pkg) { return Arrays.asList(Audio.APPS).contains(pkg) || pkg.equals("br.scooterslist.player") && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0; }
+    @JavascriptInterface public boolean recStart() { return has("mic") && voz.start(); }
+    @JavascriptInterface public void recStop(boolean keep) { voz.stop(keep); }
+    @JavascriptInterface public void recText(String lang) { voz.text(lang); }
+    /** "sim", "nao" ou "" quando ainda não foi conferido. */
+    @JavascriptInterface public String recOk() { SharedPreferences p = getSharedPreferences("vozes", 0); return p.contains("texto13") ? p.getBoolean("texto13", false) ? "sim" : "nao" : ""; }
+    @JavascriptInterface public void measureVoices(String lang) { voz.measure(lang, MainActivity.this::voices); }
     @JavascriptInterface public void volume(int v) { audio.volume(v); }
     @JavascriptInterface public void openApp(String pkg) {
       if (!Arrays.asList(Audio.APPS).contains(pkg)) return;
@@ -226,7 +263,8 @@ public class MainActivity extends Activity {
       runOnUiThread(() -> {
         if (!ttsOk) { speechEnd(id); return; }
         tts.setLanguage(Locale.forLanguageTag(lang));
-        try { for (Voice v : tts.getVoices()) if (v.getName().equals(voice)) tts.setVoice(v); } catch (Exception ignored) {}
+        String want = voice.endsWith("-network") && !online() ? voice.replace("-network", "-local") : voice;
+        try { for (Voice v : tts.getVoices()) if (v.getName().equals(want)) tts.setVoice(v); } catch (Exception ignored) {}
         tts.setPitch(pitch); tts.setSpeechRate(rate);
         getSystemService(AudioManager.class).requestAudioFocus(focus);
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) speechEnd(id);

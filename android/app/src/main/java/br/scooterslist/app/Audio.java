@@ -23,13 +23,77 @@ class Audio {
     return on != null && on.contains(new ComponentName(c, MediaAccess.class).flattenToString());
   }
 
+  /** App escolhido pelo cliente e as ligações diretas com os apps de música. */
+  volatile String prefer = "";
+  private final Map<String, android.media.browse.MediaBrowser> browsers = new HashMap<>();
+  private final Map<String, MediaController> direct = new java.util.concurrent.ConcurrentHashMap<>();
+  private final Handler ui = new Handler(Looper.getMainLooper());
+
+  /** Liga direto no app de música, sem abrir a tela dele. then recebe null quando o app não aceita. */
+  void link(String pkg, java.util.function.Consumer<MediaController> then) {
+    MediaController have = direct.get(pkg);
+    if (have != null) { then.accept(have); return; }
+    List<android.content.pm.ResolveInfo> l = c.getPackageManager().queryIntentServices(new Intent("android.media.browse.MediaBrowserService").setPackage(pkg), 0);
+    if (l.isEmpty()) { then.accept(null); return; }
+    boolean[] done = {false};
+    java.util.function.Consumer<MediaController> once = m -> { if (!done[0]) { done[0] = true; then.accept(m); } };
+    try {
+      android.media.browse.MediaBrowser[] b = new android.media.browse.MediaBrowser[1];
+      b[0] = new android.media.browse.MediaBrowser(c, new ComponentName(pkg, l.get(0).serviceInfo.name), new android.media.browse.MediaBrowser.ConnectionCallback() {
+        @Override public void onConnected() {
+          MediaController m = new MediaController(c, b[0].getSessionToken()); direct.put(pkg, m);
+          m.registerCallback(new MediaController.Callback() { @Override public void onSessionDestroyed() { drop(pkg); } }, ui);
+          once.accept(m);
+        }
+        @Override public void onConnectionFailed() { drop(pkg); once.accept(null); }
+        @Override public void onConnectionSuspended() { direct.remove(pkg); }
+      }, null);
+      android.media.browse.MediaBrowser old = browsers.put(pkg, b[0]); if (old != null) old.disconnect();
+      b[0].connect();
+    } catch (RuntimeException e) { once.accept(null); return; }
+    ui.postDelayed(() -> once.accept(null), 5000);
+  }
+  private void drop(String pkg) { direct.remove(pkg); android.media.browse.MediaBrowser b = browsers.remove(pkg); if (b != null) try { b.disconnect(); } catch (RuntimeException ignored) {} }
+  void close() { for (String p : new ArrayList<>(browsers.keySet())) drop(p); ui.removeCallbacksAndMessages(null); }
+
+  /** Toca o app escolhido em segundo plano. done(true) quando o som começou. */
+  void playApp(String pkg, java.util.function.Consumer<Boolean> done) {
+    for (MediaController m : sessions()) if (!m.getPackageName().equals(pkg) && playing(m)) m.getTransportControls().pause();
+    MediaController s = pick(pkg);
+    if (s != null) { s.getTransportControls().play(); check(pkg, 0, ok -> { if (ok) done.accept(true); else viaLink(pkg, done); }); }
+    else viaLink(pkg, done);
+  }
+  private void viaLink(String pkg, java.util.function.Consumer<Boolean> done) {
+    link(pkg, m -> {
+      if (m != null) m.getTransportControls().play();
+      check(pkg, 0, ok -> { if (ok) { done.accept(true); return; } button(pkg); check(pkg, 0, done); });
+    });
+  }
+  /** Botão de mídia só para o app escolhido, como o de um fone de ouvido. */
+  private void button(String pkg) {
+    for (android.content.pm.ResolveInfo r : c.getPackageManager().queryBroadcastReceivers(new Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg), 0)) {
+      long now = SystemClock.uptimeMillis();
+      for (int a : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP})
+        c.sendOrderedBroadcast(new Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(new ComponentName(pkg, r.activityInfo.name)).putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(now, now, a, KeyEvent.KEYCODE_MEDIA_PLAY, 0)), null);
+      return;
+    }
+  }
+  private void check(String pkg, int n, java.util.function.Consumer<Boolean> done) {
+    ui.postDelayed(() -> {
+      MediaController m = pick(pkg);
+      boolean ok = m != null ? playing(m) : am.isMusicActive();
+      if (ok || n >= 8) done.accept(ok); else check(pkg, n + 1, done);
+    }, 400);
+  }
+
   private List<MediaController> sessions() {
     List<MediaController> out = new ArrayList<>();
-    if (!access()) return out;
+    if (!access()) { out.addAll(direct.values()); return out; }
     try {
       for (MediaController m : c.getSystemService(MediaSessionManager.class).getActiveSessions(new ComponentName(c, MediaAccess.class)))
         if (!m.getPackageName().equals(c.getPackageName())) out.add(m);
     } catch (SecurityException ignored) {}
+    for (MediaController d : direct.values()) { boolean has = false; for (MediaController m : out) has |= m.getPackageName().equals(d.getPackageName()); if (!has) out.add(d); }
     return out;
   }
   private static boolean playing(MediaController m) {
@@ -40,7 +104,8 @@ class Audio {
     List<MediaController> all = sessions();
     if (pkg != null && !pkg.isEmpty()) { for (MediaController m : all) if (m.getPackageName().equals(pkg)) return m; return null; }
     for (MediaController m : all) if (playing(m)) return m;
-    return all.isEmpty() ? null : all.get(0);
+    for (MediaController m : all) if (m.getPackageName().equals(prefer)) return m;
+    return all.isEmpty() || !prefer.isEmpty() ? null : all.get(0);
   }
   private String label(String pkg) {
     try { PackageManager pm = c.getPackageManager(); return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString(); }

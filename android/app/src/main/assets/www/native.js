@@ -4,8 +4,10 @@
   if (!N) return;
   document.documentElement.classList.add('native');
   const on = {};
-  window.__nat = (name, data) => { for (const f of on[name] || []) f(data); };
+  window.__nat = (name, data) => { for (const f of [...(on[name] || [])]) f(data); };
   window.natOn = (name, f) => { (on[name] = on[name] || []).push(f); };
+  window.natOff = (name, f) => { on[name] = (on[name] || []).filter((x) => x !== f); };
+  window.natOnce = (name, ms) => new Promise((ok) => { const f = (d) => { clearTimeout(t); natOff(name, f); ok(d); }, t = setTimeout(() => f(null), ms); natOn(name, f); });
   const once = (name) => new Promise((ok) => { const f = (d) => { on[name] = on[name].filter((x) => x !== f); ok(d); }; natOn(name, f); });
   const def = (o, k, v) => Object.defineProperty(o, k, { value: v, configurable: true, writable: true });
 
@@ -127,14 +129,14 @@
         if (!await natAsk('bt')) { no(new Error('permita o Bluetooth para o app')); return; }
         const box = document.createElement('dialog'), found = new Map();
         box.className = 'sheet'; box.id = 'ble-pick';
-        box.innerHTML = '<div class="trip-head"><h2>Escolha o painel da moto</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><p class="note">Procurando aparelhos de dados por perto...</p><div></div>';
-        const rows = box.lastElementChild;
+        box.innerHTML = '<div class="trip-head"><h2>Escolha o painel da moto</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><p class="note">Procurando aparelhos de dados por perto...</p><div></div><details><summary>Aparelhos sem nome</summary></details>';
+        const rows = box.querySelector('p + div'), rest = box.lastElementChild;
         const seen = (d) => {
-          if (found.has(d.id)) { if (d.name) found.get(d.id).firstChild.textContent = d.name; return; }
+          if (found.has(d.id)) { if (d.name) { const b = found.get(d.id); b.firstChild.textContent = d.name; rows.prepend(b); } return; }
           const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('small');
           b.type = 'button'; n.textContent = d.name || 'Aparelho sem nome'; s.textContent = d.id; b.append(n, s);
           b.onclick = () => end(() => { try { localStorage.setItem('scooters-last-name', n.textContent); } catch (e) {} ok(makeDevice(d.id, n.textContent)); });
-          found.set(d.id, b); if (d.name) rows.prepend(b); else rows.append(b);
+          found.set(d.id, b); if (d.name) rows.prepend(b); else rest.append(b);
         };
         const fail = (d) => { if (d.op === 'scan' && !d.ok) box.querySelector('p').textContent = d.value === 'desligado' ? 'O Bluetooth do celular está desligado. Ligue e tente de novo.' : 'Não consegui procurar: ' + d.value; };
         const end = (f) => { N.scan(false); on.scan = (on.scan || []).filter((x) => x !== seen); on.ble = on.ble.filter((x) => x !== fail); box.remove(); f(); };

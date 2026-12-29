@@ -419,6 +419,44 @@ body.playing #mus-open svg{display:none}body.playing .eqz{display:flex}
 body.moto-on #connect{background:linear-gradient(135deg,#16a34a,#0ea5e9)}
 @media (prefers-reduced-motion:reduce){#con .wave,#hero .disc{animation:none!important}}
 body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.moto-on:not(.on) #acts #disconnect{background:#7f1d1d;color:#fecaca}
+
+/* Charlote 2.1: áudio, conversa e voz */
+.ic svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ai #ai-bar{justify-content:space-between!important}
+#ai #ai-bar .ic{display:grid;place-items:center;width:42px;height:42px;background:#ffffff14;color:#fff}
+#ai #ai-bar #ai-talk{width:auto;padding:0 18px 0 14px;border-radius:21px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:linear-gradient(135deg,#0e7490,#7c3aed)}
+#ai #ai-bar #ai-send{width:42px;height:42px}
+#ai [hidden]{display:none!important}
+#ai #ai-recbar{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);max-width:596px;margin:0 12px;padding:14px;border-radius:24px;background:#1c1e28;border:1px solid #ffffff1f;flex:none}
+#ai-recbar .ic{display:grid;place-items:center;width:46px!important;height:46px;border-radius:50%;padding:0;flex:none;color:#fff;background:#ffffff14}
+#ai #ai-recbar #rec-go{background:linear-gradient(135deg,#ff2d6f,#a21caf);font-size:20px}
+#ai-recbar b{font-variant-numeric:tabular-nums}.dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;flex:none;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.3}}
+.wv{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:34px;min-width:0;overflow:hidden}.wv i{flex:1;max-width:4px;height:12%;border-radius:3px;background:#ff5d8f}
+.vm{display:flex;align-items:center;gap:10px;width:255px;max-width:85%;box-sizing:border-box;border-radius:20px;padding:10px 14px}
+#ai .vm button,.vm .mk{width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:12px;color:#fff;flex:none;background:#ffffff26}.vm .mk svg{width:18px;height:18px}
+#ai .vm small{color:#fff;opacity:.85;font-size:12px}
+.vm.me{align-self:flex-end;background:linear-gradient(135deg,#be185d,#7c3aed)}.vm.me .wv i{background:#fff}
+.vm.her{background:#1c1e28;border:1px solid #ffffff1a}#ai .vm.her button{background:linear-gradient(135deg,#ff2d6f,#a21caf)}
+.vm.on .wv i{animation:eqw .7s ease-in-out infinite alternate}.vm.on .wv i:nth-child(2n){animation-delay:-.3s}.vm.on .wv i:nth-child(3n){animation-delay:-.5s}@keyframes eqw{to{transform:scaleY(.35)}}
+#ai #ai-msgs>p.tr{align-self:flex-end;max-width:85%;padding:0;background:none;font-size:13px;color:#a8adba;text-align:right;margin-top:-8px}
+#ai #live{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;max-width:none;padding:18px 22px 28px;background:radial-gradient(90% 55% at 50% 38%,#4c1d95 0,#1b1038 45%,#0b0c14 100%);color:#fff;text-align:center;overflow:hidden}
+#live header{all:unset;width:100%;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}#live header span{font-size:13px;color:#d4c8ff;font-weight:500;font-variant-numeric:tabular-nums}
+#ai #live .orb{all:unset;position:relative;width:min(250px,34dvh);aspect-ratio:1;display:grid;place-items:center;flex:none}
+.orb u{position:absolute;inset:0;border-radius:50%;border:1.5px solid #e879f955;transform:scale(calc(1 + var(--l,0)*.1));transition:transform .12s}.orb u:nth-child(2){inset:9%;border-color:#22d3ee77}.orb u:nth-child(3){inset:18%;border:0;background:radial-gradient(circle at 35% 28%,#ff5d9e,#8b2be0 55%,#1d4ed8);box-shadow:0 0 70px #d946ef99,inset 0 0 30px #fff3}
+.orb .pal{position:relative;width:60%;height:auto;transform:translateX(-9%)}
+#live .tx{width:100%;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;flex:1 1 0;justify-content:center}
+#live .wv{width:210px;flex:none;margin:0 0 12px;height:38px}#live .wv i{background:linear-gradient(#22d3ee,#e879f9);transition:height .12s}
+#ai #live h2{font:500 26px/1.25 Georgia,serif;margin:0 0 8px;color:#fff}#live p{margin:0;font-size:16px;line-height:1.5;color:#e4deff;max-width:330px;white-space:pre-line}
+#live .ctl2{display:flex;gap:22px;flex:none}#live .ctl2 div{width:80px;font-size:12px;color:#d4d4e4}
+#ai #live .ctl2 button{width:62px;height:62px;border-radius:50%;padding:0;display:grid;place-items:center;margin:0 auto 7px;background:#ffffff1f;color:#fff}#ai #live #lv-end{background:#dc2626}#ai #live .ctl2 button[aria-pressed=true]{background:#fff;color:#1b1038}
+#voice-list{border-top:1px solid #ffffff12}.vc{display:flex;align-items:center;gap:12px;padding:12px 16px}.vc+.vc{border-top:1px solid #ffffff12}
+#t-config .vc button.pickv{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;cursor:pointer}.vc .r{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #64748b;flex:none}.vc [aria-checked=true] .r{border:6px solid #ff2d6f}
+.vc b{font-weight:500;font-size:15px}.vc small{display:block;font-size:12px;color:#94a3b8}.vc em{font-style:normal;font-size:10px;font-weight:700;padding:3px 7px;border-radius:9px;background:#ff2d6f33;color:#ff9dbb;margin-left:6px}.vc [disabled]{opacity:.55}
+#t-config .vc .pl{width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:#ffffff14;color:#fff;font-size:12px;box-shadow:none}
+#t-config .sl{display:block;margin:0;padding:12px 16px}.sl span{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}.sl small{color:#94a3b8}#t-config .sl input{width:100%;min-height:28px;margin:0;padding:0;accent-color:#ff2d6f;background:none;border:0}
+#ap-open{min-height:42px;margin:0 0 8px;font-size:13px;background:none!important;border:1px solid #ffffff26!important;box-shadow:none!important}#ap-msg{color:#fcd34d!important}
+.off-chip{background:#ffffff14!important;color:#cbd5e1!important}
+#mus.apps>#mu-msg{display:none}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -456,9 +494,11 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <p class="note" id="lock-msg" role="status"></p>
 <h3 class="st">Voz da Charlote</h3><div class="set">
 <label class="row"><b>Idioma</b><select id="lang-sel"><option value="pt">Português (Brasil)</option><option value="en">English (US)</option></select></label>
-<label class="row"><b>Voz</b><select id="voice-sel"></select></label>
-<button type="button" class="row" id="voice-test"><b>Ouvir a voz</b><span>▶</span></button>
-</div><p class="note" id="voice-note" role="status"></p><h3 class="st">Charlote</h3><div class="set"><button type="button" class="row sw" id="calm-toggle" role="switch"><b>Passeios e empinadas</b><i></i></button></div>
+<div id="voice-list" role="radiogroup" aria-label="Voz"></div>
+<label class="sl"><span>Velocidade<small id="v-rate-t"></small></span><input type="range" id="v-rate" min="80" max="130" step="5"></label>
+<label class="sl"><span>Tom<small id="v-pitch-t"></small></span><input type="range" id="v-pitch" min="90" max="130" step="5"></label>
+<button type="button" class="row sw" id="say-toggle" role="switch"><span class="grow"><b>Responder áudio com voz</b><small>Quando você manda uma mensagem de áudio</small></span><i></i></button></div><p class="note" id="voice-note" role="status"></p>
+<h3 class="st">Charlote</h3><div class="set"><button type="button" class="row sw" id="ai-voice" role="switch"><span class="grow"><b>Atender quando eu chamar</b><small>Diga “Oi, Charlote”. Com música tocando, ela para de ouvir para não pausar o som.</small></span><i></i></button><button type="button" class="row sw" id="calm-toggle" role="switch"><b>Passeios e empinadas</b><i></i></button></div>
 <h3 class="st">Aplicativo</h3><div class="set">
 <button type="button" class="row" id="open-diag"><b>Diagnóstico da scooter</b><span>›</span></button>
 <button type="button" class="row" id="open-upd"><span class="grow"><b>Procurar atualizações</b><small id="ver-row"></small></span><span>›</span></button>
@@ -534,7 +574,11 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <div id="hello-cards"><button type="button" id="ai-weather"></button><button type="button" id="ai-bike"></button></div>
 <div id="ai-chips"></div></div>
 <div id="ai-msgs" role="log"></div>
-<form id="ai-form"><input id="ai-q" maxlength="500" autocomplete="off"><div id="ai-bar"><button type="button" id="ai-voice" aria-pressed="false">🎤</button><button id="ai-send" aria-label="Enviar">↑</button></div></form>
+<form id="ai-form"><input id="ai-q" maxlength="500" autocomplete="off"><div id="ai-bar"><button type="button" class="ic" id="ai-rec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="button" class="ic" id="ai-talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span></span></button><button id="ai-send" aria-label="Enviar">↑</button></div></form>
+<div id="ai-recbar" hidden><button type="button" class="ic" id="rec-no" aria-label="Apagar áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><span class="dot"></span><b id="rec-t">0:00</b><span class="wv" id="rec-w"></span><button type="button" class="ic" id="rec-go" aria-label="Enviar áudio">↑</button></div>
+<div id="live" hidden><header><b>Charlote</b><span id="lv-t"></span></header><button type="button" class="orb" id="lv-orb"><u></u><u></u><u></u></button>
+<div class="tx"><span class="wv" id="lv-w"></span><h2 id="lv-s" role="status"></h2><p id="lv-c"></p></div>
+<div class="ctl2"><div><button type="button" class="ic" id="lv-mute" aria-pressed="false" aria-labelledby="lv-ml"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><span id="lv-ml"></span></div><div><button type="button" class="ic" id="lv-end" aria-labelledby="lv-el"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="lv-el"></span></div></div></div>
 <small id="ai-note"></small></dialog>
 <div id="bubble" role="status" hidden></div>
 <div id="quick"><button id="q-home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Início</button><button id="q-park"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/></svg>Estacionar</button><button id="q-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Checklist</button><button id="q-graph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>Gráficos</button></div>
@@ -544,7 +588,7 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <b id="con-t"></b><small id="con-s"></small>
 <div class="cc" id="cc-audio"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9zM17.5 8.500a5 5 0 010 7M20 6a8.500 8.500 0 010 12"/></svg></span><div><b>Som da moto</b><small id="ca-s"></small></div><button type="button" id="ca-go"></button></div>
 <div class="cc" id="cc-data"><span class="ci d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><div><b>Painel da moto</b><small id="cd-s"></small></div><button type="button" id="cd-go"></button></div>
-<div id="ca-pick" hidden><h3 class="st">Qual é a sua moto?</h3><div id="ca-list"></div></div><p class="note" id="con-n"></p></dialog>
+<div id="ca-pick" hidden><h3 class="st">Aparelhos de som já pareados</h3><div id="ca-list"></div></div><p class="note" id="con-n"></p></dialog>
 <dialog id="rts" aria-label="Histórico de rotas"><header class="upd-h"><button type="button" id="rt-back" aria-label="Voltar">←</button><b id="rt-title">Histórico de rotas</b><span></span></header>
 <main><div id="rt-seg"><button type="button" data-p="day">Dia</button><button type="button" data-p="month">Mês</button><button type="button" data-p="year">Ano</button><button type="button" data-p="all">Tudo</button></div>
 <div id="rt-nav"><button type="button" id="rt-prev" aria-label="Período anterior">‹</button><b id="rt-when"></b><button type="button" id="rt-next" aria-label="Próximo período">›</button></div>
@@ -555,7 +599,7 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <div id="mseg"><button type="button" class="on" data-m="apps">Meus apps</button><button type="button" data-m="files">No celular</button></div>
 <div id="apps"><div id="hero"><div class="disc"></div><b id="ap-t"></b><small id="ap-a"></small><span id="ap-o"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9zM17.5 8.500a5 5 0 010 7M20 6a8.500 8.500 0 010 12"/></svg><i id="ap-d"></i></span>
 <div class="ctl" id="ap-ctl"><button type="button" id="ap-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L9 12zM6 5v14"/></svg></button><button type="button" class="pp" id="ap-pp" aria-label="Tocar ou pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16"/></svg></button><button type="button" id="ap-next" aria-label="Próxima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7zM18 5v14"/></svg></button></div></div>
-<button type="button" id="ap-acc" hidden>Mostrar o nome da música</button><div id="alist"></div></div>
+<p class="note" id="ap-msg" role="status"></p><button type="button" id="ap-acc" hidden>Mostrar o nome da música</button><button type="button" id="ap-open" hidden></button><div id="alist"></div></div>
 <div id="now"><div id="art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><div><b id="mu-t">Nenhuma música</b><small id="mu-s">Adicione músicas do celular</small></div></div>
 <input id="mu-pos" type="range" min="0" max="1000" value="0" aria-label="Posição da música"><div class="times"><span id="mu-a">0:00</span><span id="mu-b">0:00</span></div>
 <div class="ctl"><button type="button" id="mu-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L9 12zM6 5v14"/></svg></button><button type="button" id="mu-play" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button type="button" id="mu-next" aria-label="Próxima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7zM18 5v14"/></svg></button></div>
@@ -703,6 +747,10 @@ async function session() {
   $('disconnect').disabled = false;
   status('Conectado: ' + (device.name || 'sem nome'));
   keepAwake();
+  if (read('scooters-panel') !== device.id) {
+    if (!confirm('“' + (device.name || 'Este aparelho') + '” é o painel da sua moto? Se confirmar, o app liga nele sozinho das próximas vezes.')) { wanted = false; stopped = true; server.disconnect(); $('connect').disabled = false; $('disconnect').disabled = true; status('Desconectado'); return; }
+    write('scooters-panel', device.id);
+  }
   try { localStorage.setItem('scooters-last', device.id); } catch (e) {}
   await inspect(server);
   const brand = $('brand').value;
@@ -1015,10 +1063,13 @@ async function startM365(server) {
 }
 
 
+// No APK, a IA e a voz natural ficam no site publicado
+const API = window.ScootersNative ? 'https://splendorous-hamster-d0e698.netlify.app/' : '';
+let spoken = false, turns = [];
 function aiMsg(text, me) {
   const p = document.createElement('p');
-  if (me) p.className = 'me';
-  p.textContent = text;
+  if (me) p.className = spoken ? 'tr' : 'me';
+  p.textContent = me && spoken ? '“' + text + '”' : text;
   $('ai-msgs').append(p);
   p.scrollIntoView({ block: 'nearest' });
   return p;
@@ -1127,14 +1178,16 @@ async function ask(question) {
   $('ai-send').disabled = true;
   const wait = aiMsg(L('Charlote está pensando...', 'Charlote is thinking...'));
   try {
-    const res = await fetch('api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, batterySummary: aiContext(), lang, weather: weather ? weatherText() : '' }) });
+    const res = await fetch(API + 'api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, history: turns.slice(-8), batterySummary: aiContext(), lang, weather: weather ? weatherText() : '' }) });
     if (res.status === 429) throw new Error(L('Muitas perguntas seguidas. Espere um minuto.', 'Too many questions. Wait a minute.'));
-    if (res.status === 404) throw new Error(L('Para conversar sobre qualquer assunto, a IA precisa ser publicada. Por enquanto, posso falar do clima, da moto e dar dicas.', 'Open conversation needs the AI to be published. For now I can cover the weather, your bike and tips.'));
+    if (res.status === 404 || res.status === 503) throw new TypeError();
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     wait.textContent = data.reply;
   } catch (err) {
-    wait.textContent = navigator.onLine ? (err.message || L('Não consegui responder.', 'I could not answer.')) : L('Sem internet.', 'No internet.');
+    wait.textContent = !navigator.onLine ? L('Sem internet para essa pergunta. Sem ela, ainda ajudo com defeitos, manutenção, bateria e percurso.', 'No internet for that one. Offline I can still help with faults, maintenance, battery and trips.')
+      : err instanceof TypeError ? L('Essa eu ainda não sei responder sozinha. Me pergunte sobre a sua moto: um defeito, a bateria, o clima, a manutenção ou o percurso.', 'I cannot answer that on my own yet. Ask me about your bike: a fault, battery, weather, maintenance or your trip.')
+      : err.message || L('Não consegui responder.', 'I could not answer.');
   }
   $('ai-send').disabled = false;
   return wait.textContent;
@@ -1151,12 +1204,12 @@ $('ai-form').onsubmit = (e) => {
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let voice = false, rec = null, busy = false;
 function voiceLabel() {
-  $('ai-voice').setAttribute('aria-label', voice ? L('Parar de ouvir', 'Stop listening') : L('Ativar voz', 'Turn voice on'));
-  $('ai-voice').setAttribute('aria-pressed', voice);
+  $('ai-voice').setAttribute('aria-checked', voice);
   $('ai-open').classList.toggle('listening', voice);
 }
 function listen() {
   if (!voice || busy || rec || document.hidden || !$('gate').hidden) return;
+  if (typeof musicOn === 'function' && musicOn()) { clearTimeout(listen.t); listen.t = setTimeout(listen, 4000); return; } // o microfone do Android pausa a música
   rec = new Recognition();
   rec.lang = L('pt-BR', 'en-US');
   rec.onresult = async (e) => {
@@ -1171,12 +1224,13 @@ function listen() {
   };
   rec.onerror = (e) => {
     if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) {
-      voice = false; voiceLabel(); aiMsg(L('Não consegui usar o microfone. Permita o acesso nas configurações do site.', 'I could not use the microphone. Allow it in the site settings.'));
+      voice = false; voiceLabel(); $('voice-note').textContent = MIC_NO();
     }
   };
   rec.onend = () => { rec = null; setTimeout(listen, 600); };
   try { rec.start(); } catch (e) { rec = null; }
 }
+const MIC_NO = () => L('Não consegui usar o microfone. Permita o acesso nas configurações do ' + (window.ScootersNative ? 'app' : 'site') + '.', 'I could not use the microphone. Allow it in the settings.');
 let fishOk = false, player = null, sayId = 0;
 function hush() {
   sayId += 1;
@@ -1191,7 +1245,7 @@ async function speakNow(text) {
   text = clean(text);
   if (fishOk && wantsFish()) {
     try {
-      const res = await fetch('api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(20000) });
+      const res = await fetch(API + 'api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(res.status);
       const url = URL.createObjectURL(await res.blob());
       if (id !== sayId) return;
@@ -1214,7 +1268,7 @@ function phoneSpeak(text) {
     u.lang = L('pt-BR', 'en-US');
     const chosen = pickVoice();
     if (chosen) u.voice = chosen;
-    u.pitch = 1.12; u.rate = 1.02;
+    u.pitch = tone.pitch / 100; u.rate = tone.rate / 100;
     const timer = setTimeout(done, 60000);
     u.onend = u.onerror = () => { clearTimeout(timer); done(); };
     speechSynthesis.cancel();
@@ -1222,7 +1276,7 @@ function phoneSpeak(text) {
   });
 }
 $('ai-voice').onclick = () => {
-  if (!Recognition) { aiMsg(L('Este navegador não reconhece voz. Use o Chrome.', 'This browser has no speech recognition. Use Chrome.')); return; }
+  if (!Recognition) { $('voice-note').textContent = L('Este navegador não reconhece voz. Use o Chrome.', 'This browser has no speech recognition. Use Chrome.'); return; }
   voice = !voice;
   voiceLabel();
   if (voice) listen();
@@ -1628,9 +1682,9 @@ function stopGps() {
 let trying = false;
 async function autoConnect() {
   if (trying || wanted || stopped || document.hidden || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
-  let last = null;
-  try { last = localStorage.getItem('scooters-last'); } catch (e) {}
-  if (!last) return;
+  let last = null, mine = null;
+  try { last = localStorage.getItem('scooters-last'); mine = JSON.parse(localStorage.getItem('scooters-panel')); } catch (e) {}
+  if (!last || mine !== last) return; // só liga sozinho no painel que o cliente confirmou
   trying = true;
   try {
     const found = (await navigator.bluetooth.getDevices()).find((d) => d.id === last);
@@ -1662,7 +1716,7 @@ autoConnect();
 // Religa a voz se ela já estava ativada
 const voiceClick = $('ai-voice').onclick;
 $('ai-voice').onclick = () => { voiceClick(); try { localStorage.setItem('scooters-voice', voice ? '1' : ''); } catch (e) {} };
-try { if (Recognition && localStorage.getItem('scooters-voice') === '1') { voice = true; voiceLabel(); listen(); } } catch (e) {}
+try { if (Recognition && localStorage.getItem('scooters-voice') === '1') { voice = true; voiceLabel(); setTimeout(listen, 1500); } } catch (e) {}
 
 function go(tab, id) {
   document.querySelector('nav [data-t=' + tab + ']').click();
@@ -1804,29 +1858,55 @@ markTab();
 let weather = null, lastAlert = '';
 const fem = /female|femin|francisca|maria|luciana|leticia|let[ií]cia|google portugu|samantha|aria|jenny|zira|victoria|karen|google us english/i;
 const voicesNow = () => (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
+const tone = Object.assign({ pitch: 110, rate: 100 }, (() => { try { return JSON.parse(localStorage.getItem('scooters-tom')); } catch (e) { return null; } })());
+const speaker = (n) => n.replace(/-(network|local)$/, '');
+// Uma linha por voz, só as femininas. No APK a altura (Hz) é medida no próprio celular.
+function voiceChoices() {
+  const home = L('pt-br', 'en-us'), by = new Map();
+  let all = voicesNow().filter((v) => v.lang.replace('_', '-').toLowerCase() === home);
+  if (all.some((v) => !/-language$/i.test(v.name))) all = all.filter((v) => !/-language$/i.test(v.name));
+  for (const v of all) { const k = speaker(v.name), o = by.get(k) || { hz: 0 }; by.set(k, { v: !o.v || v.net ? v : o.v, hz: Math.max(o.hz, v.hz || 0) }); }
+  const list = [...by.values()], women = list.some((x) => x.hz > 0) ? list.filter((x) => x.hz >= 165) : list.filter((x) => fem.test(x.v.name));
+  return (women.length ? women : list).sort((a, b) => Math.abs(a.hz - 215) - Math.abs(b.hz - 215)).map((x) => x.v).slice(0, 5);
+}
 function pickVoice() {
-  const all = voicesNow(), home = L('pt-br', 'en-us');
+  const list = voiceChoices();
   let saved = '';
-  try { saved = localStorage.getItem('scooters-tts-' + lang) || ''; } catch (e) {}
-  const local = all.filter((v) => v.lang.replace('_', '-').toLowerCase() === home);
-  if (saved === '__fish') saved = '';
-  return all.find((v) => v.name === saved) || local.find((v) => fem.test(v.name)) || all.find((v) => fem.test(v.name)) || local[0] || all[0] || null;
+  try { saved = localStorage.getItem('scooters-voz-' + lang) || ''; } catch (e) {}
+  return list.find((v) => speaker(v.name) === saved) || list[0] || null;
 }
 function wantsFish() {
-  try { const v = localStorage.getItem('scooters-tts-' + lang); return v === null || v === '__fish'; } catch (e) { return true; }
+  try { const v = localStorage.getItem('scooters-voz-' + lang); return v === null || v === '__fish'; } catch (e) { return true; }
 }
-fetch('api/voz').then((r) => (r.ok ? r.json() : null)).then((d) => { fishOk = !!(d && d.ready); fillVoices(); $('voice-note').textContent = fishOk ? L('O texto que ela fala é enviado ao Fish Audio.', 'The text she speaks is sent to Fish Audio.') : ''; }).catch(() => {});
+fetch(API + 'api/voz').then((r) => (r.ok ? r.json() : null)).then((d) => { fishOk = !!(d && d.ready); fillVoices(); $('voice-note').textContent = fishOk ? L('O texto que ela fala é enviado ao Fish Audio.', 'The text she speaks is sent to Fish Audio.') : ''; }).catch(() => {});
 function fillVoices() {
-  const sel = $('voice-sel'), list = voicesNow(), cur = pickVoice();
-  const fish = new Option(fishOk ? '⭐ Charlote (Fish Audio)' : '⭐ Charlote (falta ativar)', '__fish', false, fishOk && wantsFish());
-  fish.disabled = !fishOk;
-  sel.replaceChildren(fish, ...(list.length ? list.map((v) => new Option(v.name + ' (' + v.lang + ')', v.name, false, !(fishOk && wantsFish()) && cur && v.name === cur.name)) : [new Option(L('Voz padrão do celular', 'Phone default voice'), '', false, !(fishOk && wantsFish()))]));
+  const fish = fishOk && wantsFish(), cur = pickVoice(), list = voiceChoices();
+  const HELLO = L('Oi! Eu sou a Charlote. Vamos rodar juntas?', "Hi! I'm Charlote. Shall we ride together?");
+  const row = (id, title, sub, on, tag, off) => {
+    const d = node('div', '', 'vc'), b = node('button', '', 'pickv'), t = node('span'), h = node('b', title), p = node('button', '▶', 'pl');
+    b.type = p.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on); b.disabled = p.disabled = !!off; p.setAttribute('aria-label', L('Ouvir ', 'Play ') + title);
+    if (tag) h.append(node('em', tag)); t.append(h, node('small', sub)); b.append(node('span', '', 'r'), t);
+    b.onclick = () => { try { localStorage.setItem('scooters-voz-' + lang, id); } catch (e) {} fillVoices(); speak(HELLO); };
+    p.onclick = b.onclick; d.append(b, p); return d;
+  };
+  $('voice-list').replaceChildren(row('__fish', L('Charlote natural', 'Natural Charlote'), fishOk ? L('Voz própria, usa internet', 'Own voice, uses internet') : L('Falta ativar no site', 'Not activated yet'), fish, '', !fishOk),
+    ...list.map((v, i) => row(speaker(v.name), L('Voz feminina ', 'Female voice ') + (i + 1), v.net ? L('Mais natural com internet, funciona sem', 'More natural online, works offline') : L('Funciona sem internet', 'Works offline'), !fish && cur === v, i ? '' : L('INDICADA', 'BEST'))),
+    ...(list.length ? [] : [row('', L('Voz do celular', 'Phone voice'), L('Voz padrão do aparelho', 'Default voice'), !fish)]));
   $('lang-sel').value = lang;
+  $('v-rate').value = tone.rate; $('v-pitch').value = tone.pitch;
+  $('v-rate-t').textContent = tone.rate < 95 ? L('Calma', 'Slow') : tone.rate > 105 ? L('Rápida', 'Fast') : 'Normal';
+  $('v-pitch-t').textContent = tone.pitch < 100 ? L('Grave', 'Low') : tone.pitch > 115 ? L('Bem agudo', 'High') : L('Suave', 'Soft');
 }
+for (const [id, k] of [['v-rate', 'rate'], ['v-pitch', 'pitch']]) {
+  $(id).oninput = () => { tone[k] = +$(id).value; try { localStorage.setItem('scooters-tom', JSON.stringify(tone)); } catch (e) {} fillVoices(); };
+  $(id).onchange = () => speak(L('Assim está bom?', 'How does this sound?'));
+}
+const sayBack = () => { try { return localStorage.getItem('scooters-say') !== '0'; } catch (e) { return true; } };
+$('say-toggle').onclick = () => { try { localStorage.setItem('scooters-say', sayBack() ? '0' : '1'); } catch (e) {} $('say-toggle').setAttribute('aria-checked', sayBack()); };
+$('say-toggle').setAttribute('aria-checked', sayBack());
+if (window.ScootersNative) setTimeout(() => ScootersNative.measureVoices(L('pt-BR', 'en-US')), 5000);
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices;
-$('voice-sel').onchange = () => { try { localStorage.setItem('scooters-tts-' + lang, $('voice-sel').value); } catch (e) {} };
 $('lang-sel').onchange = () => { setLang($('lang-sel').value); $('voice-note').textContent = L('A Charlote agora fala português.', 'Charlote now speaks English.'); };
-$('voice-test').onclick = () => speak(L('Oi! Eu sou a Charlote. Pronta para rodar com você.', "Hi! I'm Charlote. Ready to ride with you."));
 
 const SKY = [[0, '☀️', 'céu limpo', 'clear sky'], [3, '⛅', 'nuvens', 'cloudy'], [48, '🌫️', 'neblina', 'fog'], [67, '🌧️', 'chuva', 'rain'], [77, '❄️', 'neve', 'snow'], [82, '🌧️', 'pancadas de chuva', 'showers'], [99, '⛈️', 'tempestade', 'thunderstorm']];
 const sky = (code) => SKY.find((x) => code <= x[0]) || SKY[1];
@@ -1995,8 +2075,10 @@ function applyLang() {
   $('ai-lang').textContent = L('PT', 'EN');
   $('ai-lang').setAttribute('aria-label', L('Mudar para inglês', 'Switch to Portuguese'));
   $('ai-sub').textContent = L('Sua parceira de moto', 'Your riding buddy');
-  $('ai-q').placeholder = L('Fale com a Charlote', 'Message Charlote');
-  $('ai-note').textContent = L('Perguntas livres e dados do app vão para a IA. A voz do Chrome pode ir ao Google. Clima: Open-Meteo. A IA pode errar.', 'Open questions and app data go to the AI. Chrome voice may use Google. Weather: Open-Meteo. AI can be wrong.');
+  $('ai-q').placeholder = L('Escreva ou mande um áudio', 'Type or send a voice message');
+  $('ai-note').textContent = L('Seu áudio vira texto pelo serviço de voz do celular. Perguntas livres e dados do app vão para a IA, que pode errar. Clima: Open-Meteo.', 'Your phone speech service turns audio into text. Open questions and app data go to the AI, which can be wrong. Weather: Open-Meteo.');
+  $('ai-rec').setAttribute('aria-label', L('Gravar áudio', 'Record audio')); $('ai-talk').querySelector('span').textContent = L('Conversar', 'Talk');
+  $('lv-ml').textContent = L('Silenciar', 'Mute'); $('lv-el').textContent = L('Encerrar', 'End'); $('lv-orb').setAttribute('aria-label', L('Interromper a fala', 'Interrupt'));
   $('ai-chips').replaceChildren(...[[L('🔧 A moto não liga', '🔧 It will not start'), L('minha moto não liga', "my bike won't start")], [L('📉 Perdeu força', '📉 Lost power'), L('minha moto perdeu força', 'my bike lost power')], [L('🛠️ Manutenção', '🛠️ Maintenance'), L('plano de manutenção', 'maintenance plan')], [L('🏍️ Posso sair agora?', '🏍️ Can I ride now?'), L('posso sair agora?', 'can I ride now?')]].map(([t, q]) => { const b = node('button', t); b.type = 'button'; b.onclick = () => ask(q); return b; }));
   paintHello();
 }
@@ -2005,11 +2087,12 @@ function setLang(next) {
   try { localStorage.setItem('scooters-lang', next); } catch (e) {}
   if (rec) rec.abort();
   applyLang();
+  if (window.ScootersNative) ScootersNative.measureVoices(L('pt-BR', 'en-US'));
 }
 $('ai-lang').onclick = () => { setLang(L('en', 'pt')); aiMsg(L('Agora falo português.', "I'll speak English now.")); };
 $('ai-weather').onclick = () => ask(L('como está o clima?', "how's the weather?"));
 $('ai-bike').onclick = () => ask(L('posso sair agora?', 'can I ride now?'));
-$('ai-new').onclick = () => { $('ai-msgs').replaceChildren(); topic = null; paintHello(); };
+$('ai-new').onclick = () => { hush(); $('ai-msgs').replaceChildren(); topic = null; turns = []; paintHello(); };
 function extra(q) {
   const n = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   if (/historico|minhas rotas|route history/.test(n)) { $('ai').close(); openRoutes(); return L('Abrindo o histórico de rotas.', 'Opening route history.'); }
@@ -2019,6 +2102,8 @@ function extra(q) {
   if (/(fal[ae]|mud[ae]).*ingles|speak english/.test(n)) { setLang('en'); return "Sure, I'll speak English now."; }
   if (/(fal[ae]|mud[ae]).*portugues|speak portuguese/.test(n)) { setLang('pt'); return 'Claro, agora falo português.'; }
   if (/\bclima\b|previsao|vai chover|tempo (hoje|agora|la fora)|como esta o tempo|weather|going to rain/.test(n)) return getWeather().then(() => ({ card: showWeather }));
+  const smart = smartReply(n);
+  if (smart) return smart;
   if (!/quant/.test(n) && /posso (sair|rodar|andar|pilotar)|da para (sair|rodar)|(can|should) i ride/.test(n)) return getWeather().then(() => ({ card: showReady }));
   if (/^(muito )?(obrigad[oa]|valeu|vlw|brigad[oa]|thanks|thank you)/.test(n)) return L('Por nada! Se algo mudar na moto, me conta.', 'You are welcome! Tell me if anything changes.');
   if (/quem (e|eh) voce|voce e (um robo|uma ia|real|humana)|who are you|are you (real|human|a robot)/.test(n)) return L('Sou a Charlote, uma assistente de IA do Scooters List. Ajudo com clima, manutenção e defeitos da sua moto.', "I'm Charlote, the Scooters List AI assistant. I help with weather, maintenance and faults.");
@@ -2055,6 +2140,47 @@ ask = async function (question) {
   animate('talking', Math.min(5000, 800 + answer.length * 30));
   return answer;
 };
+const askTurn = ask;
+ask = async function (question) {
+  const answer = await askTurn(question);
+  turns.push({ q: String(question).slice(0, 300), a: String(answer).slice(0, 500) }); turns = turns.slice(-8);
+  return answer;
+};
+// Contas e conversa que ela resolve sem internet
+const toNum = (t) => parseFloat(t.replace(',', '.'));
+let lastTalk = '';
+function smartReply(n) {
+  const km = n.match(/(\d+(?:[.,]\d+)?) ?(km|quilomet|kilomet)/), pc = n.match(/(\d+(?:[.,]\d+)?) ?(%|por ?cento|percent)/), u = usage(), full = Math.round(100 / u.per);
+  const after = lastTalk; lastTalk = '';
+  if (after === 'gasto') {
+    if (/plan|sem subida|flat|no hill/.test(n)) return L('Então vale investigar. Calibre os pneus, gire cada roda para ver se o freio raspa e compare de novo no próximo passeio. Se continuar gastando mais, peça para um técnico medir a bateria.', 'Then it is worth checking. Inflate the tyres, spin each wheel to see if a brake drags, and compare on the next ride. If it stays high, have a technician test the battery.');
+    if (/subid|morro|ladeir|vento|garupa|peso|hill|wind|passenger/.test(n)) return L('Isso explica boa parte do gasto. Subida, vento e peso puxam bem mais da bateria. Compare com um passeio plano para saber o consumo normal da sua moto.', 'That explains much of it. Hills, wind and weight use far more battery. Compare with a flat ride to learn your normal use.');
+  }
+  if (after === 'dica' && /^(sim|quero|pode|claro|manda|yes|sure)/.test(n)) return L('Acelere aos poucos, mantenha os pneus calibrados, evite peso à toa e aproveite o embalo antes de parar. Isso costuma render vários quilômetros a mais.', 'Accelerate gently, keep tyres inflated, avoid extra weight and coast before stopping. That often adds a few kilometers.');
+  if (km && pc && /gast|usei|usou|consum|andei|rodei|fiz|used|rode/.test(n) && toNum(km[1]) > 0 && toNum(pc[1]) > 0) {
+    const per = toNum(pc[1]) / toNum(km[1]), can = Math.round(100 / per), r = per / u.per;
+    lastTalk = r > 1.15 ? 'gasto' : r < 0.87 || lang === 'pt' ? 'dica' : '';
+    return L('Nesse ritmo, uma carga daria uns ' + can + ' km. ' + (u.n ? 'O normal da sua moto é perto de ' + full + ' km. ' : 'Como referência inicial, uso ' + full + ' km por carga. ') + (r > 1.15 ? 'Gastou mais que o esperado. As causas mais comuns são pneu murcho, freio raspando, subida, vento ou peso. ' : r < 0.87 ? 'Rendeu mais que o esperado, muito bom! ' : 'Está dentro do esperado. ') + (r > 1.15 ? 'Teve muita subida nesse caminho?' : 'Quer dicas para render ainda mais?'),
+      'At that rate a charge would last about ' + can + ' km. ' + (u.n ? 'Your bike usually does about ' : 'As a starting reference I use ') + full + ' km. ' + (r > 1.15 ? 'That is higher than expected. Common causes: soft tyres, dragging brake, hills, wind or weight. Were there many hills?' : r < 0.87 ? 'That is better than expected!' : 'That is within the expected range.'));
+  }
+  if (km && /\b(da (para|pra) |consigo|posso (ir|rodar|andar|fazer)|chego|aguenta|alcanca|can i|enough|reach)/.test(n)) {
+    const p = level(), need = Math.round(toNum(km[1]) * (/ir e volt|ida e volta|round trip|and back/.test(n) ? 2 : 1) * u.per);
+    if (p === null) return L('Para ' + km[1] + ' km eu preciso saber a bateria. Toque nela na tela inicial, diga quanto a moto marca e me pergunte de novo.', 'I need your battery level first. Tap it on the home screen, set it and ask me again.');
+    return p - need >= 15 ? L('Dá sim. Esse caminho deve usar uns ' + need + '%, e você tem ' + p + '%. Sobrariam cerca de ' + (p - need) + '%. Subida e peso aumentam o gasto.', 'Yes. That should use about ' + need + '% and you have ' + p + '%, leaving about ' + (p - need) + '%. Hills and weight increase it.')
+      : L((need >= p ? 'Eu não arriscaria. ' : 'Fica apertado. ') + 'Esse caminho deve usar uns ' + need + '%, e você tem ' + p + '%. Melhor carregar antes de sair.', 'I would not risk it. That should use about ' + need + '% and you have ' + p + '%. Better charge first.');
+  }
+  if (lang === 'en') return null;
+  if (/(quanto tempo|quantas horas|demora).*(carreg|carga)/.test(n)) return 'Depende do carregador. A conta é: capacidade da bateria em Ah dividida pela corrente do carregador em A, mais uns 20%. Exemplo: bateria de 20 Ah com carregador de 5 A leva perto de 5 horas. Os dois números ficam nas etiquetas.';
+  if (/(noite|direto|toda) .*(carreg|tomada)|(carreg|tomada).*(noite toda|a noite|direto)|dormindo.*carreg/.test(n)) return 'Eu evitaria. Prefira carregar com alguém acordado em casa, longe de cama, sofá e saída, e tire da tomada quando completar. Se o carregador ou a bateria esquentar demais, pare na hora.';
+  if (/(precisa|preciso|tem que).*(cnh|carteira|habilit|placa|emplac)|\bcnh\b/.test(n)) return 'Depende da potência, da velocidade máxima e do tipo do veículo. No Brasil quem define é o Contran, e a cidade pode ter regra própria. Veja esses dados na nota ou no manual e confirme no Detran do seu estado.';
+  if (/\b(piada|me faz rir|conta algo engracado)\b/.test(n)) return 'Por que a scooter elétrica nunca conta fofoca? Porque ela prefere ficar na dela, bem silenciosa!';
+  if (/estou (triste|cansad|estressad|chatead|ansios)|dia (ruim|dificil|pesado)/.test(n)) return 'Poxa, sinto muito. Quer me contar o que aconteceu? Se estiver com a cabeça cheia, espere um pouco antes de pilotar.';
+  if (/^(oi |ola |e ai )?(tudo bem|tudo bom|como (voce|vc) (esta|ta)|como vai( voce)?|beleza)\W*$/.test(n)) return 'Tudo ótimo por aqui! E você, vai rodar hoje?';
+  if (/^(oi|ola|e ai|bom dia|boa tarde|boa noite)\W*$/.test(n)) return 'Oi! Que bom te ver. Como está a moto hoje?';
+  if (/^(tchau|ate mais|ate logo|falou)\W*$/.test(n)) return 'Até mais! Pilote com cuidado.';
+  if (/(te amo|gosto de voce|voce e (legal|linda|demais|otima))/.test(n)) return 'Que carinho, obrigada! Sou uma IA, mas adoro ajudar nos seus passeios.';
+  return null;
+}
 async function watchWeather() {
   if (document.hidden || !$('gate').hidden) return;
   await getWeather();
@@ -2252,8 +2378,9 @@ try { moto = localStorage.getItem('scooters-moto'); pickApp = localStorage.getIt
 function readAudio() {
   if (!NAT) return;
   try { au = JSON.parse(NAT.audio()); } catch (e) { return; }
-  if (!moto) { const f = au.paired.find((d) => /^FUD$/i.test(d.name)); if (f) setMoto(f.name); }
-  if (au.media && APPS[au.media.pkg] && au.media.playing) pickApp = au.media.pkg;
+  if (au.outs.length && !au.outs.includes(moto)) setMoto(au.outs[0]); // vale qualquer Bluetooth de áudio
+  if (au.media && APPS[au.media.pkg] && au.media.playing && pickApp !== au.media.pkg && !waitApp) { pickApp = au.media.pkg; NAT.prefer(pickApp); }
+  if (rec && !rec.keep && ((au.media && au.media.playing) || au.active)) rec.abort(); // solta o microfone para a música seguir
   document.body.classList.toggle('playing', !!(au.media && au.media.playing) || !mp.paused);
   const mo = motoOn(), ble = document.body.classList.contains('on');
   if (mo !== document.body.classList.contains('moto-on') && !ble && !wanted) $('status').textContent = mo ? moto + ' · som na moto' : 'Desconectado';
@@ -2261,7 +2388,7 @@ function readAudio() {
   if (!ble && !wanted) { $('connect-t').textContent = mo ? 'Conectado' : 'Conectar'; $('disconnect').disabled = !mo; }
 }
 function setMoto(n) { moto = n; try { localStorage.setItem('scooters-moto', n); } catch (e) {} }
-const motoOn = () => !!moto && au.outs.includes(moto);
+const motoOn = () => au.outs.length > 0;
 function paintCon() {
   readAudio();
   const ok = motoOn(), ble = document.body.classList.contains('on');
@@ -2270,14 +2397,14 @@ function paintCon() {
   $('con-s').textContent = ok ? 'O som está saindo na moto' : ble ? 'Recebendo dados' : 'Ligue a moto para começar';
   $('cc-audio').classList.toggle('ok', ok);
   const need = NAT && au.hasBt && !au.btPerm;
-  $('ca-s').textContent = !NAT ? 'Toque na moto na lista de Bluetooth do celular' : need ? 'Permita o Bluetooth para achar a moto' : au.btOn === false ? 'O Bluetooth do celular está desligado' : ok ? moto + ' · som na moto' : moto ? moto + ' · salvo neste celular' : 'Escolha a sua moto abaixo';
+  $('ca-s').textContent = !NAT ? 'Toque na moto na lista de Bluetooth do celular' : need ? 'Permita o Bluetooth para achar a moto' : au.btOn === false ? 'O Bluetooth do celular está desligado' : ok ? moto + ' · som na moto' : moto ? 'Último usado: ' + moto : 'Funciona com qualquer Bluetooth de áudio';
   $('ca-go').textContent = !NAT || ok ? 'Testar' : need ? 'Permitir' : 'Conectar';
   $('cc-data').classList.toggle('ok', ble);
   $('cd-s').textContent = ble ? $('status').textContent : 'Bateria e velocidade, em motos com painel Bluetooth';
   $('cd-go').textContent = ble ? 'Desconectar' : 'Procurar';
   const names = au.paired.filter((d) => d.audio || d.name === moto);
   $('ca-pick').hidden = !NAT || !names.length;
-  $('ca-list').replaceChildren(...names.map((d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.name; b.className = d.name === moto ? 'on' : ''; b.onclick = () => { setMoto(d.name); paintCon(); }; return b; }));
+  $('ca-list').replaceChildren(...names.map((d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.name; b.className = d.name === moto ? 'on' : ''; b.onclick = () => { if (!au.outs.includes(d.name)) { setMoto(d.name); NAT.openBluetooth(); } paintCon(); }; return b; }));
   $('con-n').textContent = !NAT ? 'O controle do Spotify, Deezer e Apple Music funciona no aplicativo Android (APK).' : ok ? 'O som da moto não envia dados do painel. A bateria continua pelo GPS.' : 'Em Conectar, toque em ' + (moto || 'sua moto') + ' na lista do Android. Depois volte aqui.';
 }
 window.nativeBack = () => {
@@ -2305,20 +2432,47 @@ function paintApps() {
   $('hero').classList.toggle('play', !!(m && m.playing));
   $('ap-t').textContent = m && m.title ? m.title : NAT ? (au.access ? 'Nada tocando' : a[0]) : 'Abra seu app de música';
   $('ap-a').textContent = m ? [m.artist, m.app].filter(Boolean).join(' · ') : NAT ? (au.access ? 'Toque em um app abaixo' : 'Os botões controlam o app que estiver tocando') : 'O som sai na moto quando ela está conectada';
-  $('ap-o').hidden = !au.outs.length; $('ap-d').textContent = 'Som em ' + (motoOn() ? moto : au.outs[0] || '');
+  $('ap-o').hidden = !NAT; $('ap-o').classList.toggle('off-chip', !motoOn()); $('ap-d').textContent = motoOn() ? 'Som em ' + moto : 'Som no celular';
+  $('ap-open').hidden = !NAT; $('ap-open').textContent = 'Abrir o ' + a[0];
+  if (waitApp) { $('ap-t').textContent = APPS[waitApp][0]; $('ap-a').textContent = 'Começando a tocar...'; }
   $('ap-ctl').hidden = !NAT;
   $('ap-pp').querySelector('path').setAttribute('d', m && m.playing || (!m && au.active) ? PAUSE : PLAY);
-  $('ap-acc').hidden = !NAT || au.access;
+  $('ap-acc').hidden = !NAT || au.access || !!(m && m.title);
   if (mode === 'apps' && NAT) { $('mu-vol').value = au.vol; $('mu-v').textContent = au.vol + '%'; $('mu-vol').style.setProperty('--v', au.vol + '%'); }
   $('ap-vol').hidden = mode === 'apps' && !NAT;
   $('alist').replaceChildren(...Object.entries(APPS).map(([pkg, [name, color]]) => { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.style.setProperty('--c', color); b.className = pkg === pickApp ? 'on' : ''; i.textContent = name[0]; b.append(i, name); b.onclick = () => chooseApp(pkg); return b; }));
 }
 function chooseApp(pkg) {
   pickApp = pkg; try { localStorage.setItem('scooters-app', pkg); } catch (e) {}
-  if (NAT) NAT.openApp(pkg); else open_(APPS[pkg][2]);
+  if (NAT) startApp(pkg); else open_(APPS[pkg][2]);
   paintApps();
 }
-function appMedia(cmd) { if (NAT) { if (!mp.paused) mp.pause(); NAT.media(cmd, ''); setTimeout(paintApps, 500); } }
+let waitApp = '';
+function startApp(pkg) {
+  if (!mp.paused) mp.pause();
+  if (rec) rec.abort();
+  if (au.media && au.media.playing && au.media.pkg === pkg) return;
+  waitApp = pkg; $('ap-msg').textContent = '';
+  NAT.playApp(pkg, true);
+  setTimeout(() => { if (waitApp === pkg) { waitApp = ''; paintApps(); } }, 25000);
+}
+if (NAT) {
+  NAT.prefer(pickApp);
+  natOn('play', (d) => {
+    const name = APPS[pickApp][0]; waitApp = '';
+    $('ap-msg').textContent = d.ok ? '' : d.how === 'falta' ? 'O ' + name + ' não está instalado neste celular.' : 'O ' + name + ' não começou sozinho. Abra ele, escolha uma música e volte para cá.';
+    paintApps();
+  });
+}
+$('ap-open').onclick = () => NAT.openApp(pickApp);
+// true quando sai música deste app ou de outro
+function musicOn() {
+  if (!mp.paused) return true;
+  if (!NAT) return false;
+  readAudio();
+  return !!(au.media && au.media.playing) || !!au.active;
+}
+function appMedia(cmd) { if (NAT) { if (!mp.paused) mp.pause(); if (cmd === 'play' && !au.media) startApp(pickApp); else NAT.media(cmd, ''); setTimeout(paintApps, 500); } }
 $('ap-prev').onclick = () => appMedia('prev'); $('ap-next').onclick = () => appMedia('next'); $('ap-pp').onclick = () => appMedia(au.media && au.media.playing || (!au.media && au.active) ? 'pause' : 'play');
 $('ap-acc').onclick = () => { if (confirm('O Android vai abrir a lista de acesso às notificações. Ligue "Scooters List" para o app mostrar o nome da música. Ele não lê suas mensagens.')) NAT.openAccess(); };
 setInterval(() => { if (!NAT || document.hidden) return; if ($('con').open) paintCon(); else if ($('mus').open && mode === 'apps') paintApps(); else readAudio(); }, 1500);
@@ -2359,7 +2513,7 @@ mp.volume = vol / 100;
 store('readonly', (o) => o.getAll()).then((all) => { songs = [...(all || []), ...songs.filter((x) => !all.some((y) => y.id === x.id))]; paintMusic(); }).catch(() => {});
 // comandos da Charlote
 function appCmd(n) {
-  for (const [pkg, [name]] of Object.entries(APPS)) if (n.includes(name.toLowerCase()) && /abr|toc|open|play|liga|coloc/.test(n)) { $('ai').close(); chooseApp(pkg); return L('Abrindo ', 'Opening ') + name + '.'; }
+  for (const [pkg, [name]] of Object.entries(APPS)) if (n.includes(name.toLowerCase()) && /abr|toc|open|play|liga|coloc/.test(n)) { if (!NAT) $('ai').close(); chooseApp(pkg); return L('Colocando música no ', 'Playing on ') + name + '.'; }
   if (!NAT || !mp.paused) return null;
   readAudio();
   const m = au.media, pct = n.match(/volume.*?(\d{1,3})/), setV = (v) => { v = Math.min(100, Math.max(0, v)); NAT.volume(v); return L('Volume em ', 'Volume at ') + v + '%.'; };
@@ -2391,9 +2545,148 @@ function musicCmd(n) {
   return about && /abr/.test(n) ? ($('ai').close(), $('mus-open').onclick(), L('Abrindo a música.', 'Opening music.')) : null;
 }
 
+// ===== Mensagem de áudio e conversa com a Charlote =====
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const bars = (el, n) => { el.replaceChildren(...Array.from({ length: n }, () => node('i'))); return el; };
+const paintBars = (el, list) => { const k = el.children, off = list.length - k.length; for (let i = 0; i < k.length; i++) k[i].style.height = Math.max(12, Math.min(100, list[off + i] || 0)) + '%'; };
+bars($('rec-w'), 28); bars($('lv-w'), 34);
+{ const face = $('ai-face').querySelector('svg').cloneNode(true); face.innerHTML = face.innerHTML.replace(/id="(\w+)"/g, 'id="lv$1"').replace(/url\(#(\w+)\)/g, 'url(#lv$1)'); $('lv-orb').append(face); }
+let held = '', R = null, LV = null;
+// Pausa a música só enquanto o cliente fala e devolve depois
+function holdMusic() {
+  if (held) return;
+  if (!mp.paused) { mp.pause(); held = 'files'; } else if (NAT && musicOn()) { NAT.media('pause', ''); held = 'apps'; }
+}
+function freeMusic() { const h = held; held = ''; if (h === 'files') resume(); else if (h === 'apps') NAT.media('play', ''); }
+async function micReady() {
+  if (!Recognition) { aiMsg(L('Este navegador não reconhece voz. Use o Chrome.', 'This browser has no speech recognition. Use Chrome.')); return false; }
+  if (NAT && !await natAsk('mic')) { aiMsg(MIC_NO()); return false; }
+  hush(); busy = true; if (rec) rec.abort();
+  return true;
+}
+function level2(v) {
+  if (R) { R.lv.push(v); paintBars($('rec-w'), R.lv); }
+  if (LV) { LV.lv.push(LV.state === 'hear' ? v : 0); paintBars($('lv-w'), LV.lv.slice(-34)); $('lv-orb').style.setProperty('--l', v / 100); }
+}
+if (NAT) natOn('lvl', level2);
+// Ouve uma frase. Resolve com o texto ou '' se ninguém falou.
+function hear(owner, onPart) {
+  return new Promise((ok) => {
+    const r = new Recognition(); let text = '', part = '', done = false;
+    const end = () => { if (done) return; done = true; clearTimeout(t); if (NAT) natOff('part', partial); ok((text || part).trim()); };
+    const partial = (p) => { part = p; onPart(p); };
+    const t = setTimeout(() => { try { r.abort(); } catch (e) {} end(); }, 30000);
+    r.lang = L('pt-BR', 'en-US'); r.interimResults = !NAT; owner.r = r; owner.stop = () => { try { r.abort(); } catch (e) {} end(); };
+    r.onresult = (e) => { const x = e.results[e.results.length - 1]; if (x.isFinal === false) partial(x[0].transcript); else text = x[0].transcript; };
+    r.onerror = (e) => { if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) owner.fail = e.error; };
+    r.onend = end;
+    if (NAT) natOn('part', partial);
+    try { r.start(); } catch (e) { owner.fail = 'audio-capture'; end(); }
+  });
+}
+// ---- mensagem de áudio ----
+$('ai-rec').onclick = async () => {
+  if (R || LV || !await micReady()) return;
+  holdMusic();
+  const me = R = { at: Date.now(), lv: [], text: '', part: '', file: !!NAT && NAT.recOk() === 'sim' };
+  if (me.file && !NAT.recStart()) me.file = false;
+  $('ai-form').hidden = true; $('ai-recbar').hidden = false; paintBars($('rec-w'), []);
+  me.tick = setInterval(() => { $('rec-t').textContent = mmss((Date.now() - me.at) / 1000); if (!NAT) level2(20 + Math.random() * 60); if (Date.now() - me.at > 59000) sendRec(); }, NAT ? 250 : 120);
+  while (!me.file && R === me && !me.fail) { const t = await hear(me, (p) => { me.part = p; }); if (t) { me.text += ' ' + t; me.part = ''; } await nap(150); }
+  if (me.fail && R === me) { endRec(); freeMusic(); aiMsg(MIC_NO()); }
+};
+function endRec() { const me = R; R = null; clearInterval(me.tick); $('ai-form').hidden = false; $('ai-recbar').hidden = true; busy = false; return me; }
+function dropRec() { if (!R) return; const me = endRec(); if (me.file) NAT.recStop(false); else if (me.stop) me.stop(); freeMusic(); setTimeout(listen, 800); }
+$('rec-no').onclick = dropRec;
+$('rec-go').onclick = () => sendRec();
+if (NAT) natOn('recMax', () => sendRec());
+function bubble2(cls, lv, label, onPlay) {
+  const d = node('div', '', 'vm ' + cls), w = bars(node('span', '', 'wv'), 24), step = Math.max(1, lv.length / 24);
+  paintBars(w, Array.from({ length: 24 }, (_, i) => lv[Math.floor(i * step)] || 0));
+  if (onPlay) { const b = node('button', '▶'); b.type = 'button'; b.setAttribute('aria-label', L('Ouvir', 'Play')); b.onclick = () => onPlay(d, b); d.append(b); } else { const m = node('span', '', 'mk'); m.append($('ai-rec').querySelector('svg').cloneNode(true)); d.append(m); }
+  d.append(w, node('small', label)); $('ai-msgs').append(d); d.scrollIntoView({ block: 'nearest' }); return d;
+}
+const playing2 = (d, b, on) => { d.classList.toggle('on', on); b.textContent = on ? '❚❚' : '▶'; };
+async function sendRec() {
+  if (!R) return;
+  const secs = (Date.now() - R.at) / 1000, me = endRec();
+  if (secs < 0.7) { if (me.file) NAT.recStop(false); else if (me.stop) me.stop(); freeMusic(); return; }
+  $('ai-send').disabled = true;
+  let text = '', wav = '';
+  if (me.file) {
+    const got = natOnce('rec', 4000); NAT.recStop(true); const f = await got; wav = f ? f.wav : '';
+  } else { await nap(700); if (me.stop) me.stop(); text = (me.text + ' ' + me.part).trim(); }
+  let sound = null;
+  bubble2('me', me.lv, mmss(secs), wav ? (d, b) => {
+    if (sound) { sound.pause(); sound = null; playing2(d, b, false); return; }
+    hush(); sound = new Audio('data:audio/wav;base64,' + wav); playing2(d, b, true); sound.onended = () => { sound = null; playing2(d, b, false); }; sound.play().catch(() => sound && sound.onended());
+  } : null);
+  freeMusic();
+  if (me.file) {
+    const wait = aiMsg(L('Ouvindo seu áudio...', 'Listening to your message...'));
+    const got = natOnce('txt', 22000); NAT.recText(L('pt-BR', 'en-US')); const d = await got; text = d && d.text || ''; wait.remove();
+  }
+  $('ai-send').disabled = false;
+  if (!text) { aiMsg(L('Não entendi esse áudio. Tente de novo, mais perto do microfone.', 'I could not understand that. Try again closer to the microphone.')); listen(); return; }
+  spoken = true;
+  const pending = ask(text); spoken = false;
+  const mark = $('ai-msgs').lastElementChild, answer = await pending;
+  const back = bubble2('her', Array.from({ length: 24 }, (_, i) => 25 + 60 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.6))), L('Ouvir', 'Play'), async (d, b) => {
+    if (d.classList.contains('on')) { hush(); return; }
+    playing2(d, b, true); await speak(answer); playing2(d, b, false);
+  });
+  const tr = [...$('ai-msgs').querySelectorAll('.tr')].at(-1); if (tr) tr.after(back); else if (mark) mark.before(back);
+  $('ai-msgs').lastElementChild.scrollIntoView({ block: 'nearest' });
+  if (sayBack() && $('ai').open) { busy = true; await back.querySelector('button').onclick(); busy = false; }
+  listen();
+}
+// ---- conversa ao vivo ----
+function liveState(k, t) { LV.state = k; $('lv-s').textContent = t; if (k !== 'hear') paintBars($('lv-w'), []); $('live').className = k; }
+$('ai-talk').onclick = async () => {
+  if (LV || R || !await micReady()) return;
+  const me = LV = { at: Date.now(), lv: [], muted: false, state: '' };
+  holdMusic(); keepAwake();
+  $('live').hidden = false; $('lv-c').textContent = L('Pode falar. Toque nela para interromper a resposta.', 'Go ahead. Tap her to interrupt.');
+  $('lv-mute').setAttribute('aria-pressed', 'false');
+  me.tick = setInterval(() => { $('lv-t').textContent = L('Conversa ao vivo · ', 'Live · ') + mmss((Date.now() - me.at) / 1000); if (!NAT && me.state === 'hear') level2(15 + Math.random() * 45); }, 200);
+  let calm = Date.now();
+  while (LV === me) {
+    if (me.muted || document.hidden) { liveState('mute', L('Microfone desligado', 'Microphone off')); calm = Date.now(); await nap(250); continue; }
+    if (Date.now() - calm > 180000) { endTalk(); aiMsg(L('Encerrei a conversa porque ficou em silêncio. Toque em Conversar quando quiser.', 'I ended the talk because it went quiet. Tap Talk any time.')); return; }
+    liveState('hear', L('Estou ouvindo…', 'Listening…'));
+    const text = await hear(me, (p) => { if (p) $('lv-c').textContent = '“' + p + '”'; });
+    if (LV !== me) return;
+    if (me.fail) { endTalk(); aiMsg(MIC_NO()); return; }
+    if (!text || me.muted) { await nap(250); continue; }
+    calm = Date.now(); $('lv-c').textContent = '“' + text + '”';
+    if (/^\W*(tchau|encerr\w*|pode parar|goodbye|bye)\W*(charlot+e)?\W*$/i.test(text)) { liveState('talk', L('Até mais!', 'See you!')); await speak(L('Até mais! Pilote com cuidado.', 'See you! Ride safe.')); if (LV === me) endTalk(); return; }
+    liveState('think', L('Pensando…', 'Thinking…'));
+    const song = /m[uú]sica|volume|faixa|spotify|deezer|apple|\bsom\b|song|music/i.test(text);
+    if (song) { freeMusic(); await nap(400); }
+    const answer = await ask(text);
+    if (LV !== me) return;
+    liveState('talk', L('Falando…', 'Speaking…')); $('lv-c').textContent = answer;
+    await speak(answer);
+    if (LV !== me) return;
+    calm = Date.now();
+    if (song) { await nap(1500); if (musicOn() || waitApp) { endTalk(); aiMsg(L('Encerrei a conversa para a música tocar sem parar.', 'I ended the talk so the music can keep playing.')); return; } }
+  }
+};
+function endTalk() {
+  if (!LV) return;
+  const me = LV; LV = null; clearInterval(me.tick); if (me.stop) me.stop(); hush(); $('live').hidden = true; busy = false; freeMusic();
+  if (lock && !wanted) { lock.release().catch(() => {}); lock = null; }
+  setTimeout(listen, 800);
+}
+$('lv-end').onclick = endTalk;
+$('lv-orb').onclick = () => { if (LV && LV.state === 'talk') hush(); };
+$('lv-mute').onclick = () => { LV.muted = !LV.muted; $('lv-mute').setAttribute('aria-pressed', LV.muted); $('lv-ml').textContent = LV.muted ? L('Ligar microfone', 'Unmute') : L('Silenciar', 'Mute'); if (LV.muted && LV.state === 'hear' && LV.stop) LV.stop(); };
+$('ai').addEventListener('close', () => { endTalk(); dropRec(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dropRec(); if (LV && LV.state === 'hear' && LV.stop) LV.stop(); } });
+
 // ===== Atualizações =====
-const VERSION = NAT ? NAT.version() : '1.27';
-const NOTES = ['Aplicativo Android com o som da moto (FUD)', 'Controle do Spotify, Deezer e Apple Music', 'Percurso gravado com a tela apagada', 'Nova tela de conexões', 'Cópia dos dados para trocar de aparelho'];
+const VERSION = NAT ? NAT.version() : '1.28';
+const NOTES = ['A música não para mais sozinha', 'Spotify, Deezer e Apple Music tocam sem sair do app', 'Funciona com qualquer Bluetooth de áudio', 'Charlote com mensagem de áudio e conversa ao vivo', 'Vozes femininas para escolher'];
 $('ver-row').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
 function showNotes(title, list) {

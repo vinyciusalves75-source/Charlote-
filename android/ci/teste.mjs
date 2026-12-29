@@ -37,17 +37,32 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.0');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.1');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
 
   // música em outro app
   sh('shell am start -W -n br.scooterslist.player/.Main'); await wait(2500); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2500);
+  const front = () => (sh('shell dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity).*?(br\.\w+\.\w+)\//) || [])[1];
+  const PL = 'br.scooterslist.player', stops = () => (log().match(/PAROU/g) || []).length;
   const log = () => sh('logcat -d -s TOCADOR:I');
   await js("NAT.media('pause','')"); await wait(1200); ok('pausa outro app sem permissão', /PAUSE/.test(log()));
   await js("NAT.media('play','')"); await wait(1200); ok('toca outro app sem permissão', /PLAY/.test(log()));
   await js("NAT.media('next','')"); await wait(1200); ok('pula música sem permissão', /NEXT/.test(log()));
+  // escuta por voz ligada com música tocando: não pode pausar
+  await js("NAT.media('play','')"); await wait(1500);
+  const s0 = stops(); await js("voice=true;listen()"); await wait(14000); ok('música segue com a escuta ligada', stops() === s0, 'pausas ' + (stops() - s0)); shot('1b-inicio');
+  await js("voice=false;if(rec)rec.abort()");
+  const s1 = stops(); await js("NAT.listen('pt-BR')"); await wait(6000); console.log('INFO sem a correção, uma escuta causa pausas:', stops() - s1); lines.push('INFO  uma escuta causa pausas: ' + (stops() - s1)); await js('NAT.stopListen()'); await wait(1500);
+  // tocar sem sair do app, com o tocador fechado
+  await js("window.pl=[];natOn('play',(d)=>pl.push(d))");
+  const cold = async (no) => { sh(`shell am start -W -n ${PL}/.Main --ez recusa ${no}`); await wait(1500); sh('shell input keyevent HOME'); await wait(1000); sh(`shell am force-stop ${PL}`); await wait(800); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2500); await js('pl.length=0'); sh('logcat -c'); await js(`NAT.playApp('${PL}',true)`); await wait(14000); };
+  await cold(false); let r1 = await js('JSON.stringify(pl)'); ok('toca sem abrir o outro app', /"fundo"/.test(r1) && /PLAY/.test(log()) && front() === APP, r1 + ' na frente: ' + front());
+  const m0 = JSON.parse(await js('NAT.audio()')); ok('mostra a música sem permissão', /Musica/.test(m0.media?.title || ''), JSON.stringify(m0.media));
+  await js("NAT.media('pause','')"); await wait(1000); ok('pausa', /PAUSE/.test(log())); await js("NAT.media('play','')"); await wait(1500);
+  await cold(true); r1 = await js('JSON.stringify(pl)'); ok('app que recusa: abre, toca e volta', /"ok":true/.test(r1) && front() === APP, r1 + ' na frente: ' + front());
+  sh(`shell am start -W -n ${PL}/.Main --ez recusa false`); await wait(2000); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2000);
   sh(`shell cmd notification allow_listener ${APP}/${APP}.MediaAccess`); await wait(2500);
   const m = JSON.parse(await js('NAT.audio()')); ok('mostra a música', m.access && m.media && /Musica 2/.test(m.media.title), JSON.stringify(m.media));
   await js("$('mus-open').onclick()"); await wait(9000); shot('2-musica');
@@ -72,13 +87,20 @@ try {
   const d2 = await js('T.d'); ok('conta km com a tela apagada', d2 - d1 > 80, Math.round(d2 - d1) + ' m'); shot('5-depois');
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
+  // vozes medidas e áudio em texto
+  for (let i = 0; i < 12; i++) { if (!(await js("NAT.recOk()==='' && !speechSynthesis.getVoices().some(v=>v.hz>0)"))) break; await js("NAT.measureVoices('pt-BR')"); await wait(5000); }
+  await wait(15000); const vs = await js("JSON.stringify(speechSynthesis.getVoices().filter(v=>/^pt/.test(v.lang)).map(v=>[v.name,v.hz]))"); lines.push('INFO  vozes ' + vs);
+  ok('acha voz feminina', await js("!!pickVoice() && (pickVoice().hz>=165 || speechSynthesis.getVoices().some(v=>speaker(v.name)===speaker(pickVoice().name)&&v.hz>=165))"), await js("pickVoice()&&pickVoice().name")); lines.push('INFO  áudio em texto neste aparelho: ' + await js('NAT.recOk()'));
+  await js("$('ai').showModal();window.gr=[];natOn('rec',d=>gr.push([d.ms,d.wav.length]));NAT.recStart()"); await wait(3000); await js('NAT.recStop(true)'); await wait(1500); const gr = await js('JSON.stringify(gr)'); ok('grava áudio', JSON.parse(gr)[0]?.[0] > 1500, gr);
+  await js("$('ai-rec').click()"); await wait(4000); shot('9a-gravando'); await js("$('rec-no').click()"); await wait(1500); ok('apaga a gravação', !(await js("$('ai-form').hidden")));
+  await js("$('ai-talk').click()"); await wait(6000); shot('9b-conversa'); ok('conversa aberta', !(await js("$('live').hidden")), await js("$('lv-s').textContent")); await js("$('lv-end').click()"); await wait(1200); ok('conversa encerra', await js("$('live').hidden")); await js("$('ai').close()");
   // bloqueio, voz, cópia
   ok('fala termina', await js("Promise.race([phoneSpeak('Oi').then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])"), 'vozes ' + await js('speechSynthesis.getVoices().length'));
   await js("write('scooters-lock',null);(async()=>{const s=rand(16);write('scooters-lock',{salt:b64(s),hash:await hashPin('1234',s),len:4,bio:null,face:null})})()"); await wait(1200);
   sh(`shell am force-stop ${APP}`); sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(20000); shot('7-bloqueio');
   ok('abre bloqueado', !(await js("$('gate').hidden"))); await js("for(const k of '1234')$('pad').querySelector('[data-k=\"'+k+'\"]').click()"); await wait(1500); ok('senha abre', await js("$('gate').hidden"));
   ok('dados ficam salvos', await js('routes.length') >= 1);
-  await js("go('config')"); await wait(1200); shot('8-ajustes');
+  await js("go('config')"); await wait(1200); await js("scrollTo(0,$('voice-list').getBoundingClientRect().top+scrollY-150)"); await wait(1500); shot('8-ajustes');
   await js("go('home');$('ai').showModal();ask('minha moto perdeu força')"); await wait(1500); shot('9-charlote');
 } catch (e) { ok('roteiro', false, e.stack); }
 ok('sem erros na página', !errs.length, errs.slice(0, 5).join(' | '));
