@@ -14,7 +14,7 @@ public class Avisos extends BroadcastReceiver {
   // título, texto, tela que abre, botão
   static final String[][] P = {
     {"Charlote", "Oi! Já verificou se a bateria da sua scooter está carregada? 🔋", "bateria", "Ver bateria"},
-    {"Vai sair hoje? 🌦️", "Me pergunte sobre o clima antes de ligar a moto.", "clima", "Ver o clima"},
+    {"Vai sair hoje? 🌦️", "Me pergunte sobre o clima antes de ligar a scooter.", "clima", "Ver o clima"},
     {"Pneu murcho gasta mais bateria", "Quando foi a última calibragem? Vamos conferir juntos.", "checklist", "Abrir checklist"},
     {"Capacete no lugar? 🛵", "E bem afivelado? Eu já estou com o meu!", "inicio", ""},
     {"Testou os freios hoje?", "Aperte os dois antes de sair.", "checklist", "Abrir checklist"},
@@ -22,9 +22,9 @@ public class Avisos extends BroadcastReceiver {
     {"Um minuto de checklist evita dor de cabeça", "Vamos conferir juntos? ✅", "checklist", "Abrir checklist"},
     {"Quer ir mais longe?", "Acelere aos poucos, que a carga rende mais.", "inicio", ""},
     {"Chegou de um passeio longo?", "Deixe a bateria esfriar antes de carregar.", "bateria", "Ver bateria"},
-    {"Moto parada há dias também perde carga", "Dê uma olhada na bateria.", "bateria", "Ver bateria"},
+    {"Scooter parada há dias também perde carga", "Dê uma olhada na bateria.", "bateria", "Ver bateria"},
     {"Pegou chuva? 🌧️", "Seque a entrada de carga antes de ligar o carregador.", "inicio", ""},
-    {"Onde você estacionou? 📍", "Salve o local, que eu te ajudo a voltar até a moto.", "salvar", "Salvar local"},
+    {"Onde você estacionou? 📍", "Salve o local, que eu te ajudo a voltar até a scooter.", "salvar", "Salvar local"},
     {"Ouviu um barulho estranho?", "Me conta, que eu ajudo a descobrir.", "charlote", "Falar com ela"},
     {"Quantos km você já rodou este mês?", "Eu tenho a resposta! 📊", "historico", "Ver histórico"},
     {"Bora rodar com a sua música preferida?", "Eu dou o play. 🎵", "musica", "Abrir música"},

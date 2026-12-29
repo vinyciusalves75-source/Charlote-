@@ -129,7 +129,7 @@
         if (!await natAsk('bt')) { no(new Error('permita o Bluetooth para o app')); return; }
         const box = document.createElement('dialog'), found = new Map();
         box.className = 'sheet'; box.id = 'ble-pick';
-        box.innerHTML = '<div class="trip-head"><h2>Escolha o painel da moto</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><p class="note">Procurando aparelhos de dados por perto...</p><div></div><details><summary>Aparelhos sem nome</summary></details>';
+        box.innerHTML = '<div class="trip-head"><h2>Escolha o painel da scooter</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><p class="note">Procurando aparelhos de dados por perto...</p><div></div><details><summary>Aparelhos sem nome</summary></details>';
         const rows = box.querySelector('p + div'), rest = box.lastElementChild;
         const seen = (d) => {
           if (found.has(d.id)) { if (d.name) { const b = found.get(d.id); b.firstChild.textContent = d.name; rows.prepend(b); } return; }

@@ -74,7 +74,7 @@ jobs:
             adb shell wm density 210
             adb install -r -g testes/app-debug.apk
             adb install -r testes/player-debug.apk
-            IA=1 timeout 1100 node ci/teste.mjs
+            timeout 1100 node ci/teste.mjs
       - name: Guardar o teste
         if: always()
         run: |
