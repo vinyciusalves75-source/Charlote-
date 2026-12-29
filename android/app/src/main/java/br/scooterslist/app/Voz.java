@@ -116,13 +116,16 @@ class Voz {
           @Override public void onStart(String i) {} @Override public void onDone(String i) { good.add(i); wait.get(i).countDown(); } @Override public void onError(String i) { wait.get(i).countDown(); }
         });
         boolean pt = lang.startsWith("pt"); byte[] probe = null; int probeRate = 0;
-        for (Voice v : t.getVoices()) {
-          if (!v.getLocale().toLanguageTag().startsWith(lang) || !ready(v) || sp.contains(v.getName())) continue;
+        List<Voice> todo = new ArrayList<>(), later = new ArrayList<>(); boolean any = false;
+        for (Voice v : t.getVoices()) if (v.getLocale().toLanguageTag().startsWith(lang)) { if (ready(v)) { any = true; todo.add(v); } else later.add(v); }
+        if (!any) todo = later; // o Android baixa a voz quando ela é usada
+        for (Voice v : todo) {
+          if (sp.contains(v.getName())) continue;
           File f = new File(c.getCacheDir(), "voz.wav"); String id = v.getName(); wait.put(id, new CountDownLatch(1));
           t.setVoice(v);
           t.synthesizeToFile(pt ? "Oi, eu sou a Charlote. Vamos rodar juntas hoje?" : "Hi, I am Charlote. Shall we ride together today?", new Bundle(), f, id);
-          boolean came = wait.get(id).await(12, TimeUnit.SECONDS);
-          if (!came || !good.contains(id)) { if (!v.isNetworkConnectionRequired()) ed.putFloat(id, 0); continue; }
+          final boolean came = wait.get(id).await(12, TimeUnit.SECONDS);
+          if (!came || !good.contains(id)) { if (any && !v.isNetworkConnectionRequired()) ed.putFloat(id, 0); continue; }
           byte[] w = java.nio.file.Files.readAllBytes(f.toPath()); f.delete();
           if (w.length < 8000) continue;
           int rate = ByteBuffer.wrap(w).order(ByteOrder.LITTLE_ENDIAN).getInt(24);

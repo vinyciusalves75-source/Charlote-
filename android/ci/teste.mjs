@@ -95,8 +95,9 @@ try {
 
   parado('gps');
   // vozes medidas e áudio em texto
-  for (let i = 0; i < 12; i++) { if (!(await js("NAT.recOk()==='' && !speechSynthesis.getVoices().some(v=>v.hz>0)"))) break; await js("NAT.measureVoices('pt-BR')"); await wait(5000); }
-  await wait(15000); const vs = await js("JSON.stringify(speechSynthesis.getVoices().filter(v=>/^pt/.test(v.lang)).map(v=>[v.name,v.hz]))"); lines.push('INFO  vozes ' + vs);
+  for (let i = 0; i < 12; i++) { if (!(await js("NAT.recOk()==='' && !speechSynthesis.getVoices().some(v=>v.hz>0)"))) break; await js("NAT.measureVoices('pt-BR')"); await wait(6000); }
+  await js("NAT.measureVoices('en-US')"); await wait(20000);
+  await wait(15000); const vs = await js("JSON.stringify(speechSynthesis.getVoices().map(v=>[v.name,v.hz,v.off?'fora':'']))"); lines.push('INFO  vozes ' + vs);
   ok('acha voz feminina', await js("!!pickVoice() && (pickVoice().hz>=165 || speechSynthesis.getVoices().some(v=>speaker(v.name)===speaker(pickVoice().name)&&v.hz>=165))"), await js("pickVoice()&&pickVoice().name")); lines.push('INFO  áudio em texto neste aparelho: ' + await js('NAT.recOk()'));
   await js("$('ai').showModal();window.gr=[];natOn('rec',d=>gr.push([d.ms,d.wav.length]));NAT.recStart()"); await wait(3000); await js('NAT.recStop(true)'); await wait(1500); const gr = await js('JSON.stringify(gr)'); ok('grava áudio', JSON.parse(gr)[0]?.[0] > 1500, gr);
   await js("$('ai-rec').click()"); await wait(4000); shot('9a-gravando'); await js("$('rec-no').click()"); await wait(1500); ok('apaga a gravação', !(await js("$('ai-form').hidden")));

@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
       }
       // só nos testes: o Android simulado não tem placa de vídeo para os efeitos
       @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap i) {
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) v.evaluateJavascript("(()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important}';document.documentElement.append(s)})()", null);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) v.evaluateJavascript("(function f(){if(!document.documentElement)return setTimeout(f,50);const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important}';document.documentElement.append(s)})()", null);
       }
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
     });
@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
     try {
       if (ttsOk) for (Voice v : tts.getVoices()) {
         String l = v.getLocale().toLanguageTag();
-        if ((l.startsWith("pt-BR") || l.startsWith("en-US")) && Voz.ready(v)) a.put(new JSONObject().put("name", v.getName()).put("lang", l).put("net", v.isNetworkConnectionRequired()).put("hz", Math.round(voz.hz(v.getName()))));
+        if (l.startsWith("pt-BR") || l.startsWith("en-US")) a.put(new JSONObject().put("name", v.getName()).put("lang", l).put("net", v.isNetworkConnectionRequired()).put("off", !Voz.ready(v)).put("hz", Math.round(voz.hz(v.getName()))));
       }
     } catch (Exception ignored) {}
     event("voices", a);
