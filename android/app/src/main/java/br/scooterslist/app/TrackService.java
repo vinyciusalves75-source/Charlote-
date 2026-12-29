@@ -40,11 +40,12 @@ public class TrackService extends Service implements LocationListener {
 
   static String json(Location l) {
     boolean acc = Build.VERSION.SDK_INT >= 26 && l.hasVerticalAccuracy();
-    return String.format(Locale.US, "{\"t\":%d,\"la\":%.7f,\"lo\":%.7f,\"ac\":%.1f,\"sp\":%s,\"al\":%s,\"aa\":%s}",
+    return String.format(Locale.US, "{\"t\":%d,\"la\":%.7f,\"lo\":%.7f,\"ac\":%.1f,\"sp\":%s,\"al\":%s,\"aa\":%s,\"sa\":%s}",
         l.getTime(), l.getLatitude(), l.getLongitude(), l.getAccuracy(),
         l.hasSpeed() ? String.format(Locale.US, "%.2f", l.getSpeed()) : "null",
         l.hasAltitude() ? String.format(Locale.US, "%.1f", l.getAltitude()) : "null",
-        acc ? String.format(Locale.US, "%.1f", l.getVerticalAccuracyMeters()) : "null");
+        acc ? String.format(Locale.US, "%.1f", l.getVerticalAccuracyMeters()) : "null",
+        l.hasSpeedAccuracy() ? String.format(Locale.US, "%.2f", l.getSpeedAccuracyMetersPerSecond()) : "null");
   }
 
   @Override public IBinder onBind(Intent i) { return null; }
@@ -72,13 +73,14 @@ public class TrackService extends Service implements LocationListener {
     return START_NOT_STICKY;
   }
 
+  static volatile long movedAt; // última vez que a moto andou
   private long lastGps;
   @Override public void onLocationChanged(Location l) {
     long now = SystemClock.elapsedRealtime();
     if (LocationManager.GPS_PROVIDER.equals(l.getProvider())) lastGps = now;
     else if (lastGps != 0 && now - lastGps < 20_000) return; // rede só enquanto o GPS não responde
     last = json(l);
-    if (l.hasSpeed() && l.getSpeed() > 1.2f) lastMove = now;
+    if (l.hasSpeed() && l.getSpeed() > 1.2f) { lastMove = now; if (l.getSpeed() > 2.5f) movedAt = now; }
     Sink s = sink;
     if (visible && s != null) { lastMove = Math.max(lastMove, now - IDLE_MS + 60_000); s.onLoc(last); }
     else {

@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.2');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.3');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -84,6 +84,10 @@ try {
   await js("$('connect').click()"); await wait(9000); shot('3-conexoes'); const cap = async (n) => { const r = await Promise.race([cmd('Page.captureScreenshot', { format: 'png' }), wait(15000)]); if (r?.result?.data) writeFileSync(`${OUT}/${n}.png`, Buffer.from(r.result.data, 'base64')); }; await cap('3b-conexoes'); ok('abre conexões', await js("$('con').open"), await js("$('con').innerText.replace(/\\n/g,' ').slice(0,160)"));
   sh('shell input keyevent BACK'); await wait(800); ok('botão voltar fecha', !(await js("$('con').open")));
 
+  // tela sempre ativa ou não
+  const kept = () => /KEEP_SCREEN_ON/.test(sh('shell dumpsys window windows').split('Window #').filter((x) => x.includes(APP)).join(''));
+  ok('tela sempre ativa', kept()); await js("setScr({on:false,min:5});lock.release();lock=null"); await wait(1200); ok('tela liberada para apagar', !kept()); await js("setScr({on:true})"); await wait(1200); ok('tela ativa de novo', kept());
+
   // GPS com o app aberto e com a tela apagada
   let la = -23.55; const move = async (n) => { for (let i = 0; i < n; i++) { la += 0.00005; geo(la, -46.63); await wait(1000); } };
   await move(12); const d1 = await js('T.d'); ok('conta km com o app aberto', d1 > 20, Math.round(d1) + ' m'); shot('4-percurso');
@@ -91,6 +95,9 @@ try {
   sh('shell input keyevent POWER'); await wait(1500); ok('tela apagada', /mWakefulness=(Asleep|Dozing)/.test(sh('shell dumpsys power')));
   await move(25); sh('shell input keyevent WAKEUP'); await wait(500); sh('shell wm dismiss-keyguard'); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(3500);
   const d2 = await js('T.d'); ok('conta km com a tela apagada', d2 - d1 > 80, Math.round(d2 - d1) + ' m'); shot('5-depois');
+  await js("setNtc({on:true,every:180,from:5,to:23,ride:false})"); await wait(800);
+  lines.push('INFO  hora do aparelho ' + sh('shell date')); ok('aviso agendado no Android', sh('shell dumpsys alarm').includes('br.scooterslist.app.AVISO'));
+  ok('Charlote lê o percurso de agora', /km/.test(await js("rideAnswer('quanto rodei hoje')")), await js("rideAnswer('quanto rodei hoje')"));
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
   parado('gps');
@@ -110,7 +117,17 @@ try {
   ok('abre bloqueado', !(await js("$('gate').hidden"))); await js("for(const k of '1234')$('pad').querySelector('[data-k=\"'+k+'\"]').click()"); await wait(1500); ok('senha abre', await js("$('gate').hidden"));
   ok('dados ficam salvos', await js('routes.length') >= 1);
   await js("go('config')"); await wait(1200); await js("scrollTo(0,$('voice-list').getBoundingClientRect().top+scrollY-150)"); await wait(1500); shot('8-ajustes');
-  await js("go('home');$('ai').showModal();ask('minha moto perdeu força')"); await wait(1500); shot('9-charlote');
+  await js("go('home');$('ai').showModal();ask('minha moto perdeu força')"); await wait(1500); shot('9-charlote'); await js("$('ai').close()");
+  // avisos
+  const nts = () => sh('shell dumpsys notification --noredact').split('NotificationRecord').filter((x) => x.includes('pkg=' + APP) && x.includes('charlote'));
+  await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
+  sh('root'); await wait(5000); sh('shell service call notification 1'); sh('shell input keyevent HOME'); await wait(2500);
+  const fire = () => sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.AVISO`);
+  sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.FECHAR`); await wait(1500); ok('"Agora não" fecha', nts().length === 0);
+  sh('shell settings put global auto_time 0'); sh('shell date 122915302026.00'); await wait(1500); fire(); await wait(2500); ok('aviso com o app fechado', nts().length === 1, sh('shell date')); sh('shell cmd statusbar expand-notifications'); await wait(2500); shot('11-aviso-fora'); sh('shell cmd statusbar collapse');
+  sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.FECHAR`); await wait(800); sh('shell date 122903302026.00'); await wait(1000); fire(); await wait(2000); ok('silêncio de madrugada', nts().length === 0); sh('shell date 122915302026.00');
+  sh(`shell am start -W -n ${APP}/.MainActivity --es aviso checklist`); await wait(6000); ws = null; await attach(); if (!(await js("$('gate').hidden"))) { await js("for(const k of '1234')$('pad').querySelector('[data-k=\"'+k+'\"]').click()"); } await wait(2500); ok('toque no aviso abre a parte certa', await js("document.querySelector('section.active').id") === 't-check');
+  await js('setNtc({ride:true})'); await move(8); sh('shell input keyevent HOME'); await wait(1500); fire(); await wait(2000); ok('silêncio durante o passeio', nts().length === 0);
 } catch (e) { ok('roteiro', false, e.stack); }
 ok('sem erros na página', !errs.length, errs.slice(0, 5).join(' | '));
 const crash = sh('logcat -d -b crash'); ok('sem travamento', !crash.includes(APP), crash.slice(0, 1500));

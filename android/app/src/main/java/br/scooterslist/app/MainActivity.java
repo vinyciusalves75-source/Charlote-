@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.2");
+    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.3");
     WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
@@ -81,8 +81,17 @@ public class MainActivity extends Activity {
     });
     web.addJavascriptInterface(new Bridge(), "ScootersNative");
     TrackService.sink = j -> event("loc", j);
+    aviso(getIntent());
     web.loadUrl(HOME);
   }
+
+  private volatile String notice = "";
+  private void aviso(Intent i) {
+    String k = i == null ? null : i.getStringExtra("aviso");
+    if (k == null) return;
+    i.removeExtra("aviso"); notice = k; Avisos.clear(this); event("notice", true);
+  }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); aviso(i); }
 
   private void external(Uri u) {
     String k = u.getScheme();
@@ -93,7 +102,7 @@ public class MainActivity extends Activity {
   private void open(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } }
 
   @Override protected void onStart() { super.onStart(); TrackService.visible = true; }
-  @Override protected void onStop() { TrackService.visible = false; super.onStop(); }
+  @Override protected void onStop() { TrackService.visible = false; Avisos.plan(this, 0); super.onStop(); }
   @Override protected void onDestroy() {
     TrackService.sink = null; TrackService.visible = false;
     ble.scan(false); ble.close(); audio.close(); voz.close();
@@ -179,7 +188,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.2"; }
+    @JavascriptInterface public String version() { return "2.3"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -214,6 +223,7 @@ public class MainActivity extends Activity {
         case "loc": return MainActivity.this.has(Manifest.permission.ACCESS_FINE_LOCATION);
         case "mic": return MainActivity.this.has(Manifest.permission.RECORD_AUDIO);
         case "bt": return audio.btPerm() && (Build.VERSION.SDK_INT < 31 ? MainActivity.this.has(Manifest.permission.ACCESS_FINE_LOCATION) : MainActivity.this.has(Manifest.permission.BLUETOOTH_SCAN));
+        case "notif": return (Build.VERSION.SDK_INT < 33 || MainActivity.this.has(Manifest.permission.POST_NOTIFICATIONS)) && getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
         default: return false;
       }
     }
@@ -223,6 +233,7 @@ public class MainActivity extends Activity {
         case "loc": l.add(Manifest.permission.ACCESS_FINE_LOCATION); l.add(Manifest.permission.ACCESS_COARSE_LOCATION); if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS); break;
         case "mic": l.add(Manifest.permission.RECORD_AUDIO); break;
         case "bt": if (Build.VERSION.SDK_INT >= 31) { l.add(Manifest.permission.BLUETOOTH_CONNECT); l.add(Manifest.permission.BLUETOOTH_SCAN); } else l.add(Manifest.permission.ACCESS_FINE_LOCATION); break;
+        case "notif": if (Build.VERSION.SDK_INT < 33) { event("perm", true); return; } l.add(Manifest.permission.POST_NOTIFICATIONS); break;
         default: return;
       }
       runOnUiThread(() -> requestPermissions(l.toArray(new String[0]), PERM));
@@ -265,6 +276,9 @@ public class MainActivity extends Activity {
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) speechEnd(id);
       });
     }
+    @JavascriptInterface public void notices(String json) { try { Avisos.save(MainActivity.this, json); } catch (JSONException ignored) {} }
+    @JavascriptInterface public void noticeTest() { Avisos.show(MainActivity.this); }
+    @JavascriptInterface public String takeNotice() { String k = notice; notice = ""; return k; }
     @JavascriptInterface public void hush() { fala.post(() -> { if (tts != null) tts.stop(); }); }
     @JavascriptInterface public void save(String name, String text) {
       runOnUiThread(() -> { toSave = text; try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE); } catch (ActivityNotFoundException e) { event("saved", false); } });
