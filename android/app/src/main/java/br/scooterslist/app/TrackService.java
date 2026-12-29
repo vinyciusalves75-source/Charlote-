@@ -73,6 +73,7 @@ public class TrackService extends Service implements LocationListener {
     return START_NOT_STICKY;
   }
 
+  static volatile boolean nav; // navegando: a página recebe o GPS mesmo atrás de outro app, para a voz continuar
   static volatile long movedAt; // última vez que a moto andou
   private long lastGps;
   @Override public void onLocationChanged(Location l) {
@@ -82,7 +83,7 @@ public class TrackService extends Service implements LocationListener {
     last = json(l);
     if (l.hasSpeed() && l.getSpeed() > 1.2f) { lastMove = now; if (l.getSpeed() > 2.5f) movedAt = now; }
     Sink s = sink;
-    if (visible && s != null) { lastMove = Math.max(lastMove, now - IDLE_MS + 60_000); s.onLoc(last); }
+    if ((visible || nav) && s != null) { lastMove = Math.max(lastMove, now - IDLE_MS + 60_000); s.onLoc(last); }
     else {
       append(this, last);
       if (now - lastMove > IDLE_MS) stopSelf();

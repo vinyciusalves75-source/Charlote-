@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.3');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.4');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -100,6 +100,22 @@ try {
   await js("setNtc({on:true,every:180,from:5,to:23,ride:false})"); await wait(800);
   lines.push('INFO  hora do aparelho ' + sh('shell date')); ok('aviso agendado no Android', sh('shell dumpsys alarm').includes('br.scooterslist.app.AVISO'));
   ok('Charlote lê o percurso de agora', /km/.test(await js("rideAnswer('quanto rodei hoje')")), await js("rideAnswer('quanto rodei hoje')"));
+  // navegação com os serviços de verdade: busca, rota, avisos e voz
+  await js("window.__say=[];{const f=navSay;navSay=(t)=>{__say.push(t);return f(t)}};setBase(80);go('home');lastFalha=''"); 
+  const near1 = JSON.parse(await js("hereNow().then(a=>findPlaces('Teatro Municipal',a)).then(l=>JSON.stringify(l.slice(0,3)),e=>JSON.stringify('ERRO '+e.message))")); ok('busca de lugar de verdade', Array.isArray(near1) && near1.length > 0, JSON.stringify(near1).slice(0, 300));
+  const alvo = Array.isArray(near1) && near1[0] || { name: 'Destino', addr: '', lat: la + 0.012, lng: -46.64 };
+  await js(`startRoute(${JSON.stringify(alvo)})`); await wait(9000); shot('5b-rota'); const est = JSON.parse(await js("JSON.stringify({s:N&&N.state,e:N&&N.err,m:N&&N.r&&Math.round(N.r.m),man:N&&N.r&&N.r.man.map(x=>x.pt),n:N&&N.list.length,a:N&&N.r&&N.r.alerts.length})")); ok('rota de verdade', est.s === 'pronta' && est.m > 200 && est.man.length > 0, JSON.stringify(est).slice(0, 700));
+  if (est.s === 'pronta') {
+    const path = JSON.parse(await js("JSON.stringify((()=>{const r=N.r,o=[];for(let d=0;d<r.m;d+=9){let i=r.cum.findIndex(c=>c>d)-1;if(i<0)break;const f=(d-r.cum[i])/((r.cum[i+1]-r.cum[i])||1);o.push([r.shape[i][0]+f*(r.shape[i+1][0]-r.shape[i][0]),r.shape[i][1]+f*(r.shape[i+1][1]-r.shape[i][1])])}return o})())"));
+    await js("$('nv').querySelector('[data-a=iniciar]').click()"); await wait(1500);
+    let k = 0; const ride = async (n) => { for (let i = 0; i < n && k < path.length; i++, k++) { geo(path[k][0], path[k][1]); await wait(1000); } };
+    await ride(45); shot('5c-navegando'); const f1 = JSON.parse(await js('JSON.stringify(__say)')); ok('Charlote guia por voz', f1.length >= 2 && f1.some((t) => /vire|siga|mantenha|rotat|saída|curva/i.test(t)), JSON.stringify(f1).slice(0, 600));
+    const p1 = await js('Math.round(N?N.pos:-1)'); sh('shell input keyevent HOME'); await wait(1500); await ride(15); const p2 = await js('Math.round(N?N.pos:-1)'); ok('continua guiando atrás de outro app', p2 > p1 + 40, p1 + ' → ' + p2); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(3000);
+    if (path.length < 260) { await ride(260); await wait(1500); ok('chegada', await js('!!(N&&N.done)'), JSON.stringify(await js("__say.at(-1)"))); shot('5d-chegada'); }
+    lines.push('INFO  falas ' + (await js('JSON.stringify(__say)'))); la = path[Math.min(k, path.length) - 1][0];
+    await js('endNav();fullMap(false)');
+  }
+  const of1 = await js("hereNow().then(repairs).then(l=>JSON.stringify(l.slice(0,3).map(x=>[x.name,x.km.toFixed(1)])),e=>'ERRO '+e.message)"); ok('oficinas de verdade', /^\[\[/.test(of1), of1); parado('navegar');
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
   parado('gps');
