@@ -86,7 +86,9 @@ try {
 
   // tela sempre ativa ou não
   const kept = () => /KEEP_SCREEN_ON/.test(sh('shell dumpsys window windows').split('Window #').filter((x) => x.includes(APP)).join(''));
-  ok('tela sempre ativa', kept()); const s5 = await js("setScr({on:false,min:5});letSleep();String(lock)+scr.on"); for (let i = 0; i < 10 && kept(); i++) await wait(1000); ok('tela liberada para apagar', !kept(), s5 + ' ' + sh('shell dumpsys window windows').split('\n').filter((x) => /KEEP_SCREEN_ON/.test(x)).join(' ').slice(0, 300)); await js("setScr({on:true})"); await wait(1200); ok('tela ativa de novo', kept());
+  // o depurador também segura a tela acesa: confere com ele desligado
+  const scr = async (code) => { await js(code + ';String(lock)'); ws.close(); await wait(4000); const k = kept(); await attach(); return k; };
+  ok('tela sempre ativa', await scr('setScr({on:true})')); ok('tela liberada para apagar', !(await scr('setScr({on:false,min:5});letSleep()'))); ok('tela ativa de novo', await scr('setScr({on:true})'));
 
   // GPS com o app aberto e com a tela apagada
   let la = -23.55; const move = async (n) => { for (let i = 0; i < n; i++) { la += 0.00005; geo(la, -46.63); await wait(1000); } };
@@ -128,6 +130,15 @@ try {
   sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.FECHAR`); await wait(800); sh('shell date 122903302026.00'); await wait(1000); fire(); await wait(2000); ok('silêncio de madrugada', nts().length === 0); sh('shell date 122915302026.00');
   sh(`shell am start -W -n ${APP}/.MainActivity --es aviso checklist`); await wait(6000); ws = null; await attach(); if (!(await js("$('gate').hidden"))) { await js("for(const k of '1234')$('pad').querySelector('[data-k=\"'+k+'\"]').click()"); } await wait(2500); ok('toque no aviso abre a parte certa', await js("document.querySelector('section.active').id") === 't-check');
   await js('setNtc({ride:true})'); await move(8); sh('shell input keyevent HOME'); await wait(1500); fire(); await wait(2000); ok('silêncio durante o passeio', nts().length === 0);
+  // perguntas de verdade para a IA publicada, com rotas de exemplo (gasta créditos: só em um dos aparelhos)
+  if (process.env.IA && sh('shell getprop ro.build.version.sdk') === '33') {
+    await js(`(async()=>{for(const r of [...routes])await routeDb('readwrite',o=>o.delete(r.id));routes=[];const n=new Date(),at=(d,h)=>+new Date(n.getFullYear(),n.getMonth(),n.getDate()-d,h);for(const [d,h,min,m,mv,mx,sp] of [[0,8,14,4300,790,9.4,7],[1,17,21,6200,1150,10.1,10],[5,9,12,3100,640,9,5],[9,9,30,11800,1700,12.2,19],[44,10,30,8900,1650,9,14],[57,7,8,1500,420,6.5,3]]){const r={start:at(d,h),end:at(d,h)+min*6e4,m,moving:mv,max:mx,spent:sp,pts:[]};r.id=await routeDb('readwrite',o=>o.add(r));routes.push(r)}setBase(63);check.marks={0:'ok',1:'bad'};weather=null;turns.length=0})()`);
+    const IA = [];
+    for (const p of ['compare meus passeios deste mês com o mês passado e diga em qual gastei mais bateria por km', 'com essa bateria eu consigo repetir a minha maior rota e voltar para casa?', 'por que gastei mais bateria no dia da maior rota?', 'amanhã é melhor sair de manhã ou à tarde, olhando a chuva e o calor?', 'faz um resumo da minha moto hoje: bateria, checklist, passeios e clima', 'os meus pneus estão ok no checklist? já conferi os freios, então marca como ok', 'pode abaixar um pouquinho o som para vinte e cinco por cento?', 'me leva naquela parte onde ficam os gráficos da bateria, por favor, charlote', 'qual é o CEP da minha casa?', 'how many kilometers did I ride yesterday, and what was my top speed?', 'explica em poucas palavras o que é um BMS de bateria de scooter']) {
+      IA.push('? ' + p + '\n> ' + await say(p) + '\n  [' + await js("[document.querySelector('section.active').id,JSON.stringify(check.marks),turns.length].join(' ')") + ']'); await wait(4200); writeFileSync(`${OUT}/ia.txt`, IA.join('\n\n'));
+    }
+    writeFileSync(`${OUT}/ia-dados.json`, await js('JSON.stringify(aiContext())')); ok('IA respondeu', IA.every((x) => !/não consegui falar|não sei responder/i.test(x)));
+  }
 } catch (e) { ok('roteiro', false, e.stack); }
 ok('sem erros na página', !errs.length, errs.slice(0, 5).join(' | '));
 const crash = sh('logcat -d -b crash'); ok('sem travamento', !crash.includes(APP), crash.slice(0, 1500));
