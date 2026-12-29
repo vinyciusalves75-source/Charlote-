@@ -13,13 +13,18 @@ export default async (req) => {
   let text = '';
   try { text = String((await req.json()).text ?? '').trim().slice(0, 600); } catch { return reply(400, { error: 'Pedido invalido.' }); }
   if (!text) return reply(400, { error: 'Sem texto.' });
+  // se demorar, o app usa na hora a voz feminina do celular
+  const stop = AbortSignal.timeout(Number(process.env.FISH_LIMIT_MS) || 9000);
+  try {
   const res = await fetch('https://api.fish.audio/v1/tts', {
-    method: 'POST',
+    method: 'POST', signal: stop,
     headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', model: process.env.FISH_MODEL || 's3-pro-free' },
-    body: JSON.stringify({ text, reference_id: voice, format: 'mp3' })
+    body: JSON.stringify({ text, reference_id: voice, format: 'mp3', latency: process.env.FISH_LATENCY || 'low' })
   });
   if (!res.ok) { console.error(res.status, await res.text()); return reply(502, { error: 'A voz nao respondeu.' }); }
-  return new Response(res.body, { headers: { ...CORS, 'content-type': 'audio/mpeg', 'cache-control': 'no-store' } });
+  const sound = await res.arrayBuffer();
+  return new Response(sound, { headers: { ...CORS, 'content-type': 'audio/mpeg', 'cache-control': 'no-store' } });
+  } catch (e) { console.error(e.name); return reply(504, { error: 'A voz demorou.' }); }
 };
 
 export const config = { path: '/api/voz', rateLimit: { windowLimit: 15, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
