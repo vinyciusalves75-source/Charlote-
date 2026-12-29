@@ -1,0 +1,246 @@
+package br.scooterslist.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.hardware.biometrics.*;
+import android.location.LocationManager;
+import android.media.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.speech.*;
+import android.speech.tts.*;
+import android.view.*;
+import android.webkit.*;
+import androidx.webkit.WebViewAssetLoader;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import org.json.*;
+
+public class MainActivity extends Activity {
+  static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/assets/www/index.html";
+  private static final int FILES = 10, SAVE = 11, PERM = 20;
+  WebView web;
+  private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
+  private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
+  private AudioFocusRequest focus;
+
+  void event(String name, Object data) {
+    String js = "window.__nat&&__nat(" + JSONObject.quote(name) + "," + data + ")";
+    runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+  }
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+    audio = new Audio(this);
+    ble = new Ble(this, this::event);
+    focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
+    web = new WebView(this);
+    web.setBackgroundColor(0xFF090D16);
+    web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+    setContentView(web);
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
+    s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.0");
+    WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+    web.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+        if (HOST.equals(r.getUrl().getHost())) return false;
+        external(r.getUrl()); return true;
+      }
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (files != null) files.onReceiveValue(null);
+        files = cb;
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
+        String[] t = p.getAcceptTypes();
+        i.setType(t.length > 0 && t[0].contains("/") ? t[0] : "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+        try { startActivityForResult(i, FILES); } catch (ActivityNotFoundException e) { files = null; return false; }
+        return true;
+      }
+      @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
+    });
+    web.addJavascriptInterface(new Bridge(), "ScootersNative");
+    TrackService.sink = j -> event("loc", j);
+    web.loadUrl(HOME);
+  }
+
+  private void external(Uri u) {
+    String k = u.getScheme();
+    if (!Arrays.asList("https", "http", "tel", "geo", "market", "mailto").contains(k)) return;
+    try { startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException ignored) {}
+  }
+  private boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+  private void open(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } }
+
+  @Override protected void onStart() { super.onStart(); TrackService.visible = true; }
+  @Override protected void onStop() { TrackService.visible = false; super.onStop(); }
+  @Override protected void onDestroy() {
+    TrackService.sink = null; TrackService.visible = false;
+    ble.scan(false); ble.close();
+    if (sr != null) sr.destroy();
+    if (tts != null) tts.shutdown();
+    WebView w = web; web = null; w.destroy();
+    super.onDestroy();
+  }
+  @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+    web.evaluateJavascript("window.nativeBack?nativeBack():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+  }
+  @Override protected void onActivityResult(int rq, int rs, Intent d) {
+    super.onActivityResult(rq, rs, d);
+    if (rq == FILES && files != null) {
+      List<Uri> l = new ArrayList<>();
+      if (rs == RESULT_OK && d != null) {
+        if (d.getClipData() != null) for (int i = 0; i < d.getClipData().getItemCount(); i++) l.add(d.getClipData().getItemAt(i).getUri());
+        else if (d.getData() != null) l.add(d.getData());
+      }
+      files.onReceiveValue(l.isEmpty() ? null : l.toArray(new Uri[0])); files = null;
+    } else if (rq == SAVE) {
+      boolean ok = false;
+      if (rs == RESULT_OK && d != null && d.getData() != null && toSave != null)
+        try (OutputStream o = getContentResolver().openOutputStream(d.getData())) { o.write(toSave.getBytes(StandardCharsets.UTF_8)); ok = true; } catch (IOException | NullPointerException ignored) {}
+      toSave = null; event("saved", ok);
+    }
+  }
+  @Override public void onRequestPermissionsResult(int rq, String[] p, int[] g) {
+    super.onRequestPermissionsResult(rq, p, g);
+    if (rq == PERM) { event("perm", true); }
+  }
+
+  private void listen(String lang) {
+    if (!has(Manifest.permission.RECORD_AUDIO)) { event("sr", "{\"type\":\"error\",\"error\":\"not-allowed\"}"); return; }
+    if (!SpeechRecognizer.isRecognitionAvailable(this)) { event("sr", "{\"type\":\"error\",\"error\":\"service-not-allowed\"}"); return; }
+    if (sr != null) sr.destroy();
+    sr = SpeechRecognizer.createSpeechRecognizer(this);
+    sr.setRecognitionListener(new RecognitionListener() {
+      @Override public void onResults(Bundle b) {
+        ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        event("sr", "{\"type\":\"result\",\"text\":" + JSONObject.quote(l == null || l.isEmpty() ? "" : l.get(0)) + "}");
+      }
+      @Override public void onError(int e) {
+        String k = e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "not-allowed" : e == SpeechRecognizer.ERROR_AUDIO ? "audio-capture" : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "network" : "no-speech";
+        event("sr", "{\"type\":\"error\",\"error\":\"" + k + "\"}");
+      }
+      @Override public void onReadyForSpeech(Bundle b) {} @Override public void onBeginningOfSpeech() {} @Override public void onRmsChanged(float v) {}
+      @Override public void onBufferReceived(byte[] b) {} @Override public void onEndOfSpeech() {} @Override public void onPartialResults(Bundle b) {} @Override public void onEvent(int t, Bundle b) {}
+    });
+    sr.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName()));
+  }
+
+  private void bio(int id, String title) {
+    if (Build.VERSION.SDK_INT < 28) { bioDone(id, false); return; }
+    BiometricPrompt.Builder b = new BiometricPrompt.Builder(this).setTitle(title).setSubtitle("Use a digital ou o rosto cadastrado no celular")
+        .setNegativeButton("Usar senha", getMainExecutor(), (d, w) -> bioDone(id, false));
+    if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+    b.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+      @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { bioDone(id, true); }
+      @Override public void onAuthenticationError(int e, CharSequence m) { bioDone(id, false); }
+    });
+  }
+  private void bioDone(int id, boolean ok) { event("bio", "{\"id\":" + id + ",\"ok\":" + ok + "}"); }
+
+  private void voices() {
+    JSONArray a = new JSONArray();
+    try {
+      if (ttsOk) for (Voice v : tts.getVoices()) {
+        String l = v.getLocale().toLanguageTag();
+        if (!v.isNetworkConnectionRequired() && (l.startsWith("pt-BR") || l.startsWith("en-US") || l.startsWith("en-GB"))) a.put(new JSONObject().put("name", v.getName()).put("lang", l));
+      }
+    } catch (Exception ignored) {}
+    event("voices", a);
+  }
+  private void speechEnd(String id) { getSystemService(AudioManager.class).abandonAudioFocusRequest(focus); event("tts", JSONObject.quote(id)); }
+
+  /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
+  class Bridge {
+    @JavascriptInterface public String version() { return "2.0"; }
+    @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
+    @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
+    @JavascriptInterface public void volume(int v) { audio.volume(v); }
+    @JavascriptInterface public void openApp(String pkg) {
+      if (!Arrays.asList(Audio.APPS).contains(pkg)) return;
+      Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+      runOnUiThread(() -> { if (i != null) open(i); else external(Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)); });
+    }
+    @JavascriptInterface public void openBluetooth() { runOnUiThread(() -> open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))); }
+    @JavascriptInterface public void openAccess() { runOnUiThread(() -> open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))); }
+    @JavascriptInterface public void openAppInfo() { runOnUiThread(() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); }
+    @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> external(Uri.parse(u))); }
+    @JavascriptInterface public boolean has(String k) {
+      switch (k) {
+        case "loc": return MainActivity.this.has(Manifest.permission.ACCESS_FINE_LOCATION);
+        case "mic": return MainActivity.this.has(Manifest.permission.RECORD_AUDIO);
+        case "bt": return audio.btPerm() && (Build.VERSION.SDK_INT < 31 ? MainActivity.this.has(Manifest.permission.ACCESS_FINE_LOCATION) : MainActivity.this.has(Manifest.permission.BLUETOOTH_SCAN));
+        default: return false;
+      }
+    }
+    @JavascriptInterface public void ask(String k) {
+      List<String> l = new ArrayList<>();
+      switch (k) {
+        case "loc": l.add(Manifest.permission.ACCESS_FINE_LOCATION); l.add(Manifest.permission.ACCESS_COARSE_LOCATION); if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS); break;
+        case "mic": l.add(Manifest.permission.RECORD_AUDIO); break;
+        case "bt": if (Build.VERSION.SDK_INT >= 31) { l.add(Manifest.permission.BLUETOOTH_CONNECT); l.add(Manifest.permission.BLUETOOTH_SCAN); } else l.add(Manifest.permission.ACCESS_FINE_LOCATION); break;
+        default: return;
+      }
+      runOnUiThread(() -> requestPermissions(l.toArray(new String[0]), PERM));
+    }
+    @JavascriptInterface public void gps(boolean on) {
+      runOnUiThread(() -> {
+        Intent i = new Intent(MainActivity.this, TrackService.class);
+        if (!on) { stopService(i); return; }
+        if (!has("loc") || TrackService.running) return;
+        try { startForegroundService(i); } catch (IllegalStateException ignored) {}
+      });
+    }
+    @JavascriptInterface public boolean gpsOn() { return getSystemService(LocationManager.class).isProviderEnabled(LocationManager.GPS_PROVIDER); }
+    @JavascriptInterface public String lastLoc() { String l = TrackService.last; return l == null ? "" : l; }
+    @JavascriptInterface public String takeTrack() { return TrackService.take(MainActivity.this); }
+    @JavascriptInterface public void keepOn(boolean on) { runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
+    @JavascriptInterface public void bio(int id, String title) { runOnUiThread(() -> MainActivity.this.bio(id, title)); }
+    @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> MainActivity.this.listen(lang)); }
+    @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) { sr.destroy(); sr = null; } }); }
+    @JavascriptInterface public void ttsInit() {
+      runOnUiThread(() -> {
+        if (tts != null) { MainActivity.this.voices(); return; }
+        tts = new TextToSpeech(MainActivity.this, st -> { ttsOk = st == TextToSpeech.SUCCESS; MainActivity.this.voices(); });
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+          @Override public void onStart(String i) {}
+          @Override public void onDone(String i) { speechEnd(i); }
+          @Override public void onError(String i) { speechEnd(i); }
+          @Override public void onStop(String i, boolean x) { speechEnd(i); }
+        });
+      });
+    }
+    @JavascriptInterface public void say(String id, String text, String lang, String voice, float pitch, float rate) {
+      runOnUiThread(() -> {
+        if (!ttsOk) { speechEnd(id); return; }
+        tts.setLanguage(Locale.forLanguageTag(lang));
+        try { for (Voice v : tts.getVoices()) if (v.getName().equals(voice)) tts.setVoice(v); } catch (Exception ignored) {}
+        tts.setPitch(pitch); tts.setSpeechRate(rate);
+        getSystemService(AudioManager.class).requestAudioFocus(focus);
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) speechEnd(id);
+      });
+    }
+    @JavascriptInterface public void hush() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
+    @JavascriptInterface public void save(String name, String text) {
+      runOnUiThread(() -> { toSave = text; try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE); } catch (ActivityNotFoundException e) { event("saved", false); } });
+    }
+    @JavascriptInterface public void copy(String t) { runOnUiThread(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Scooters List", t))); }
+    @JavascriptInterface public void scan(boolean on) { runOnUiThread(() -> { if (has("bt")) ble.scan(on); else event("ble", "{\"op\":\"scan\",\"ok\":false,\"value\":\"permissão\"}"); }); }
+    @JavascriptInterface public void bleConnect(String a) { runOnUiThread(() -> { if (has("bt")) ble.connect(a); else event("ble", "{\"op\":\"connect\",\"ok\":false,\"value\":\"permissão\"}"); }); }
+    @JavascriptInterface public void bleClose() { runOnUiThread(ble::close); }
+    @JavascriptInterface public void bleRead(String s, String x) { runOnUiThread(() -> ble.read(s, x)); }
+    @JavascriptInterface public void bleWrite(String s, String x, String d, boolean n) { runOnUiThread(() -> ble.write(s, x, d, n)); }
+    @JavascriptInterface public void bleNotify(String s, String x) { runOnUiThread(() -> ble.notifyOn(s, x)); }
+  }
+}

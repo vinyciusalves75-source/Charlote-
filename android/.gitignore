@@ -1,0 +1,7 @@
+build/
+.gradle/
+saida/
+entrega/
+local.properties
+*.keystore
+*.jks
