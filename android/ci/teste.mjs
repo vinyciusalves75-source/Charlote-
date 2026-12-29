@@ -36,7 +36,7 @@ try {
   sh('logcat -c');
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
-  sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(6000); shot('1-inicio');
+  sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(14000); shot('1-inicio');
   ok('página dentro do APK', await js('!!NAT && VERSION') === '2.0');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
@@ -50,7 +50,7 @@ try {
   await js("NAT.media('next','')"); await wait(1200); ok('pula música sem permissão', /NEXT/.test(log()));
   sh(`shell cmd notification allow_listener ${APP}/${APP}.MediaAccess`); await wait(2500);
   const m = JSON.parse(await js('NAT.audio()')); ok('mostra a música', m.access && m.media && /Musica 2/.test(m.media.title), JSON.stringify(m.media));
-  await js("$('mus-open').onclick()"); await wait(1500); shot('2-musica');
+  await js("$('mus-open').onclick()"); await wait(9000); shot('2-musica');
   await js("$('ap-next').click()"); await wait(1800); ok('botão próxima', await js("$('ap-t').textContent") === 'Musica 3', await js("$('ap-t').textContent"));
   await js("$('mus').close()");
   const say = async (t) => js(`ask(${JSON.stringify(t)})`);
@@ -60,7 +60,7 @@ try {
   ok('Charlote volume', /30%/.test(await say('volume 30')));
 
   // conexões
-  await js("$('connect').click()"); await wait(1500); shot('3-conexoes'); ok('abre conexões', await js("$('con').open"), await js("$('con').innerText.replace(/\\n/g,' ').slice(0,160)"));
+  await js("$('connect').click()"); await wait(9000); shot('3-conexoes'); const cap = async (n) => { const r = await Promise.race([cmd('Page.captureScreenshot', { format: 'png' }), wait(15000)]); if (r?.result?.data) writeFileSync(`${OUT}/${n}.png`, Buffer.from(r.result.data, 'base64')); }; await cap('3b-conexoes'); ok('abre conexões', await js("$('con').open"), await js("$('con').innerText.replace(/\\n/g,' ').slice(0,160)"));
   sh('shell input keyevent BACK'); await wait(800); ok('botão voltar fecha', !(await js("$('con').open")));
 
   // GPS com o app aberto e com a tela apagada
@@ -75,7 +75,7 @@ try {
   // bloqueio, voz, cópia
   ok('fala termina', await js("Promise.race([phoneSpeak('Oi').then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])"), 'vozes ' + await js('speechSynthesis.getVoices().length'));
   await js("write('scooters-lock',null);(async()=>{const s=rand(16);write('scooters-lock',{salt:b64(s),hash:await hashPin('1234',s),len:4,bio:null,face:null})})()"); await wait(1200);
-  sh(`shell am force-stop ${APP}`); sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(3000); shot('7-bloqueio');
+  sh(`shell am force-stop ${APP}`); sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(12000); shot('7-bloqueio');
   ok('abre bloqueado', !(await js("$('gate').hidden"))); await js("for(const k of '1234')$('pad').querySelector('[data-k=\"'+k+'\"]').click()"); await wait(1500); ok('senha abre', await js("$('gate').hidden"));
   ok('dados ficam salvos', await js('routes.length') >= 1);
   await js("go('config')"); await wait(1200); shot('8-ajustes');
