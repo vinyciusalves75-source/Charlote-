@@ -1,11 +1,12 @@
 {
  "name": "Scooters List",
- "version": "1.30",
+ "version": "1.31",
  "notes": [
-  "A Charlote lê suas rotas, a bateria e o clima de 7 dias",
-  "GPS e cálculo da bateria mais precisos",
-  "Avisos da Charlote com o app fechado",
-  "Tela sempre ativa, ou 5, 10 e 15 minutos",
-  "A Charlote pilota a scooter no mapa"
+  "Navegação com a Charlote guiando por voz",
+  "Cálculo da bateria antes e durante o caminho",
+  "Semáforos, radares e interdições no mapa",
+  "Oficinas abrem no nosso mapa",
+  "A Charlote lê suas rotas, a bateria e o clima",
+  "GPS mais preciso e avisos com o app fechado"
  ]
 }

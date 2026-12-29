@@ -1,0 +1,6 @@
+{
+ "ligado": true,
+ "lugar": "https://nominatim.openstreetmap.org/search",
+ "rota": "https://valhalla1.openstreetmap.de/route",
+ "pontos": "https://overpass-api.de/api/interpreter"
+}

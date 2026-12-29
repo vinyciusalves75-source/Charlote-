@@ -1,5 +1,5 @@
 const PREFIX = 'veloster-monitor-';
-const CACHE_NAME = PREFIX + 'v130';
+const CACHE_NAME = PREFIX + 'v131';
 const ASSETS = [
   './',
   './index.html',

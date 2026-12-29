@@ -470,6 +470,37 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 .tm div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:#ffffff0d}.tm .four{grid-template-columns:repeat(4,1fr)}
 #t-config .tm button{margin:0;min-height:44px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:#cbd5e1;font-size:14.5px;font-weight:600}#t-config .tm button.on{background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff}
 .hours{border-top:1px solid #ffffff12}.hours .grow{flex:1}.hours select{width:auto!important;min-width:0;margin:0!important}.hours .ate{color:#94a3b8;font-size:14px;margin:0 2px}
+.od{display:grid;grid-template-columns:26px 1fr 40px;column-gap:10px;align-items:center;padding:9px 8px 9px 14px;border-radius:24px;background:linear-gradient(140deg,#1b2440f7,#121829f7);border:1.5px solid #ffffff2b;box-shadow:0 10px 26px #0008,inset 0 1px 0 #ffffff2e;color:#fff;font-size:16.5px;text-align:left}
+.od *{box-sizing:border-box}.od .o{width:16px;height:16px;border-radius:50%;background:#3b82f6;border:2.5px solid #fff;box-shadow:0 0 0 5px #3b82f655;justify-self:center}.od .me{color:#7db1ff;font-weight:600}.od .dt{justify-self:center;display:grid;gap:3px;padding:2px 0}.od .dt u{width:3.5px;height:3.5px;border-radius:50%;background:#8b97b1}.od hr{border:0;height:1px;background:#ffffff26;margin:0;width:100%}
+.od .to{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.od .to.e{color:#aab5cc}.od svg{width:24px;height:24px;display:block;margin:auto}.od button{width:40px!important;height:40px;min-height:0;margin:0!important;padding:0!important;border:0;background:none!important;box-shadow:none!important}.od input{width:100%;min-width:0;margin:0!important;padding:8px 0!important;height:40px;border:0!important;background:none!important;color:#fff;font-size:16.5px;outline:0;box-shadow:none!important}
+#go-pill{position:absolute;left:10px;bottom:24px;z-index:6;display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 108px);min-height:46px;margin:0;padding:0 16px 0 11px;border-radius:23px;background:#0f172af5;border:1.5px solid #ffffff30;box-shadow:0 6px 18px #0007;color:#fff;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden}#go-pill svg{width:22px;height:22px;flex:none}#go-pill span{overflow:hidden;text-overflow:ellipsis}#map-box.full #go-pill{display:none}
+#nv{position:absolute;inset:0;z-index:7;pointer-events:none;color:#fff;display:none}#map-box.full #nv{display:block}#nv *{box-sizing:border-box}#nv button,#nv a,#nv .od{pointer-events:auto}#nv button{margin:0;font-family:inherit}
+#nv .top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));border-radius:26px;padding:13px 16px;background:linear-gradient(135deg,#2563ebf5,#7c3aedf5 60%,#db2777f5);box-shadow:0 14px 34px #0009,inset 0 1px 0 #ffffff55;display:flex;gap:14px;align-items:center;min-height:92px}
+#nv .top.y{background:linear-gradient(135deg,#dc2626f7,#ea580cf7)}#nv .top.p{background:linear-gradient(135deg,#6d28d9f7,#4338caf7)}#nv .top.k{background:linear-gradient(135deg,#16a34af7,#0891b2f7)}
+#nv .top>svg{width:60px;height:60px;flex:none}#nv .top .ic{width:58px;height:58px;flex:none;border-radius:18px;background:#ffffff26;display:grid;place-items:center}#nv .top .ic svg{width:40px;height:40px}#nv .top div{min-width:0}#nv .top b{display:block;font-size:32px;line-height:1;font-weight:800}#nv .top span{display:block;font-size:17px;line-height:1.22;margin-top:5px;font-weight:600}
+#nv .nx{position:absolute;left:24px;right:24px;top:calc(max(12px,env(safe-area-inset-top)) + 98px);display:flex;gap:8px;align-items:flex-start}#nv .nx>span{display:flex;align-items:center;gap:7px;min-height:36px;padding:4px 13px;border-radius:14px;background:#0b1020ee;font-size:14px;color:#dbe4ff}#nv .nx svg{width:20px;height:20px}#nv .nx button{margin-left:auto;width:44px;min-height:44px;padding:0;border-radius:22px;background:#0b1020ee;border:1.5px solid #ffffff2e;box-shadow:none;display:grid;place-items:center}
+#nv .low{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;gap:10px}
+#nv .mid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#nv .say{max-width:260px;display:flex;gap:9px;align-items:center;padding:7px 14px 7px 7px;border-radius:28px;background:#0b1020f0;border:1px solid #ff2d8a88;font-size:14px;line-height:1.3}#nv .say img{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 2px #ff2d8a;flex:none}
+#nv .rt{display:grid;gap:10px;justify-items:center;margin-left:auto}#nv .sp{width:68px;height:68px;border-radius:50%;background:#0b1020f0;border:3px solid #22d3ee;display:grid;place-content:center;text-align:center;line-height:1}#nv .sp b{font-size:24px}#nv .sp small{font-size:10.5px;color:#a8b4cc;margin-top:3px}
+#nv .al{width:58px;min-height:58px;height:58px;padding:0;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 8px 20px #0008}#nv .al svg{width:32px;height:32px}
+#nv .sh{border-radius:28px;background:linear-gradient(160deg,#131b33fa,#0b1020fa);border:1.5px solid #ffffff24;padding:4px 14px 14px;box-shadow:0 -8px 34px #0009;max-height:76vh;overflow:auto;pointer-events:auto;scrollbar-width:none}#nv .sh .od{background:none;border:0;box-shadow:none;padding:8px 0;border-radius:0}
+#nv .rw{display:flex;align-items:center;justify-content:space-between;gap:10px}#nv .rw>div{min-width:0}#nv .rw>div b{display:block;font-size:22px;font-weight:750;white-space:nowrap}#nv .rw>div small{display:block;font-size:12.5px;color:#a8b4cc;overflow:hidden;text-overflow:ellipsis}#nv .ok{color:#4ade80!important}#nv .bad{color:#f87171!important}#nv .am{color:#fbbf24!important}
+#nv .btn{flex:1;width:auto;min-height:52px;padding:0 10px;border-radius:18px;border:0;box-shadow:none;font-weight:700;font-size:15.5px;color:#fff;background:linear-gradient(135deg,#3b82f6,#7c3aed)}#nv .btn.r{flex:none;padding:0 18px;background:#dc2626}#nv .btn.g{background:#ffffff1c}#nv .btn.w{flex:1.8}
+#nv .bx{border-radius:20px;background:#ffffff0d;padding:12px 13px;margin:9px 0 11px}#nv .bx .hd{display:flex;justify-content:space-between;font-size:14px;color:#cbd5e1;margin-bottom:8px}#nv .bx .hd b{color:#fff}#nv .bar{position:relative;height:15px;border-radius:9px;background:#ffffff17;overflow:hidden}#nv .bar i{position:absolute;top:0;bottom:0}#nv .g3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:10px}#nv .g3 b{display:block;font-size:20px}#nv .g3 small{font-size:12.5px;color:#a8b4cc}
+#nv .wa{display:flex;gap:10px;align-items:center;border-radius:16px;background:#ef444426;border:1px solid #f8717188;padding:10px 12px;font-size:14px;line-height:1.35;margin-bottom:11px}#nv .wa.gd{background:#22c55e1f;border-color:#4ade8077}#nv .wa img{width:36px;height:36px;border-radius:50%}
+#nv .cr{margin:9px 2px 0;font-size:11px;color:#94a3b8;text-align:center}#nv .cr a{color:#93c5fd}
+#nv .chips{position:absolute;left:10px;right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 62px);display:flex;gap:7px;flex-wrap:wrap}#nv .chips button{display:flex;align-items:center;gap:7px;width:auto;min-height:44px;padding:0 13px 0 9px;border-radius:22px;background:#0f172af2;border:1.5px solid #60a5fa;box-shadow:0 4px 12px #0006;font-size:14px;font-weight:600;color:#fff}#nv .chips button[aria-pressed=false]{border-color:#ffffff2e;opacity:.62}#nv .chips svg{width:20px;height:20px}
+#nv .rep{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}#nv .rep button{width:auto;border-radius:20px;background:#ffffff0f;border:1.5px solid #ffffff1a;box-shadow:none;padding:12px 4px 10px;display:grid;justify-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff}#nv .rep i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center}#nv .rep svg{width:31px;height:31px}
+.mk{position:absolute;transform:translate(-50%,-100%)}.mk b{width:42px;height:42px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 4px 10px #0008}.mk b>*{transform:rotate(45deg);width:25px;height:25px;display:block;font-size:20px;line-height:25px;text-align:center}.mk.s b{width:30px;height:30px;border-width:2px}.mk.s b>*{width:17px;height:17px}
+#dest{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;color:#f1f5f9;background:radial-gradient(90% 40% at 10% 0,#1e3a8a 0,transparent 70%),radial-gradient(80% 50% at 100% 100%,#6b21a8 0,transparent 70%),#090d16}#dest .in{max-width:520px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 14px 30px;box-sizing:border-box}#dest .hh{display:flex;align-items:center;justify-content:space-between}#dest h2{font-size:24px;margin:8px 2px 14px}#dest .hh button{width:44px;min-height:44px;margin:0;padding:0;border-radius:22px;background:#ffffff14;box-shadow:none;border:0}
+#dest .goo{margin:11px 0 0;min-height:50px;border-radius:18px;font-weight:700}#dest .q3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}#dest .q3 button{margin:0;border-radius:18px;background:#ffffff10;border:1px solid #ffffff17;box-shadow:none;padding:12px 6px;font-size:14px;font-weight:600;color:#fff}#dest .q3 em{display:block;font-style:normal;font-size:23px;margin-bottom:4px}#dest .q3 small{display:block;color:#93c5fd;font-weight:500;font-size:11.5px;margin-top:2px}
+#dest .st{margin:18px 4px 4px;font-size:13px;letter-spacing:.08em;color:#94a3b8;font-weight:700}#dest .li{display:flex;gap:13px;align-items:center;width:100%;margin:0;padding:12px 4px;border:0;border-bottom:1px solid #ffffff14;border-radius:0;background:none;box-shadow:none;color:#fff;text-align:left;min-height:62px}#dest .li em{font-style:normal;width:40px;height:40px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;font-size:18px;flex:none}#dest .li span{flex:1;min-width:0}#dest .li b{display:block;font-size:16px;font-weight:650}#dest .li small{display:block;color:#a8b4cc;font-size:13px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#dest .li u{text-decoration:none;color:#93c5fd;font-size:14px;white-space:nowrap}#dest .note{font-size:12px;text-align:center;margin-top:18px}#dest .note a{color:#93c5fd}
+.pl{border-radius:22px;background:#1b2036;border:1.5px solid #ffffff1c;padding:12px 13px;margin:0 0 10px;color:#fff}.pl .a{display:flex;gap:11px;align-items:center}.pl .a em{font-style:normal;width:42px;height:42px;border-radius:14px;background:#ffffff14;display:grid;place-items:center;font-size:20px;flex:none}.pl .a div{flex:1;min-width:0}.pl b{display:block;font-size:16px;overflow-wrap:break-word}.pl small{color:#a8b4cc;font-size:13px}.pl .a>span{text-align:right;font-weight:700;font-size:15px;white-space:nowrap}.pl .a>span small{display:block;font-weight:500;color:#4ade80}.pl .c{display:flex;gap:9px;margin-top:10px}.pl .c button,.pl .c a{flex:1;width:auto;margin:0;min-height:46px;border-radius:15px;display:grid;place-items:center;font-size:15px;font-weight:700;background:#ffffff17;color:#fff;text-decoration:none;border:0;box-shadow:none;padding:0 6px}.pl .c .g{flex:1.7;background:linear-gradient(135deg,#3b82f6,#7c3aed)}
+#ai-msgs p,#ai-msgs .card{word-break:normal;overflow-wrap:break-word}#ai-msgs .places{border:0;padding:4px 0}
+body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{display:none}
+@media(max-height:700px){#nv .bx .hd{display:none}#nv .top{min-height:78px;padding:10px 14px}#nv .top b{font-size:27px}#nv .top>svg{width:48px;height:48px}#nv .nx{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}#nv .btn{min-height:46px}#nv .g3 b{font-size:18px}#nv .say{max-width:220px}}
+#ai .pl .c button,#ai .pl .c a{min-height:46px!important;height:auto!important}@media(max-height:700px){#nv .wa.gd,#nv .cr{display:none}#nv .say{font-size:13px}#nv .al{width:50px;min-height:50px;height:50px}#nv .sp{width:58px;height:58px}#nv .sp b{font-size:21px}}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -3076,8 +3107,8 @@ $('ai').addEventListener('close', () => { endTalk(); dropRec(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { dropRec(); if (LV && LV.state === 'hear' && LV.stop) LV.stop(); } });
 
 // ===== Atualizações =====
-const VERSION = NAT ? NAT.version() : '1.30';
-const NOTES = ['A Charlote lê suas rotas, a bateria e o clima de 7 dias', 'GPS e cálculo da bateria mais precisos', 'Avisos da Charlote com o app fechado', 'Tela sempre ativa, ou 5, 10 e 15 minutos', 'A Charlote pilota a scooter no mapa'];
+const VERSION = NAT ? NAT.version() : '1.31';
+const NOTES = ['Navegação com a Charlote guiando por voz', 'Cálculo da bateria antes e durante o caminho', 'Semáforos, radares e interdições no mapa', 'Oficinas abrem no nosso mapa', 'A Charlote lê suas rotas, a bateria e o clima', 'GPS mais preciso e avisos com o app fechado'];
 $('ver-row').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
 function showNotes(title, list) {
@@ -3226,6 +3257,524 @@ if (GOOGLE_CLIENT_ID && !read('scooters-user')) showLogin(); else showLock();
   }));
   if (installed) done();
 })();
+</script>
+<script>
+// ===== Navegação guiada, avisos no mapa e locais =====
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SV = (d, c = '#fff', w = 6) => '<svg viewBox="0 0 64 64" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const RIGHT = '<path d="M18 56V34q0-10 10-10h22"/><path d="M39 12l12 12-12 12"/>', flip = (d) => '<g transform="matrix(-1 0 0 1 64 0)">' + d + '</g>';
+const ARROWS = {
+  right: RIGHT, left: flip(RIGHT), sright: '<path d="M24 56V38q0-6 5-11l15-15"/><path d="M28 11h17v17"/>', hright: '<path d="M16 56V22q0-8 8-8t8 8v14q0 6 6 8l10 4"/><path d="M40 57l10-8-6-12"/>',
+  uturn: '<path d="M46 56V24q0-12-13-12T20 24v22"/><path d="M9 36l11 12 11-12"/>', go: '<path d="M32 56V12"/><path d="M18 25l14-14 14 14"/>', round: '<circle cx="32" cy="28" r="12"/><path d="M32 58V40M42 21l11-9M42 11h12v12"/>', ferry: '<path d="M10 40h44l-6 14H16zM20 40V24h24v16M32 24V10"/>'
+};
+ARROWS.sleft = flip(ARROWS.sright); ARROWS.hleft = flip(ARROWS.hright);
+const arrow = (k, c, w) => SV(ARROWS[k] || ARROWS.go, c, w);
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="#ff4d5e" stroke-width="2.2" aria-hidden="true"><path d="M12 21.5s7-6.3 7-12a7 7 0 10-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9.5" r="1.6" fill="#ff4d5e"/></svg>';
+const SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="#dbe4ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15V4M4.5 7.5L8 4l3.5 3.5M16 9v11M12.5 16.5L16 20l3.5-3.5"/></svg>';
+const DOTS = '<svg viewBox="0 0 24 24" fill="#dbe4ff" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+const WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5M12 17.5v.1" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="#dbe4ff" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+// tipo: [cor, desenho, nome, frase, distância do aviso]
+const KINDS = {
+  sem: ['#111827', '<svg viewBox="0 0 24 24"><rect x="7" y="1.5" width="10" height="21" rx="4" fill="#0b0f1a" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="12" cy="6.3" r="2.5" fill="#ef4444"/><circle cx="12" cy="12" r="2.5" fill="#facc15"/><circle cx="12" cy="17.7" r="2.5" fill="#22c55e"/></svg>', 'Semáforo', 'Semáforo à frente', 160],
+  rad: ['#7c3aed', '<svg viewBox="0 0 24 24"><path d="M12 13v9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="3" width="18" height="11" rx="3" fill="#fff"/><circle cx="12" cy="8.5" r="3.6" fill="#7c3aed"/><circle cx="12" cy="8.5" r="1.5" fill="#fff"/></svg>', 'Radar', 'Radar à frente', 300],
+  fechada: ['#dc2626', '<svg viewBox="0 0 24 24"><path d="M4 21V9M20 21V9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="7" width="21" height="8" rx="1.5" fill="#fff"/><path d="M3 15l5-8h4l-5 8zM12 15l5-8h4l-5 8z" fill="#dc2626"/></svg>', 'Interditada', 'Pista interditada à frente', 600],
+  acidente: ['#ea580c', WARN, 'Acidente', 'Acidente à frente. Reduza', 500],
+  semdef: ['#b45309', '', 'Semáforo com defeito', 'Semáforo com defeito à frente. Reduza e olhe os dois lados', 350],
+  buraco: ['#92400e', '<svg viewBox="0 0 24 24"><path d="M1.5 9h5l2 7h7l2-7h5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 6l3 4 3-4" fill="#fbbf24"/></svg>', 'Buraco', 'Buraco à frente. Reduza', 220],
+  agua: ['#0284c7', '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 9q2.5-3 5 0t5 0 5 0 5 0M2 14.5q2.500-3 5 0t5 0 5 0 5 0M2 20q2.5-3 5 0t5 0 5 0 5 0"/></svg>', 'Alagamento', 'Alagamento à frente. Não passe pela água', 500],
+  perigo: ['#ca8a04', WARN, 'Outro perigo', 'Perigo na pista à frente. Reduza', 350]
+};
+KINDS.semdef[1] = KINDS.sem[1];
+const REPORTS = ['fechada', 'acidente', 'semdef', 'buraco', 'agua', 'perigo'], ALIVE = { fechada: 12, acidente: 3, semdef: 12, buraco: 720, agua: 5, perigo: 3 }; // horas
+const LAYER_OF = (k) => (k === 'sem' ? 'sem' : k === 'rad' ? 'rad' : 'avi');
+let layers = { sem: true, rad: true, avi: true, ...(read('scooters-layers') || {}) };
+
+// ---- serviços de mapa: 1 pedido por segundo e endereço que dá para trocar pelo site ----
+let SVC = { lugar: 'https://nominatim.openstreetmap.org/search', rota: 'https://valhalla1.openstreetmap.de/route', pontos: 'https://overpass-api.de/api/interpreter', ligado: true };
+fetch(API + 'mapas.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && typeof d.ligado === 'boolean') SVC = { ...SVC, ...d }; }).catch(() => {});
+const lastHit = {};
+async function polite(url, opt, ms = 15000) {
+  if (!SVC.ligado) throw new Error('desligado');
+  const h = new URL(url).host, wait = Math.max(0, (lastHit[h] || 0) + 1100 - Date.now());
+  lastHit[h] = Date.now() + wait;
+  if (wait) await nap(wait);
+  const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error('mapa ' + r.status);
+  return r.json();
+}
+const M = (a, b) => kmBetween({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }) * 1000;
+const farT = (m) => (m >= 950 ? num(m / 1000, 1) + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m');
+const farS = (m) => (m >= 950 ? (Math.round(m / 100) / 10 === 1 ? '1 quilômetro' : num(m / 1000, m >= 9500 ? 0 : 1).replace(',0', '') + ' quilômetros') : Math.max(20, m > 150 ? Math.round(m / 50) * 50 : Math.round(m / 10) * 10) + ' metros');
+async function hereNow() {
+  if (prev && Date.now() - prev.t < 60000) return { lat: prev.lat, lng: prev.lng };
+  const old = prev || lastFix, p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: old ? 4000 : 12000, maximumAge: 60000 })).catch((e) => { if (old && Date.now() - old.t < 9e5) return { coords: { latitude: old.lat, longitude: old.lng } }; throw e; });
+  return { lat: p.coords.latitude, lng: p.coords.longitude };
+}
+const cacheQ = new Map();
+async function findPlaces(q, at) {
+  const key = flat(q) + (at ? at.lat.toFixed(1) + at.lng.toFixed(1) : '');
+  if (cacheQ.has(key)) return cacheQ.get(key);
+  const ask1 = (near) => {
+    const p = new URLSearchParams({ q, format: 'jsonv2', limit: '8', 'accept-language': lang === 'en' ? 'en' : 'pt-BR', addressdetails: '1', extratags: '1' });
+    if (near) { p.set('viewbox', [at.lng - 0.35, at.lat + 0.35, at.lng + 0.35, at.lat - 0.35].map((v) => v.toFixed(4)).join(',')); p.set('bounded', '1'); }
+    return polite(SVC.lugar + '?' + p);
+  };
+  let r = at ? await ask1(true) : [];
+  if (!r.length) r = await ask1(false);
+  const out = r.map((x) => {
+    const a = x.address || {}, road = a.road || a.pedestrian || '', full = road + (a.house_number ? ', ' + a.house_number : ''), name = x.name || (road ? full : x.display_name.split(',')[0]);
+    const addr = [road && full !== name && road !== name ? full : '', a.suburb || a.neighbourhood, a.city || a.town || a.village || a.municipality].filter(Boolean).join(' · ');
+    return { name, addr: addr || x.display_name, lat: +x.lat, lng: +x.lon, phone: (x.extratags || {}).phone || '' };
+  });
+  if (at) out.sort((a, b) => kmBetween(at, a) - kmBetween(at, b));
+  cacheQ.set(key, out);
+  return out;
+}
+const overpass = (q, ms) => polite(SVC.pontos, { method: 'POST', body: new URLSearchParams({ data: q }) }, ms || 20000).then((d) => d.elements || []);
+async function nearby(at, filter, km = 15) {
+  const els = await overpass('[out:json][timeout:15];(' + filter.map((f) => 'nwr' + f + '(around:' + km * 1000 + ',' + at.lat + ',' + at.lng + ');').join('') + ');out center 60;');
+  return els.map((e) => { const c = e.center || e, t = e.tags || {}; return { t, name: t.name || t.operator || t.brand || '', addr: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', '), lat: c.lat, lng: c.lon, phone: t.phone || t['contact:phone'] || t['contact:mobile'] || '' }; })
+    .filter((x) => typeof x.lat === 'number').map((x) => ({ ...x, km: kmBetween(at, x) })).sort((a, b) => a.km - b.km);
+}
+
+// ---- rota ----
+function decode(s) {
+  const out = []; let i = 0, la = 0, lo = 0;
+  const next = () => { let r = 0, sh = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
+  while (i < s.length) { la += next(); lo += next(); out.push([la / 1e6, lo / 1e6]); }
+  return out;
+}
+const naRua = (s) => (/^(rua|avenida|av\.?|rodovia|praca|travessa|alameda|estrada|via|ponte|marginal|ladeira|passagem|quadra|servidao)\b/.test(flat(s)) ? 'na ' : /^(viaduto|largo|beco|contorno|anel|tunel|caminho|parque|corredor|acesso|elevado)\b/.test(flat(s)) ? 'no ' : 'em ') + s;
+function moveOf(m) {
+  const st = (m.begin_street_names || m.street_names || [])[0] || '', on = st ? ' ' + naRua(st) : '', onto = st ? ' onto ' + st : '';
+  const P = (ic, pt, en) => ({ ic, pt, en, st });
+  switch (m.type) {
+    case 9: return P('sright', 'mantenha-se à direita' + on, 'bear right' + onto); case 10: return P('right', 'vire à direita' + on, 'turn right' + onto); case 11: return P('hright', 'faça uma curva fechada à direita' + on, 'make a sharp right' + onto);
+    case 12: case 13: return P('uturn', 'faça o retorno' + on, 'make a U-turn' + onto); case 14: return P('hleft', 'faça uma curva fechada à esquerda' + on, 'make a sharp left' + onto); case 15: return P('left', 'vire à esquerda' + on, 'turn left' + onto); case 16: return P('sleft', 'mantenha-se à esquerda' + on, 'bear left' + onto);
+    case 17: return P('go', 'siga em frente pela alça', 'take the ramp straight ahead'); case 18: case 20: return P('sright', 'pegue a saída à direita' + on, 'take the exit on the right' + onto); case 19: case 21: return P('sleft', 'pegue a saída à esquerda' + on, 'take the exit on the left' + onto);
+    case 23: case 37: return P('sright', 'mantenha-se à direita' + on, 'keep right' + onto); case 24: case 38: return P('sleft', 'mantenha-se à esquerda' + on, 'keep left' + onto); case 25: return P('go', 'entre na via' + on, 'merge' + onto);
+    case 26: { const n = m.roundabout_exit_count || 1; return P('round', 'na rotatória, pegue a ' + n + 'ª saída', 'at the roundabout, take exit ' + n); } case 28: return P('ferry', 'embarque na balsa', 'board the ferry');
+    default: return null; // seguir em frente não precisa de aviso
+  }
+}
+const topSpeed = () => { const v = routes.slice(-12).map((r) => (r.max || 0) * 3.6).filter((x) => x > 12).sort((a, b) => a - b); return v.length ? Math.round(Math.min(70, Math.max(25, v[v.length >> 1]))) : 45; };
+async function getRoutes(from, to, o = {}) {
+  const foot = o.mode === 'pedestrian', start = { lat: from.lat, lon: from.lng };
+  if (o.heading !== undefined) Object.assign(start, { heading: Math.round(o.heading), heading_tolerance: 60 });
+  const body = { locations: [start, { lat: to.lat, lon: to.lng }], costing: foot ? 'pedestrian' : 'motor_scooter', units: 'kilometers', language: 'pt-BR', alternates: o.one ? 0 : 2 };
+  if (!foot) body.costing_options = { motor_scooter: { top_speed: topSpeed() } };
+  if (o.avoid && o.avoid.length) body.exclude_locations = o.avoid.slice(0, 20).map((a) => ({ lat: a.la, lon: a.lo }));
+  const d = await polite(SVC.rota + '?json=' + encodeURIComponent(JSON.stringify(body)), {}, 20000);
+  return [d, ...(d.alternates || [])].filter((x) => x && x.trip && x.trip.legs).map((x) => plan(x.trip, foot));
+}
+function plan(t, foot) {
+  const leg = t.legs[0], shape = decode(leg.shape), cum = [0];
+  for (let i = 1; i < shape.length; i++) cum.push(cum[i - 1] + M(shape[i - 1], shape[i]));
+  const total2 = cum.at(-1), man = [], legs = [];
+  let eq = 0;
+  for (const m of leg.maneuvers) {
+    const len = cum[m.end_shape_index] - cum[m.begin_shape_index], v = m.time > 0 ? Math.min(20, len / m.time) : 6;
+    eq += len * (22 + 0.42 * v * v) / 45; legs.push({ a: cum[m.begin_shape_index], b: cum[m.end_shape_index], s: m.time, e: len * (22 + 0.42 * v * v) / 45 });
+    const w = moveOf(m); if (w) man.push({ at: cum[m.begin_shape_index], ...w });
+  }
+  const last = leg.maneuvers.at(-1);
+  return { shape, cum, m: total2, s: t.summary.time, eq, legs, man, foot, side: last.type === 5 ? 'direita' : last.type === 6 ? 'esquerda' : '', alerts: [] };
+}
+const left2 = (r, pos, k) => r.legs.reduce((a, l) => a + (pos <= l.a ? l[k] : pos >= l.b ? 0 : l[k] * (l.b - pos) / (l.b - l.a || 1)), 0);
+// ponto da rota mais perto de uma posição
+function onRoute(r, la, lo, from = 0) {
+  const kx = 111195 * Math.cos(la * Math.PI / 180), ky = 111195; let best = { d: 1e9, at: 0, i: 0 };
+  for (let i = Math.max(0, from); i < r.shape.length - 1; i++) {
+    const ax = (r.shape[i][1] - lo) * kx, ay = (r.shape[i][0] - la) * ky, bx = (r.shape[i + 1][1] - lo) * kx, by = (r.shape[i + 1][0] - la) * ky;
+    const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / l)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (d < best.d - 0.01) best = { d, at: r.cum[i] + t * (r.cum[i + 1] - r.cum[i]), i, p: [r.shape[i][0] + t * (r.shape[i + 1][0] - r.shape[i][0]), r.shape[i][1] + t * (r.shape[i + 1][1] - r.shape[i][1])] };
+  }
+  return best;
+}
+// ---- estado ----
+let N = null, navLines = null, marks = null, freeTo = 0, note2 = '', noteT = null, sheet = '', around = { at: null, pts: [] }, shared = null, nearS = new Set();
+const batNow = () => { const c = charge(); return c.left === null ? null : c.left; };
+const useOf = (eq, p) => { const u = usage(), k = eq / 1000; return p === null ? 100 - drain(100, k, u) : p - drain(p, k, u) + Math.max(0, k - reach(p, u)) * u.per; };
+function bubbleSay(t, ms = 9000) { note2 = t; clearTimeout(noteT); noteT = setTimeout(() => { note2 = ''; paintNav(); }, ms); }
+const warm = new Map();
+{ const real = voiceOf; voiceOf = (t) => { const w = warm.get(t); if (w) { warm.delete(t); return w; } return real(t); }; window.preVoice = (t) => { t = clean(t); if (!fishOk || !wantsFish() || musicOn() || warm.has(t) || warm.size > 4) return; const p = real(t); p.catch(() => warm.delete(t)); warm.set(t, p); }; }
+let navMute = !!read('scooters-navmute'), lastSaid = 0;
+async function navSay(t) {
+  bubbleSay(t); lastSaid = Date.now(); paintNav();
+  if (navMute || LV) return;
+  const held = !busy; if (held) { busy = true; if (rec) rec.abort(); }
+  try { if (!navigator.onLine || musicOn()) { hush(); await phoneSpeak(clean(t)); } else await speak(t); } catch (e) {}
+  if (held) { busy = false; listen(); }
+}
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+
+// ---- escolher destino ----
+const dest = document.createElement('dialog'); dest.id = 'dest'; dest.setAttribute('aria-label', 'Escolher destino'); document.body.append(dest);
+let destFor = null;
+const odCard = (to, o = {}) => '<div class="od"><span class="o"></span><span class="me">' + (o.rev ? esc(to) : 'Seu local') + '</span>' + (o.menu ? '<button type="button" data-a="menu" aria-label="Mais opções">' + DOTS + '</button>' : '<span></span>') + '<span class="dt"><u></u><u></u><u></u></span><hr><span></span>' + PIN.replace('<svg', '<svg style="width:24px;height:24px"')
+  + (o.input ? '<input id="dest-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Digite um endereço ou lugar" aria-label="Destino">' : '<span class="to ' + (to ? '' : 'e') + '">' + (o.rev ? 'Seu local' : esc(to || 'Para onde vamos?')) + '</span>') + (o.swap ? '<button type="button" data-a="swap" aria-label="Inverter ida e volta">' + SWAP + '</button>' : o.input ? '<button type="button" data-a="find" aria-label="Buscar">' + LUPA + '</button>' : '<span></span>') + '</div>';
+const saved = () => read('scooters-places') || {}, recents = () => read('scooters-recents') || [];
+let results = [];
+function rowsOf(list, ic) { results = list; return list.map((x, i) => '<button type="button" class="li" data-i="' + i + '"><em>' + (x.ic || ic) + '</em><span><b>' + esc(x.name) + '</b><small>' + esc(x.addr || '') + '</small></span><u>' + (x.km === undefined ? '' : num(x.km, 1) + ' km') + '</u></button>').join(''); }
+function openDest(q, forWhat) {
+  destFor = forWhat || null; const s = saved();
+  dest.innerHTML = '<div class="in"><div class="hh"><h2>' + (destFor ? 'Onde fica ' + (destFor === 'casa' ? 'a sua casa?' : 'o seu trabalho?') : 'Para onde vamos?') + '</h2><button type="button" data-a="x" aria-label="Fechar">✕</button></div>' + odCard('', { input: true, menu: !destFor }) + '<button type="button" class="goo" data-a="find">Buscar no mapa</button>'
+    + (destFor ? '' : '<div class="q3"><button type="button" data-a="casa"><em>🏠</em>Casa<small>' + (s.casa ? 'Salva' : 'Salvar') + '</small></button><button type="button" data-a="trabalho"><em>💼</em>Trabalho<small>' + (s.trabalho ? 'Salvo' : 'Salvar') + '</small></button><button type="button" data-a="carregar"><em>🔌</em>Carregar<small>Perto de mim</small></button></div>')
+    + '<div id="dest-l" role="status"></div><p class="note">Busca e rotas com dados do OpenStreetMap (Nominatim, FOSSGIS e Valhalla). O que você digita e a sua posição vão para esses serviços. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div>';
+  const l = $('dest-l'), r = recents(), at = prev;
+  if (!destFor && r.length) l.innerHTML = '<div class="st">RECENTES</div>' + rowsOf(r.map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), '🕘');
+  if (!dest.open) dest.showModal();
+  if (q) { $('dest-q').value = q; return search(); }
+  if (!r.length || destFor) $('dest-q').focus();
+}
+async function search() {
+  const q = $('dest-q').value.trim(), l = $('dest-l');
+  if (q.length < 2) { $('dest-q').focus(); return []; }
+  $('dest-q').blur(); l.innerHTML = '<p class="note">Procurando no mapa...</p>';
+  let at = null; try { at = await hereNow(); } catch (e) {}
+  try {
+    let list = [];
+    if (at && /oficina|conserto|borrach|mecanic/.test(flat(q))) list = (await repairs(at)).filter((x) => !/borrach/.test(flat(q)) || x.kind === 'Pneus');
+    if (!list.length || flat(q).split(/\s+/).length > 2) list = [...(await findPlaces(q, at)), ...list];
+    if (!dest.open) return list;
+    l.innerHTML = list.length ? '<div class="st">RESULTADOS</div>' + rowsOf(list.slice(0, 12).map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), '📍') : '<p class="note">Não achei “' + esc(q) + '”. Tente com a rua, o número e a cidade.</p>';
+    return list;
+  } catch (e) { if (dest.open) l.innerHTML = '<p class="note">' + (navigator.onLine ? 'A busca não respondeu agora. Tente de novo em instantes.' : 'Sem internet. Conecte para buscar o destino.') + '</p>'; return []; }
+}
+function choose(x) {
+  if (destFor) { write('scooters-places', { ...saved(), [destFor]: { name: destFor === 'casa' ? 'Casa' : 'Trabalho', addr: [x.name, x.addr].filter(Boolean).join(' · '), lat: x.lat, lng: x.lng } }); openDest(); return; }
+  dest.close(); startRoute({ name: x.name || 'Destino', addr: x.addr || '', lat: x.lat, lng: x.lng, phone: x.phone || '' });
+}
+dest.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'dest-q') { e.preventDefault(); search(); } });
+dest.onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.i) return choose(results[+b.dataset.i]);
+  const a = b.dataset.a, l = $('dest-l');
+  if (a === 'x') { if (destFor) openDest(); else dest.close(); }
+  else if (a === 'find') search();
+  else if (a === 'casa' || a === 'trabalho') { const s = saved()[a]; if (s) choose(s); else openDest('', a); }
+  else if (a === 'menu') { l.innerHTML = '<div class="st">OPÇÕES</div>' + [['m-casa', '🏠', 'Trocar endereço de casa'], ['m-trabalho', '💼', 'Trocar endereço do trabalho'], ['m-limpar', '🧹', 'Limpar recentes'], ['m-voz', navMute ? '🔇' : '🔊', navMute ? 'Ligar voz da rota' : 'Desligar voz da rota']].map((o) => '<button type="button" class="li" data-a="' + o[0] + '"><em>' + o[1] + '</em><span><b>' + o[2] + '</b></span></button>').join(''); }
+  else if (a === 'm-casa' || a === 'm-trabalho') openDest('', a.slice(2));
+  else if (a === 'm-limpar') { write('scooters-recents', []); openDest(); }
+  else if (a === 'm-voz') { navMute = !navMute; write('scooters-navmute', navMute); openDest(); }
+  else if (a === 'carregar') charging();
+};
+async function charging() {
+  if (!dest.open) openDest();
+  const l = $('dest-l'); l.innerHTML = '<p class="note">Procurando pontos de recarga...</p>';
+  try {
+    const at = await hereNow(), list = (await nearby(at, ['["amenity"="charging_station"]'])).slice(0, 10).map((x) => ({ ...x, name: x.name || 'Ponto de recarga', addr: x.addr || 'Confira se a tomada serve na sua scooter' }));
+    l.innerHTML = list.length ? '<div class="st">PONTOS DE RECARGA</div>' + rowsOf(list, '🔌') + '<p class="note">A maioria é para carros. Confirme a tomada antes de ir.</p>' : '<p class="note">Não achei pontos cadastrados em 15 km. Muita scooter carrega em tomada comum: peça em um comércio de confiança.</p>';
+  } catch (e) { l.innerHTML = '<p class="note">Não consegui consultar agora. Confira o GPS e a internet.</p>'; }
+}
+
+// ---- traçar, iniciar, sair ----
+const isFull = () => $('map-box').classList.contains('full');
+const fullMap = (on) => { if (on && !$('t-home').classList.contains('active')) go('home'); if (on !== isFull()) $('map-full').onclick(); };
+{ const f = go; go = (tab, id) => { if (tab !== 'home' && isFull()) $('map-full').onclick(); f(tab, id); }; }
+async function startRoute(to, o = {}) {
+  endNav(true); sheet = '';
+  N = { to, mode: o.mode, on: false, list: [], k: 0, pos: 0, seg: 0, off: 0, said: new Set(), state: 'busca' };
+  const me = N;
+  fullMap(true); paintNav();
+  try {
+    me.from = await hereNow(); if (N !== me) return;
+    if (!prev) { prev = lastFix = { ...me.from, t: Date.now(), v: 0 }; drawRoute(); }
+    await loadShared(me.from);
+    me.list = await getRoutes(me.from, to, { mode: o.mode }); if (N !== me) return;
+    me.state = 'pronta'; me.r = me.list[0];
+    write('scooters-recents', [{ name: to.name, addr: to.addr, lat: to.lat, lng: to.lng }, ...recents().filter((x) => M([x.lat, x.lng], [to.lat, to.lng]) > 40)].slice(0, 6));
+    putAlerts(me.r);
+  } catch (e) { if (N !== me) return; me.state = 'erro'; me.err = !navigator.onLine ? 'Sem internet para traçar o caminho.' : e && (e.code === 1 || e.code === 3 || e.message === 'GPS') ? 'Não achei a sua posição. Ligue o GPS e tente de novo.' : /mapa 400/.test(e.message) ? 'Não há caminho até esse lugar.' : 'O serviço de rotas não respondeu. Tente de novo em instantes.'; }
+  paintNav(); drawNav(true);
+}
+function beginNav() {
+  if (!N || !N.r) return;
+  Object.assign(N, { on: true, b0: batNow(), t0: Date.now(), d0: T.d, pos: 0, seg: 0, off: 0, said: new Set(), done: false });
+  if (NAT && NAT.nav) NAT.nav(true);
+  keepAwake(); freeTo = 0;
+  const f = nextMan(0), t = N.r.m > 950 ? (farS(N.r.m)[0] === '1' && / quilômetro$/.test(farS(N.r.m)) ? 'É ' : 'São ') + farS(N.r.m) + ' até ' + N.to.name + '. ' : 'Vamos até ' + N.to.name + '. ';
+  navSay(t + (f && f.at < 60 ? cap(f.pt) + '.' : 'Siga em frente' + (f ? ' por ' + farS(f.at) : '') + '.')); if (f && f.at < 330) N.said.add(f.at + ':m');
+  preCue(f); paintNav(); drawNav(true);
+}
+function endNav(quietly) {
+  if (NAT && NAT.nav) NAT.nav(false);
+  const was = N; N = null; warm.clear();
+  if (navLines) navLines.clearLayers();
+  $('map-box').classList.remove('navi'); fitted = '';
+  if (!quietly) { note2 = ''; if (was && was.on) hush(); }
+  paintNav(); if (map) drawRoute();
+}
+const nextMan = (pos) => N.r.man.find((x) => x.at > pos + 4) || null;
+const cue = (m, d) => (d === null ? cap(m.pt) + '.' : 'Em ' + farS(d) + ', ' + m.pt + '.');
+const preCue = (m) => { if (m) window.preVoice(cue(m, null)); };
+let calc = 0;
+async function reroute(o = {}) {
+  if (!N || N.redo) return;
+  const gap = Date.now() - calc; if (gap > 120000) N.tries = 0;
+  if (gap < Math.min(40000, 9000 + (N.tries || 0) * 8000)) return;
+  const me = N; N.redo = true; calc = Date.now(); N.tries = (N.tries || 0) + 1;
+  if (N.tries === 1 || Date.now() - (N.redoSaid || 0) > 60000) { N.redoSaid = Date.now(); navSay('Recalculando o caminho.'); }
+  try {
+    const h = N.head, l = await getRoutes({ lat: prev.lat, lng: prev.lng }, me.to, { mode: me.mode, one: true, avoid: me.avoid, ...(h === undefined ? {} : { heading: h }) });
+    if (N === me && l[0]) { Object.assign(me, { r: l[0], list: l, k: 0, pos: 0, seg: 0, off: 0, said: new Set() }); putAlerts(me.r); const f = nextMan(0); if (f && f.at < 330) { me.said.add(f.at + ':m'); navSay(cue(f, f.at < 50 ? null : f.at)); } preCue(f); drawNav(); }
+  } catch (e) {}
+  if (N === me) { N.redo = false; paintNav(); }
+}
+// a cada leitura do GPS
+function navStep(ms) {
+  const p = prev; if (!p) return;
+  aroundStep();
+  if (!N || !N.on || N.done || !N.r) { freeWarn(ms); return; }
+  const r = N.r; let q = onRoute({ ...r, shape: r.shape.slice(0, Math.min(r.shape.length, N.seg + 120)) }, p.lat, p.lng, Math.max(0, N.seg - 3));
+  if (q.d > 45) { const all = onRoute(r, p.lat, p.lng, 0); if (all.d < q.d - 15) q = all; }
+  if (N.last && M(N.last, [p.lat, p.lng]) > 8) { const a = N.last, dx = (p.lng - a[1]) * Math.cos(p.lat * Math.PI / 180), dy = p.lat - a[0]; N.head = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; N.last = [p.lat, p.lng]; } else if (!N.last) N.last = [p.lat, p.lng];
+  const end = M(r.shape.at(-1), [p.lat, p.lng]);
+  if ((q.d < 60 && r.m - q.at < 25) || end < 25) return arrive();
+  if (q.d > 40) { N.off = (N.off || 0) + 1; if (N.off >= 4 && (ms > 1.5 || N.off > 12)) reroute(); paintNav(); return; }
+  N.off = 0; N.seg = q.i; N.pos = q.at;
+  const v = Math.max(3, ms || 0), m = nextMan(N.pos);
+  if (m) {
+    const d = m.at - N.pos, near = Math.max(38, v * 5.5), mid = Math.max(300, v * 16), key = m.at + ':';
+    if (d <= near && !N.said.has(key + 'n')) { N.said.add(key + 'n').add(key + 'm'); const x = r.man.find((y) => y.at > m.at + 4); navSay(cue(m, null).slice(0, -1) + (x && x.at - m.at < 90 ? ' e, logo depois, ' + x.pt : '') + '.'); preCue(x); }
+    else if (d <= mid && d > near + 45 && !N.said.has(key + 'm')) { N.said.add(key + 'm'); navSay(cue(m, d)); preCue(m); }
+    else if (d > 1150 && !N.said.has(key + 'l') && N.pos > 30 && Date.now() - lastSaid > 6000) { N.said.add(key + 'l'); navSay('Siga em frente por ' + farS(d) + '.'); }
+  }
+  for (const a of r.alerts) {
+    const d = a.at - N.pos, K = KINDS[a.k];
+    if (d < 15 || d > K[4] || N.said.has(a.id) || !layers[LAYER_OF(a.k)]) continue;
+    if (a.k === 'sem' && (Date.now() - lastSaid < 7000 || (m && Math.abs(m.at - a.at) < 60) || Date.now() - (N.lastSem || 0) < 45000)) continue;
+    if (Date.now() - lastSaid < 3500) continue;
+    N.said.add(a.id); if (a.k === 'sem') N.lastSem = Date.now();
+    if (a.k === 'fechada') offerDetour(a); else navSay(warnText(a, d));
+    break;
+  }
+  paintNav(); drawNav();
+}
+const warnText = (a, d) => { const K = KINDS[a.k]; return a.k === 'sem' ? K[3] + '.' : a.k === 'rad' ? 'Radar em ' + farS(d) + '.' + (a.max ? ' O limite é ' + a.max + ' por hora.' : '') : K[3].replace(' à frente', ' em ' + farS(d)) + '.'; };
+function arrive() {
+  N.done = true; if (NAT && NAT.nav) NAT.nav(false);
+  navSay('Chegamos! ' + (N.to.name === 'Destino' ? 'O seu destino' : cap(N.to.name)) + (N.r.side ? ' fica à sua ' + N.r.side + '.' : ' é aqui.') + (N.mode ? '' : ' Quer salvar onde estacionou?')); drawNav();
+}
+async function offerDetour(a) {
+  const me = N; navSay(warnText(a, a.at - N.pos) + ' Vou procurar um desvio.');
+  try {
+    const avoid = [...(me.avoid || []), a], l = await getRoutes({ lat: prev.lat, lng: prev.lng }, me.to, { one: true, avoid, ...(me.head === undefined ? {} : { heading: me.head }) }), r = l[0];
+    if (N !== me || !r) return;
+    if (r.shape.some((p) => M(p, [a.la, a.lo]) < 20)) { navSay('Não achei outro caminho. Siga com cuidado.'); return; }
+    const p = batNow(); me.alt = { r, avoid, a, min: Math.max(0, Math.round((r.s - left2(me.r, me.pos, 's')) / 60)), km: Math.max(0, (r.m - (me.r.m - me.pos)) / 1000), bat: Math.max(0, useOf(r.eq, p) - useOf(left2(me.r, me.pos, 'e'), p)) };
+    navSay('Achei um desvio' + (me.alt.min ? ', com ' + me.alt.min + (me.alt.min === 1 ? ' minuto' : ' minutos') + ' a mais.' : ', quase no mesmo tempo.')); drawNav(true);
+  } catch (e) { navSay('Não consegui calcular o desvio agora. Reduza e siga a sinalização.'); }
+}
+
+// ---- avisos: semáforos e radares do mapa aberto; o resto vem dos pilotos ----
+const cellOf = (la, lo) => Math.floor(la * 10) + '_' + Math.floor(lo * 10);
+const mine = () => (read('scooters-avisos') || []).filter((a) => Date.now() - a.t < ALIVE[a.k] * 36e5);
+async function loadShared(at) {
+  if (shared && shared.cell === cellOf(at.lat, at.lng) && Date.now() - shared.when < 180000) return;
+  const s = shared = { cell: cellOf(at.lat, at.lng), when: Date.now(), list: shared ? shared.list : [], on: shared ? shared.on : false };
+  try { const r = await fetch(API + 'api/avisos?lat=' + at.lat.toFixed(2) + '&lng=' + at.lng.toFixed(2), { signal: AbortSignal.timeout(6000), cache: 'no-store' }); if (r.ok) { const d = await r.json(); if (Array.isArray(d.avisos)) { s.list = d.avisos.filter((a) => KINDS[a.k] && REPORTS.includes(a.k)); s.on = true; } } } catch (e) {}
+}
+const people = () => { const m = mine(), l = (shared ? shared.list : []).filter((a) => !m.some((b) => b.gone === a.id)); return [...l, ...m.filter((b) => !b.gone && !l.some((a) => a.id === b.id || (a.k === b.k && M([a.la, a.lo], [b.la, b.lo]) < 60)))]; };
+function toPoints(els) {
+  const out = [];
+  for (const e of els) { const k = (e.tags || {}).highway === 'speed_camera' ? 'rad' : 'sem', la = e.lat, lo = e.lon; if (typeof la !== 'number' || out.some((x) => x.k === k && M([x.la, x.lo], [la, lo]) < 45)) continue; out.push({ k, la, lo, id: 'o' + e.id, max: parseInt((e.tags || {}).maxspeed, 10) || 0 }); }
+  return out;
+}
+async function putAlerts(r) {
+  const fit = (l) => l.map((a) => ({ ...a, q: onRoute(r, a.la, a.lo) })).filter((a) => a.q.d < 28).map((a) => ({ ...a, at: a.q.at })).sort((a, b) => a.at - b.at);
+  r.alerts = fit(people());
+  if (r.foot) return;
+  try {
+    const step1 = Math.max(1, Math.ceil(r.shape.length / 140)), line = r.shape.filter((_, i) => i % step1 === 0 || i === r.shape.length - 1).map((p) => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(',');
+    const pts = toPoints(await overpass('[out:json][timeout:15];node(around:22,' + line + ')["highway"~"^(traffic_signals|speed_camera)$"];out 200;'));
+    r.pts = pts; r.alerts = fit([...pts, ...people()]);
+    if (N && N.r === r) { drawNav(); paintNav(); }
+  } catch (e) {}
+}
+let aBusy = 0;
+async function aroundStep(force) {
+  if (!prev || document.hidden || !(isFull() || (N && N.on)) || aBusy) return;
+  const at = { lat: prev.lat, lng: prev.lng };
+  if (!force && around.at && kmBetween(around.at, at) < 1.8 && Date.now() - around.when < 6e5) return;
+  aBusy = 1; around = { at, when: Date.now(), pts: around.pts };
+  try { await loadShared(at); if (N && N.on && N.r) putAlertsLocal(); else if (layers.sem || layers.rad) around.pts = toPoints(await overpass('[out:json][timeout:15];node(around:2500,' + at.lat + ',' + at.lng + ')["highway"~"^(traffic_signals|speed_camera)$"];out 300;')); } catch (e) { around.when = Date.now() - 54e4; }
+  aBusy = 0; drawNav();
+}
+const putAlertsLocal = () => { const r = N.r; r.alerts = [...(r.pts || []), ...people()].map((a) => { const q = onRoute(r, a.la, a.lo); return { ...a, at: q.at, d: q.d }; }).filter((a) => a.d < 28).sort((a, b) => a.at - b.at); };
+// sem destino: só avisa perigo e radar no rumo em que a scooter anda
+let fw = null, fHead;
+function freeWarn(ms) {
+  const p = [prev.lat, prev.lng];
+  if (!fw) fw = p; else if (M(fw, p) > 12) { fHead = Math.atan2((p[1] - fw[1]) * Math.cos(p[0] * Math.PI / 180), p[0] - fw[0]); fw = p; }
+  if (N || !isFull() || !(ms > 2) || fHead === undefined || Date.now() - lastSaid < 8000) return;
+  for (const a of [...people(), ...around.pts.filter((x) => x.k === 'rad')]) {
+    const d = M(p, [a.la, a.lo]); if (d > Math.min(350, KINDS[a.k][4]) || d < 30 || nearS.has(a.id) || !layers[LAYER_OF(a.k)]) continue;
+    const b = Math.atan2((a.lo - p[1]) * Math.cos(p[0] * Math.PI / 180), a.la - p[0]); if (Math.abs(Math.atan2(Math.sin(b - fHead), Math.cos(b - fHead))) > 0.5) continue;
+    nearS.add(a.id); navSay(warnText(a, d)); return;
+  }
+}
+async function report(k) {
+  let at; try { at = await hereNow(); } catch (e) { bubbleSay('Preciso do GPS para marcar o lugar.'); paintNav(); return false; }
+  const a = { k, la: +at.lat.toFixed(5), lo: +at.lng.toFixed(5), t: Date.now(), id: 'm' + Date.now() };
+  sheet = ''; let sent = false;
+  try { const r = await fetch(API + 'api/avisos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k, la: a.la, lo: a.lo }), signal: AbortSignal.timeout(8000) }); if (r.ok) { const d = await r.json(); a.id = d.id || a.id; sent = true; } } catch (e) {}
+  nearS.add(a.id); write('scooters-avisos', [...mine(), a].slice(-40)); if (N && N.r) { N.said.add(a.id); putAlertsLocal(); }
+  bubbleSay(sent ? 'Obrigada! Avisei os outros pilotos: ' + KINDS[k][2].toLowerCase() + '.' : 'Marquei no seu mapa: ' + KINDS[k][2].toLowerCase() + '. Os outros pilotos só veem quando houver conexão com o servidor.');
+  paintNav(); drawNav();
+  if (k === 'fechada' && N && N.on && !N.done) { const h = (N.head || 0) * Math.PI / 180, x = { ...a, la: a.la + 35 / 111195 * Math.cos(h), lo: a.lo + 35 / (111195 * Math.cos(a.la * Math.PI / 180)) * Math.sin(h), at: N.pos }; offerDetour(x); }
+  return sent;
+}
+async function vote(a, ok) {
+  sheet = ''; write('scooters-avisos', [...mine(), { ...a, t: Date.now(), gone: ok ? undefined : a.id }].slice(-40));
+  try { await fetch(API + 'api/avisos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: a.id, la: a.la, lo: a.lo, ok }), signal: AbortSignal.timeout(8000) }); } catch (e) {}
+  if (N && N.r) putAlertsLocal(); bubbleSay('Obrigada por confirmar!'); paintNav(); drawNav();
+}
+
+// ---- desenho ----
+const pinHtml = (k, s) => '<div class="mk ' + (s ? 's' : '') + '"><b style="background:' + KINDS[k][0] + '">' + KINDS[k][1] + '</b></div>';
+let markKey = '';
+function drawNav(fit) {
+  if (!map) return;
+  const L2 = window.L_;
+  if (!navLines) { navLines = L2.layerGroup().addTo(map); marks = L2.layerGroup().addTo(map); }
+  navLines.clearLayers();
+  if (N && N.r) {
+    const r = N.r, cut2 = N.on ? [onRoute(r, prev.lat, prev.lng, Math.max(0, N.seg - 3)).p, ...r.shape.slice(N.seg + 1)] : r.shape;
+    if (!N.on) for (const x of N.list) if (x !== r) L2.polyline(x.shape, { color: '#64748b', weight: 7, opacity: 0.75, interactive: false }).addTo(navLines);
+    if (!N.done) { L2.polyline(cut2, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(cut2, { color: N.alt ? '#ef4444' : '#2f6bff', weight: 8, dashArray: N.alt ? '4 13' : null, interactive: false }).addTo(navLines); }
+    if (N.alt) { L2.polyline(N.alt.r.shape, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(N.alt.r.shape, { color: '#22c55e', weight: 8, interactive: false }).addTo(navLines); }
+    L2.marker([N.to.lat, N.to.lng], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: '<div class="mk"><b style="background:#e11d48"><span>' + (N.to.ic || '🏁') + '</span></b></div>' }) }).addTo(navLines);
+  }
+  const pts = (N && N.r ? N.r.alerts : isFull() ? [...around.pts, ...people()] : people()).filter((a) => layers[LAYER_OF(a.k)]).slice(0, 160), key = pts.map((a) => a.id).join() + map.getZoom();
+  if (key !== markKey) { markKey = key; marks.clearLayers(); if (map.getZoom() >= 13) for (const a of pts) L2.marker([a.la, a.lo], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: pinHtml(a.k, a.k === 'sem' || a.k === 'rad') }) }).addTo(marks); }
+  if (fit) navView(true);
+}
+// área do mapa que sobra entre o quadro de cima e o painel de baixo
+function freeArea() { const h = $('route').clientHeight, t = nv.querySelector('.top'), b = nv.querySelector('.sh') || nv.querySelector('.low .od'), o = $('route').getBoundingClientRect().top; return isFull() ? [t ? t.getBoundingClientRect().bottom - o : 60, b ? Math.max(0, h - (b.getBoundingClientRect().top - o)) : 0, h] : [0, 0, h]; }
+// devolve true quando a navegação cuida do enquadramento do mapa
+function navView(force) {
+  if (!N || !N.r || !map) return false;
+  const [t, b, h] = freeArea();
+  if (!N.on || N.alt) { const k = h + '|' + b + isFull(); if (force || N.fit !== k) { N.fit = k; map.fitBounds([...(N.alt ? N.alt.r.shape : []), ...N.r.shape.slice(N.on ? N.seg : 0)], isFull() ? { paddingTopLeft: [46, t + (N.alt ? 60 : 30)], paddingBottomRight: [46, b + 26], animate: false } : { padding: [28, 40], animate: false }); } return true; }
+  if (Date.now() < freeTo || !prev) return true;
+  const z = isFull() ? (speedNow > 11 ? 16 : 17) : 16, at = map.project([prev.lat, prev.lng], z), mid = t + (h - b - t) * (isFull() ? 0.66 : 0.6);
+  map.setView(map.unproject(at.add([0, h / 2 - mid]), z), z, { animate: false });
+  return true;
+}
+const nv = document.createElement('div'); nv.id = 'nv'; const pill = document.createElement('button'); pill.type = 'button'; pill.id = 'go-pill';
+$('map-box').append(pill, nv);
+pill.onclick = () => { if (N) fullMap(true); else openDest(); };
+let nvHtml = '';
+function paintNav() {
+  const box = $('map-box'), nav2 = !!N;
+  box.classList.toggle('navi', !!(N && (N.on || N.state)) || !!sheet);
+  const m = N && N.on && !N.done && N.r ? nextMan(N.pos) : null, dm = m ? m.at - N.pos : N && N.on && N.r ? N.r.m - N.pos : 0;
+  pill.innerHTML = N && N.on && !N.done ? arrow(m ? m.ic : 'go', '#93c5fd', 7) + '<span>' + farT(dm) + (m && m.st ? ' · ' + esc(m.st) : '') + '</span>' : N ? PIN + '<span>' + esc(N.to.name) + '</span>' : PIN + '<span>Para onde vamos?</span>';
+  let h = '';
+  const speedo = '<div class="sp"><b>' + Math.round((speedNow > 0.5 ? speedNow : 0) * 3.6) + '</b><small>km/h</small></div>', warnB = '<button type="button" class="al" data-a="avisar" aria-label="Avisar um perigo">' + WARN + '</button>';
+  const talk = note2 ? '<div class="say" role="status"><img src="charlote-pin.png" alt=""><div>' + esc(note2) + '</div></div>' : '<span></span>';
+  const mid = (al = true) => '<div class="mid">' + talk + '<div class="rt">' + (al ? warnB : '') + speedo + '</div></div>', p = batNow();
+  if (sheet === 'avisar') h = '<div class="low"><div class="sh"><div class="rw" style="padding:12px 0 0"><div><b>O que você viu?</b><small>Toque uma vez, de preferência parado</small></div><button type="button" class="btn g" style="flex:none;width:52px" data-a="fecha" aria-label="Fechar">✕</button></div><div class="rep">' + REPORTS.map((k) => '<button type="button" data-r="' + k + '"><i style="background:' + KINDS[k][0] + '">' + KINDS[k][1] + '</i>' + KINDS[k][2] + '</button>').join('') + '</div><div class="wa gd" style="margin:0"><img src="charlote-pin.png" alt=""><span>Marca o lugar onde você está. Sem confirmação, o aviso some sozinho.</span></div></div></div>';
+  else if (!N) h = '<div class="chips">' + [['sem', 'sem', 'Semáforos'], ['rad', 'rad', 'Radares'], ['avi', 'fechada', 'Interdições e perigos']].map((c) => '<button type="button" data-l="' + c[0] + '" aria-pressed="' + layers[c[0]] + '">' + KINDS[c[1]][1] + c[2] + '</button>').join('') + '</div><div class="low">' + mid() + '<div data-a="destino">' + odCard('') + '</div></div>';
+  else if (N.state === 'busca') h = '<div class="low"><div class="sh">' + odCard(N.to.name) + '<div class="wa gd"><img src="charlote-pin.png" alt=""><span>Traçando o melhor caminho para a sua scooter...</span></div><button type="button" class="btn g" style="width:100%" data-a="sair">Cancelar</button></div></div>';
+  else if (N.state === 'erro') h = '<div class="low"><div class="sh">' + odCard(N.to.name) + '<div class="wa">⚠️ <span>' + esc(N.err) + '</span></div><div class="rw"><button type="button" class="btn g" data-a="sair">Fechar</button><button type="button" class="btn w" data-a="denovo">Tentar de novo</button></div></div></div>';
+  else if (N.done) h = '<div class="top k"><div style="font-size:44px">🏁</div><div><b style="font-size:25px">Você chegou!</b><span>' + esc(N.to.name) + '</span></div></div><div class="low">' + mid(false) + '<div class="sh" style="padding-top:14px"><div class="rw"><div><b>' + num((T.d >= N.d0 ? T.d - N.d0 : T.d) / 1000, 1) + ' km</b><small>percorridos</small></div><div><b>' + Math.max(1, Math.round((Date.now() - N.t0) / 60000)) + ' min</b><small>de caminho</small></div>' + (N.b0 !== null && p !== null && !N.mode ? '<div><b>~' + Math.max(0, Math.round(N.b0 - p)) + '%</b><small>de bateria</small></div>' : '') + '</div><div class="rw" style="margin-top:12px">' + (N.mode ? '' : '<button type="button" class="btn" data-a="salvar">📍 Salvar local</button>') + '<button type="button" class="btn g" data-a="sair">Concluir</button></div></div></div>';
+  else {
+    const r = N.r, need = useOf(N.on ? left2(r, N.pos, 'e') : r.eq, p), arr = p === null ? null : p - need, eta = new Date(Date.now() + (N.on ? left2(r, N.pos, 's') : r.s) * 1000), hh = hm(+eta), mn = Math.max(1, Math.round((N.on ? left2(r, N.pos, 's') : r.s) / 60)), minT = mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min';
+    const g = (a, c, t) => '<div><b class="' + c + '">' + a + '</b><small>' + t + '</small></div>', R0 = Math.round, stripe = (c1, c2) => 'repeating-linear-gradient(120deg,' + c1 + ' 0 6px,' + c2 + ' 6px 11px)';
+    const bar = p === null ? '' : arr >= 0 ? '<div class="bar"><i style="left:0;width:' + arr + '%;background:linear-gradient(90deg,#16a34a,#4ade80)"></i><i style="left:' + arr + '%;width:' + need + '%;background:' + stripe('#fbbf24', '#d97706') + '"></i></div>' : '<div class="bar"><i style="left:0;width:' + p + '%;background:' + stripe('#ef4444', '#b91c1c') + '"></i></div>';
+    const col = arr >= 20 ? 'ok' : arr >= 8 ? 'am' : 'bad';
+    if (!N.on) {
+      const back = p === null ? 0 : arr - useOf(r.eq, Math.max(0, arr)), empty = p !== null && arr < 1;
+      const bx = N.mode ? '' : p === null ? '<div class="wa">🔋 <span>Diga quanto a scooter marca, para eu calcular se a bateria dá. Esse caminho usa cerca de ' + R0(need) + '%.</span></div>'
+        : '<div class="bx"><div class="hd"><span>🔋 Bateria neste percurso</span><b>' + (empty ? R0(p) + '% agora' : R0(p) + '% → ' + R0(arr) + '%') + '</b></div>' + bar + '<div class="g3">' + (empty ? g('~' + R0(need) + '%', 'bad', 'precisa') + g(R0(p) + '%', '', 'você tem') + g('~' + Math.max(1, R0(need - p)) + '%', 'bad', 'falta') : g('~' + Math.max(1, R0(need)) + '%', 'am', 'vai gastar') + g('~' + R0(arr) + '%', col, 'na chegada') + g(back >= 1 ? '~' + R0(back) + '%' : 'não dá', back >= 8 ? '' : 'bad', 'se voltar')) + '</div></div>'
+        + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr < 12 ? '<div class="wa">⚠️ <span>Chega com pouca bateria. Subida e peso podem gastar mais.</span></div>' : back >= 12 ? '<div class="wa gd">✅ <span>Dá para ir e voltar com folga.</span></div>' : '<div class="wa">🔌 <span>Dá para ir, mas planeje carregar antes de voltar.</span></div>');
+      h = '<div class="low"><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div><div style="text-align:right"><b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? 'caminho ' + (N.k + 1) + ' de ' + N.list.length : esc((N.to.addr || '').slice(0, 40))) + '</small></div></div>' + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
+        + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar">' + (empty ? 'Ir assim mesmo' : '▶ Iniciar') + '</button>')
+        + '</div><p class="cr">Confira a sinalização: ela vale mais que o mapa. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div></div>';
+    } else {
+      const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)]), big = al && al.k !== 'sem' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
+      h = N.redo ? '<div class="top">' + arrow('uturn') + '<div><b style="font-size:24px">Recalculando...</b><span>Siga com atenção</span></div></div>'
+        : big ? '<div class="top ' + (big.k === 'rad' ? 'p' : 'y') + '"><div class="ic">' + KINDS[big.k][1] + '</div><div><b>' + farT(Math.max(10, big.at - N.pos)) + '</b><span>' + (big.k === 'rad' ? 'Radar' + (big.max ? ' · limite ' + big.max + ' km/h' : ' à frente') : KINDS[big.k][3].split('.')[0]) + '</span></div></div>'
+        : '<div class="top">' + (m ? arrow(m.ic) : '<div style="font-size:40px">🏁</div>') + '<div><b>' + farT(dm) + '</b><span>' + esc(m ? cap(m.pt) : 'até ' + N.to.name) + '</span></div></div>';
+      h += '<div class="nx">' + (big && m && !N.alt ? '<span>' + arrow(m.ic, '#93c5fd', 8) + farT(dm) + '</span>' : al && al.k === 'sem' ? '<span>' + KINDS.sem[1] + ' Semáforo em ' + farT(al.at - N.pos) + '</span>' : x && x.at - m.at < 600 ? '<span>Depois ' + arrow(x.ic, '#93c5fd', 8) + ' ' + esc(x.pt.split(/ (?:na|no|em) /)[0]) + '</span>' : '') + '<button type="button" data-a="voz" aria-label="' + (navMute ? 'Ligar' : 'Desligar') + ' voz">' + (navMute ? '🔇' : '🔊') + '</button><button type="button" style="margin-left:0" data-a="menor" aria-label="Voltar à tela inicial">⌄</button></div>';
+      const bottom = N.alt ? '<div class="sh"><div class="rw" style="padding:12px 0"><div><b style="font-size:19px">Seguir pelo desvio?</b><small>+' + N.alt.min + ' min · +' + num(N.alt.km, 1) + ' km' + (p === null ? '' : ' · ~' + Math.max(0, R0(N.alt.bat)) + '% de bateria a mais') + '</small></div></div><div class="rw"><button type="button" class="btn g" data-a="manter">Manter</button><button type="button" class="btn w" data-a="desvio">↪ Seguir desvio</button></div></div>'
+        : '<div class="sh">' + (p === null || N.mode ? '<div style="height:10px"></div>' : '<div class="bx"><div class="hd"><span>🔋 Bateria ao vivo</span><b>agora ' + R0(p) + '%</b></div>' + bar + '<div class="g3">' + g(Math.max(0, R0((N.b0 === null ? p : N.b0) - p)) + '%', '', 'já gastou') + g('~' + Math.max(1, R0(need)) + '%', 'am', 'falta gastar') + g(arr < 1 ? 'não dá' : '~' + R0(arr) + '%', col, 'na chegada') + '</div></div>') + '<div class="rw"><div><b>' + hh + '</b><small>chegada</small></div><div><b>' + minT + '</b><small>faltam</small></div><div><b>' + num((r.m - N.pos) / 1000, 1) + ' km</b><small>faltam</small></div><button type="button" class="btn r" data-a="sair">Sair</button></div></div>';
+      h += '<div class="low">' + mid() + bottom + '</div>';
+    }
+  }
+  if (h !== nvHtml) { nvHtml = h; nv.innerHTML = h; }
+}
+const telOf = (p) => String(p).split(/[;,/]/)[0].replace(/[^\d+]/g, '');
+nv.onclick = async (e) => {
+  const b = e.target.closest('[data-a],[data-l],[data-r]'); if (!b) return;
+  if (b.dataset.l) { layers[b.dataset.l] = !layers[b.dataset.l]; write('scooters-layers', layers); if (layers[b.dataset.l]) aroundStep(true); markKey = ''; paintNav(); drawNav(); return; }
+  if (b.dataset.r) return report(b.dataset.r);
+  const a = b.dataset.a;
+  if (a === 'destino') openDest(); else if (a === 'avisar') sheet = 'avisar'; else if (a === 'fecha') sheet = '';
+  else if (a === 'sair') { endNav(); return; } else if (a === 'iniciar') { beginNav(); return; } else if (a === 'denovo') { startRoute(N.to, { mode: N.mode }); return; }
+  else if (a === 'outra') { N.k = (N.k + 1) % N.list.length; N.r = N.list[N.k]; if (!N.r.pts) putAlerts(N.r); drawNav(true); }
+  else if (a === 'swap') { const me = N; if (!me.rev) { me.ida = [me.list, me.r, me.k]; me.state = 'busca'; paintNav(); try { me.volta = me.volta || await getRoutes(me.to, me.from, { one: true }); if (N !== me) return; Object.assign(me, { list: me.volta, r: me.volta[0], k: 0, rev: true }); } catch (x) {} me.state = 'pronta'; } else { Object.assign(me, { list: me.ida[0], r: me.ida[1], k: me.ida[2], rev: false }); } drawNav(true); }
+  else if (a === 'bateria') openBatt(); else if (a === 'recarga') { endNav(); openDest(); charging(); return; }
+  else if (a === 'salvar') { endNav(); savePark(false); fullMap(false); go('park'); return; }
+  else if (a === 'menor') fullMap(false); else if (a === 'voz') { navMute = !navMute; write('scooters-navmute', navMute); if (navMute) hush(); }
+  else if (a === 'manter') { N.alt = null; drawNav(); } else if (a === 'desvio') { Object.assign(N, { r: N.alt.r, list: [N.alt.r], k: 0, avoid: N.alt.avoid, alt: null, pos: 0, seg: 0, off: 0 }); const f = nextMan(0); putAlerts(N.r); navSay('Certo, vamos pelo desvio. ' + (f ? cue(f, f.at < 60 ? null : f.at) : '')); if (f) N.said.add(f.at + ':m'); drawNav(); }
+  paintNav();
+};
+$('batt').addEventListener('close', () => paintNav());
+// liga tudo ao que já existia
+{ const f = drawRoute; drawRoute = () => { if (N && N.r) fitted = view + T.pts.length + (prev ? 'p' : '') + $('route').clientHeight; f(); drawNav(); navView(); }; }
+{ const f = onPos; onPos = (p) => { const was = prev; f(p); if (!bulk && prev && prev !== was) navStep(speedNow); else if (!bulk && isFull()) paintNav(); }; if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; startGps(); } }
+{ const f = $('map-full').onclick; $('map-full').onclick = (e) => { if (isFull() && sheet) sheet = ''; f(e); if (N) N.fit = ''; paintNav(); drawNav(!!N); if (isFull()) aroundStep(); if (map && !map.navDrag) { map.navDrag = 1; map.on('dragstart', () => { freeTo = Date.now() + 9000; }); map.on('zoomend', () => drawNav()); } }; }
+{ const f = window.nativeBack; window.nativeBack = () => { if (!$('gate').hidden || document.querySelector('dialog[open]') || !isFull()) return f(); if (sheet) { sheet = ''; paintNav(); return true; } if (N && !N.on) { endNav(); return true; } return f(); }; }
+$('park-walk').onclick = () => { if (!track.park) return; const [lat, lng] = track.park.q.split(',').map(Number); startRoute({ name: 'Sua scooter', addr: 'Local salvo', lat, lng, ic: '🛵' }, { mode: 'pedestrian' }); };
+SCREENS.navegar = ['a escolha de destino', () => openDest()];
+
+// ---- conversa: “me leva para...”, “tem um buraco aqui” e oficinas ----
+async function repairs(at) {
+  const kinds = { motorcycle: ['Loja e oficina de motos', '🏍️'], motorcycle_repair: ['Oficina', '🔧'], bicycle: ['Bicicletaria', '🚲'], tyres: ['Pneus', '🛞'], scooter: ['Scooter', '🛵'] };
+  return (await nearby(at, ['["shop"~"^(motorcycle|motorcycle_repair|bicycle|tyres|scooter)$"]', '["craft"="electronics_repair"]'])).filter((x) => x.name).map((x) => { const k = kinds[x.t.shop] || ['Conserto de eletrônicos', '🔌']; return { ...x, kind: k[0], ic: k[1], addr: x.addr ? k[0] + ' · ' + x.addr : k[0] }; });
+}
+showRepairPlaces = async function () {
+  const card = node('div', '', 'card places'), title = node('p', L('Procurando oficinas perto de você...', 'Looking for repair shops near you...')); card.append(title); $('ai-msgs').append(card); card.scrollIntoView({ block: 'nearest' });
+  let at = null, list = [], fail = false; try { at = await hereNow(); } catch (e) {}
+  if (at) try { list = (await repairs(at)).slice(0, 6); } catch (e) { fail = true; }
+  title.textContent = !at ? L('Não consegui sua localização. Ative o GPS e permita o acesso.', 'I could not get your location. Turn on GPS.') : list.length ? L('Achei estes locais perto de você. Ligue antes para confirmar se atendem scooter elétrica.', 'I found these places. Call first to check they service electric scooters.') : fail ? L('Não consegui consultar a lista agora. Tente de novo em instantes.', 'I could not load the list right now.') : L('Não achei oficinas cadastradas em 15 km.', 'No listed places within 15 km.');
+  const p = batNow();
+  for (const x of list) {
+    const c = node('div', '', 'pl'); c.innerHTML = '<div class="a"><em>' + x.ic + '</em><div><b>' + esc(x.name) + '</b><small>' + esc(x.addr) + '</small></div><span>' + num(x.km, 1) + ' km<small>🔋 ~' + Math.max(1, Math.round(useOf(x.km * 1300, p))) + '%</small></span></div><div class="c"><button type="button" class="g">🧭 ' + L('Ir com a Charlote', 'Go with Charlote') + '</button>' + (telOf(x.phone) ? '<a href="tel:' + telOf(x.phone) + '">📞 ' + L('Ligar', 'Call') + '</a>' : '') + '</div>';
+    c.querySelector('button').onclick = () => { $('ai').close(); startRoute({ name: x.name, addr: x.addr, lat: x.lat, lng: x.lng, phone: x.phone, ic: x.ic }); }; card.append(c);
+  }
+  const more = node('div', '', 'pl'); more.innerHTML = '<div class="c" style="margin:0"><button type="button">🔎 ' + L('Digitar outro endereço', 'Type another address') + '</button></div>'; more.querySelector('button').onclick = () => { $('ai').close(); openDest(); }; card.append(more);
+  if (list.length) title.scrollIntoView({ block: 'start' });
+};
+function goTo(where) {
+  const w = flat(where).replace(/^(a |o |ao |minha |meu )+/, '').trim(), s = saved();
+  $('ai').close();
+  if (/^casa$/.test(w)) { if (s.casa) startRoute(s.casa); else openDest('', 'casa'); return; }
+  if (/^(trabalho|servico)$/.test(w)) { if (s.trabalho) startRoute(s.trabalho); else openDest('', 'trabalho'); return; }
+  if (/^(scooter|moto|onde estacionei|local salvo)/.test(w) && track.park) { $('park-walk').onclick(); return; }
+  if (/carreg|recarga/.test(w)) { openDest(); charging(); return; }
+  openDest(where);
+}
+function navCommand(text) {
+  const n = flat(text).trim(), m = n.match(/^\W*(?:charlot+e?\W+)?(?:me lev[ae]|lev[ae]-me|navegar|navega|tracar rota|traca (?:a |uma )?rota|rota|como (?:eu )?chego|quero ir|vamos|me gui[ae]|gui[ae]-me|take me|navigate)\s+(?:ate|para|pra|pro|ao|to)\s+(.{2,80})$/);
+  if (m && !/\b(tela|graficos?|checklist|configurac\w*|historico|parte|aba|aplicativo)\b/.test(m[1])) { const raw = text.trim().slice(-m[1].length).replace(/[?.!]+$/, ''); setTimeout(() => goTo(raw), 900); return L('Procurando ' + raw + ' no mapa.', 'Looking for ' + raw + ' on the map.'); }
+  if (/onde (eu )?(posso |consigo |da para |da pra )?(carreg|recarreg)|ponto de recarga|carregador (perto|proximo)/.test(n)) { setTimeout(() => goTo('recarga'), 900); return 'Procurando pontos de recarga perto de você.'; }
+  if (/^\W*(encerr\w+|cancel\w+|par[ae]\w*|sair d[ae]) (a )?(navegacao|rota)/.test(n) && N) { endNav(); return L('Navegação encerrada.', 'Navigation ended.'); }
+  if (N && N.on && !N.done && /\b(quanto falta|falta muito|que horas (eu )?chego|quando (eu )?chego|vai dar a bateria|bateria (da|chega))\b/.test(n)) { const s = left2(N.r, N.pos, 's'), p = batNow(), a = p === null ? null : p - useOf(left2(N.r, N.pos, 'e'), p); return 'Faltam ' + num((N.r.m - N.pos) / 1000, 1) + ' km, uns ' + Math.max(1, Math.round(s / 60)) + ' min. A chegada é às ' + hm(Date.now() + s * 1000) + (a === null ? '.' : a < 1 ? ', mas a bateria pode não dar.' : ', com cerca de ' + Math.round(a) + '% de bateria.'); }
+  if (n.split(/\s+/).length <= 9 && /\b(aqui|na pista|nesta rua|na rua|a frente|avis[ae]\w*|marc[ae]\w*)\b/.test(n) && !/\?|estacion/.test(text)) {
+    const k = /interditad|bloquead|fechada/.test(n) ? 'fechada' : /acidente|batida/.test(n) ? 'acidente' : /semaforo|farol|sinaleir/.test(n) && /defeito|quebrad|apagad|estragad/.test(n) ? 'semdef' : /buraco/.test(n) ? 'buraco' : /alagad|alagament|enchente/.test(n) ? 'agua' : null;
+    if (k) return report(k).then((ok) => (ok ? 'Obrigada! Avisei os outros pilotos: ' : 'Marquei no seu mapa: ') + KINDS[k][2].toLowerCase() + '.');
+  }
+  return null;
+}
+{ const f = ask; ask = async (q) => { const r = navCommand(q.replace(NAME, ' ').trim()); if (!r) return f(q); aiMsg(q, true); const t = await r; aiMsg(t); return t; }; }
+{ const f = doAction; doAction = (name, x = {}) => { if (name === 'navegar' && x.destino) { setTimeout(() => goTo(String(x.destino).slice(0, 80)), 900); return 'Procurando ' + String(x.destino).slice(0, 80) + ' no mapa.'; } return f(name, x); }; }
+{ const f = aiContext; aiContext = () => { const d = f(); if (N && N.on && !N.done && N.r) { const p = batNow(), e = left2(N.r, N.pos, 'e'), m = nextMan(N.pos); d.navegacao = { destino: N.to.name, faltam_km: +((N.r.m - N.pos) / 1000).toFixed(1), faltam_min: Math.round(left2(N.r, N.pos, 's') / 60), proxima: m ? farT(m.at - N.pos) + ': ' + m.pt : 'chegada', bateria_na_chegada_pct: p === null ? null : Math.max(0, Math.round(p - useOf(e, p))) }; } return d; }; }
+paintNav(); if (map) drawNav();
 </script>
 </body>
 </html>

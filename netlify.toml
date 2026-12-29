@@ -1,3 +1,10 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+
+# o app Android lê este arquivo para trocar ou desligar os serviços de mapa sem atualizar
+[[headers]]
+  for = "/mapas.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=0, must-revalidate"
