@@ -2453,7 +2453,7 @@ function startApp(pkg) {
   if (rec) rec.abort();
   if (au.media && au.media.playing && au.media.pkg === pkg) return;
   waitApp = pkg; $('ap-msg').textContent = '';
-  NAT.playApp(pkg, true);
+  NAT.playApp(pkg);
   setTimeout(() => { if (waitApp === pkg) { waitApp = ''; paintApps(); } }, 25000);
 }
 if (NAT) {

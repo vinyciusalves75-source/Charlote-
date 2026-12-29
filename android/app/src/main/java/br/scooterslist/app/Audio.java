@@ -66,7 +66,10 @@ class Audio {
   private void viaLink(String pkg, java.util.function.Consumer<Boolean> done) {
     link(pkg, m -> {
       if (m != null) m.getTransportControls().play();
-      check(pkg, 0, ok -> { if (ok) { done.accept(true); return; } button(pkg); check(pkg, 0, done); });
+      check(pkg, 0, ok -> { if (ok) { done.accept(true); return; } button(pkg); check(pkg, 0, o -> {
+        if (o) { done.accept(true); return; }
+        key(KeyEvent.KEYCODE_MEDIA_PLAY); check(pkg, 0, done); // último recurso: o Android acorda o último app que tocou
+      }); });
     });
   }
   /** Botão de mídia só para o app escolhido, como o de um fone de ouvido. */
@@ -182,10 +185,13 @@ class Audio {
       case "prev": k = KeyEvent.KEYCODE_MEDIA_PREVIOUS; break;
       default: return false;
     }
+    key(k);
+    return true;
+  }
+  private void key(int k) {
     long now = SystemClock.uptimeMillis();
     am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, k, 0));
     am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, k, 0));
-    return true;
   }
 
   void volume(int pct) {

@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
   WebView web;
   private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
   private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
-  private AudioFocusRequest focus; private Voz voz; private final Handler ui = new Handler(Looper.getMainLooper());
+  private AudioFocusRequest focus; private Voz voz;
   private final HandlerThread falaT = new HandlerThread("fala"); private Handler fala; // o serviço de voz pode demorar: nunca usar na tela principal
 
   void event(String name, Object data) {
@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
   @Override protected void onStop() { TrackService.visible = false; super.onStop(); }
   @Override protected void onDestroy() {
     TrackService.sink = null; TrackService.visible = false;
-    ble.scan(false); ble.close(); audio.close(); voz.close(); ui.removeCallbacksAndMessages(null);
+    ble.scan(false); ble.close(); audio.close(); voz.close();
     if (sr != null) sr.destroy();
     fala.post(() -> { if (tts != null) tts.shutdown(); falaT.quitSafely(); });
     WebView w = web; web = null; w.destroy();
@@ -122,17 +122,6 @@ public class MainActivity extends Activity {
     if (rq == PERM) { event("perm", true); }
   }
 
-  /** Quando o app de música não aceita tocar escondido: abre, dá o play e volta para cá. */
-  private void bounce(String pkg) {
-    Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
-    if (i == null) { event("play", "{\"ok\":false}"); return; }
-    open(i);
-    ui.postDelayed(() -> audio.media("play", ""), 3000);
-    ui.postDelayed(() -> {
-      startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-      ui.postDelayed(() -> event("play", "{\"ok\":" + getSystemService(AudioManager.class).isMusicActive() + ",\"how\":\"tela\"}"), 800);
-    }, 4200);
-  }
   private boolean online() {
     android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class); android.net.NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
     return n != null && n.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
@@ -191,12 +180,12 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
     @JavascriptInterface public void prefer(String pkg) { if (known(pkg)) audio.prefer = pkg; }
-    @JavascriptInterface public void playApp(String pkg, boolean mayOpen) {
+    @JavascriptInterface public void playApp(String pkg) {
       if (!known(pkg)) return;
       runOnUiThread(() -> {
         audio.prefer = pkg;
         if (getPackageManager().getLaunchIntentForPackage(pkg) == null) { event("play", "{\"ok\":false,\"how\":\"falta\"}"); return; }
-        audio.playApp(pkg, ok -> { if (ok) event("play", "{\"ok\":true,\"how\":\"fundo\"}"); else if (mayOpen && TrackService.visible) bounce(pkg); else event("play", "{\"ok\":false}"); });
+        audio.playApp(pkg, ok -> { if (ok) event("play", "{\"ok\":true,\"how\":\"fundo\"}"); else event("play", "{\"ok\":false}"); });
       });
     }
     private boolean known(String pkg) { return Arrays.asList(Audio.APPS).contains(pkg) || pkg.equals("br.scooterslist.player") && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0; }

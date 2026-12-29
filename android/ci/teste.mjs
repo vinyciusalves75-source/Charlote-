@@ -45,6 +45,7 @@ try {
 
   // música em outro app
   sh('shell am start -W -n br.scooterslist.player/.Main'); await wait(2500); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2500);
+  const parado = (q) => { const l = sh('logcat -d -b events -s am_anr'); if (l.includes(APP)) { ok('sem ficar parado (' + q + ')', false, l.split('\n').filter((x) => x.includes(APP)).join(' ').slice(0, 300)); sh('root'); execSync('sleep 4'); writeFileSync(`${OUT}/anr-${q}.txt`, sh('shell "cat /data/anr/anr_*"')); sh('logcat -b events -c'); } };
   const front = () => (sh('shell dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity).*?(br\.\w+\.\w+)\//) || [])[1];
   const PL = 'br.scooterslist.player', stops = () => (log().match(/PAROU/g) || []).length;
   const log = () => sh('logcat -d -s TOCADOR:I');
@@ -56,14 +57,16 @@ try {
   const s0 = stops(); await js("voice=true;listen()"); await wait(14000); ok('música segue com a escuta ligada', stops() === s0, 'pausas ' + (stops() - s0)); shot('1b-inicio');
   await js("voice=false;if(rec)rec.abort()");
   const s1 = stops(); await js("NAT.listen('pt-BR')"); await wait(6000); console.log('INFO sem a correção, uma escuta causa pausas:', stops() - s1); shot('1c-escuta'); lines.push('INFO  uma escuta causa pausas: ' + (stops() - s1)); await js('NAT.stopListen()'); await wait(1500);
+  parado('escuta');
   // tocar sem sair do app, com o tocador fechado
   lines.push('INFO  processo ' + pid());
   await js("window.pl=[];natOn('play',(d)=>pl.push(d))");
-  const cold = async (no) => { sh(`shell am start -W -n ${PL}/.Main --ez recusa ${no}`); await wait(1500); sh('shell input keyevent HOME'); await wait(1000); sh(`shell am force-stop ${PL}`); await wait(800); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2500); await js('pl.length=0'); sh('logcat -c'); await js(`NAT.playApp('${PL}',true)`); await wait(14000); };
+  const cold = async (no) => { sh(`shell am start -W -n ${PL}/.Main --ez recusa ${no}`); await wait(1500); sh('shell input keyevent HOME'); await wait(1000); sh(`shell am force-stop ${PL}`); await wait(800); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2500); await js('pl.length=0'); sh('logcat -c'); await js(`NAT.playApp('${PL}')`); await wait(14000); };
   await cold(false); let r1 = await js('JSON.stringify(pl)'); ok('toca sem abrir o outro app', /"fundo"/.test(r1) && /PLAY/.test(log()) && front() === APP, r1 + ' na frente: ' + front());
   const m0 = JSON.parse(await js('NAT.audio()')); ok('mostra a música sem permissão', /Musica/.test(m0.media?.title || ''), JSON.stringify(m0.media));
   await js("NAT.media('pause','')"); await wait(1000); ok('pausa', /PAUSE/.test(log())); await js("NAT.media('play','')"); await wait(1500);
-  await cold(true); r1 = await js('JSON.stringify(pl)'); ok('app que recusa: abre, toca e volta', /"ok":true/.test(r1) && front() === APP, r1 + ' na frente: ' + front());
+  await cold(true); r1 = await js('JSON.stringify(pl)'); ok('app que recusa: avisa e fica no nosso app', /"ok"/.test(r1) && front() === APP, r1 + ' na frente: ' + front());
+  shot('1d-recusa');
   sh(`shell am start -W -n ${PL}/.Main --ez recusa false`); await wait(2000); sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(2000);
   sh(`shell cmd notification allow_listener ${APP}/${APP}.MediaAccess`); await wait(2500);
   const m = JSON.parse(await js('NAT.audio()')); ok('mostra a música', m.access && m.media && /Musica 2/.test(m.media.title), JSON.stringify(m.media));
@@ -76,6 +79,7 @@ try {
   await say('toca música'); await wait(1200); ok('Charlote toca', JSON.parse(await js('NAT.audio()')).media.playing);
   ok('Charlote volume', /30%/.test(await say('volume 30')));
 
+  parado('musica');
   // conexões
   await js("$('connect').click()"); await wait(9000); shot('3-conexoes'); const cap = async (n) => { const r = await Promise.race([cmd('Page.captureScreenshot', { format: 'png' }), wait(15000)]); if (r?.result?.data) writeFileSync(`${OUT}/${n}.png`, Buffer.from(r.result.data, 'base64')); }; await cap('3b-conexoes'); ok('abre conexões', await js("$('con').open"), await js("$('con').innerText.replace(/\\n/g,' ').slice(0,160)"));
   sh('shell input keyevent BACK'); await wait(800); ok('botão voltar fecha', !(await js("$('con').open")));
@@ -89,6 +93,7 @@ try {
   const d2 = await js('T.d'); ok('conta km com a tela apagada', d2 - d1 > 80, Math.round(d2 - d1) + ' m'); shot('5-depois');
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
+  parado('gps');
   // vozes medidas e áudio em texto
   for (let i = 0; i < 12; i++) { if (!(await js("NAT.recOk()==='' && !speechSynthesis.getVoices().some(v=>v.hz>0)"))) break; await js("NAT.measureVoices('pt-BR')"); await wait(5000); }
   await wait(15000); const vs = await js("JSON.stringify(speechSynthesis.getVoices().filter(v=>/^pt/.test(v.lang)).map(v=>[v.name,v.hz]))"); lines.push('INFO  vozes ' + vs);
@@ -96,6 +101,7 @@ try {
   await js("$('ai').showModal();window.gr=[];natOn('rec',d=>gr.push([d.ms,d.wav.length]));NAT.recStart()"); await wait(3000); await js('NAT.recStop(true)'); await wait(1500); const gr = await js('JSON.stringify(gr)'); ok('grava áudio', JSON.parse(gr)[0]?.[0] > 1500, gr);
   await js("$('ai-rec').click()"); await wait(4000); shot('9a-gravando'); await js("$('rec-no').click()"); await wait(1500); ok('apaga a gravação', !(await js("$('ai-form').hidden")));
   await js("$('ai-talk').click()"); await wait(6000); shot('9b-conversa'); ok('conversa aberta', !(await js("$('live').hidden")), await js("$('lv-s').textContent")); await js("$('lv-end').click()"); await wait(1200); ok('conversa encerra', await js("$('live').hidden")); await js("$('ai').close()");
+  parado('conversa');
   // bloqueio, voz, cópia
   ok('fala termina', await js("Promise.race([phoneSpeak('Oi').then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])"), 'vozes ' + await js('speechSynthesis.getVoices().length'));
   await js("write('scooters-lock',null);(async()=>{const s=rand(16);write('scooters-lock',{salt:b64(s),hash:await hashPin('1234',s),len:4,bio:null,face:null})})()"); await wait(1200);
