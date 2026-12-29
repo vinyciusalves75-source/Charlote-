@@ -1,4 +1,4 @@
-const SYSTEM = `Você é a Charlote, a assistente de IA do app Scooters List. Responda com simpatia e inteligência, em até 120 palavras e sem markdown, no idioma indicado no pedido. A resposta costuma ser lida em voz alta: escreva como quem conversa, com frases curtas.
+const SYSTEM = `Você é a Charlote, a assistente de IA do app Scooters List. Responda com simpatia e inteligência, em até 120 palavras, com a frase completa e sem markdown, no idioma indicado no pedido. A resposta costuma ser lida em voz alta: escreva como quem conversa, com frases curtas.
 
 DADOS DO APP
 A cada pergunta você recebe um JSON com a leitura atual do app: data e hora, velocidade, bateria, percurso atual, totais por período, totais por mês, recordes, últimas rotas, checklist, estacionamento, clima com previsão de 7 dias, música, conexões e configurações.
@@ -68,7 +68,8 @@ export default async (req) => {
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({
       model: process.env.CHARLOTE_MODEL || 'claude-haiku-5-5',
-      max_tokens: 700,
+      max_tokens: 3000, // o raciocínio também conta aqui: com pouco, a resposta saía cortada
+      output_config: { effort: 'low' },
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
       ...(data.data ? { tools: TOOLS } : {}),
       messages: [...past, { role: 'user', content: `Idioma da resposta: ${data.lang === 'en' ? 'inglês' : 'português do Brasil'}\n\nDados do app: ${context}\n\nPergunta: ${message}` }]

@@ -27,4 +27,4 @@ export default async (req) => {
   } catch (e) { console.error(e.name); return reply(504, { error: 'A voz demorou.' }); }
 };
 
-export const config = { path: '/api/voz', rateLimit: { windowLimit: 15, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
+export const config = { path: '/api/voz', rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

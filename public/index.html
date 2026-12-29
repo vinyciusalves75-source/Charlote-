@@ -1200,7 +1200,7 @@ async function ask(question) {
   $('ai-send').disabled = true;
   const wait = aiMsg(L('Charlote está pensando...', 'Charlote is thinking...'));
   try {
-    const res = await fetch(API + 'api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, history: turns.slice(-8), data: await Promise.race([getWeather(), new Promise((r) => setTimeout(r, 4000))]).then(aiContext, aiContext), batterySummary: batteryAnswer('como esta a bateria') + ' ' + riddenText('hoje'), lang }) });
+    const res = await fetch(API + 'api/charlote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: question, history: turns.slice(-8), data: await Promise.race([getWeather(), new Promise((r) => setTimeout(r, /clima|chuv|chov|tempo|previs|calor|frio|sair|weather|rain/i.test(question) ? 4000 : 700))]).then(aiContext, aiContext), batterySummary: batteryAnswer('como esta a bateria') + ' ' + riddenText('hoje'), lang }) });
     if (res.status === 429) throw new Error(L('Muitas perguntas seguidas. Espere um minuto.', 'Too many questions. Wait a minute.'));
     if (res.status === 404 || res.status === 503) throw new TypeError();
     const data = await res.json();
@@ -1262,24 +1262,50 @@ function hush() {
 }
 const clean = (t) => t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/km\/h/g, L('quilômetros por hora', 'kilometers per hour')).trim();
 async function speak(text) { duck(true); try { await speakNow(text); } finally { duck(false); } }
+async function voiceOf(text) {
+  const res = await fetch(API + 'api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error(res.status);
+  return URL.createObjectURL(await res.blob());
+}
+// Primeiro pedaço curto, para começar rápido; os outros maiores, para soar natural
+function pieces(text) {
+  const out = [];
+  for (let one of text.split(/(?<=[.!?…])\s+|\n+/)) {
+    one = one.trim(); if (!one) continue;
+    if (!out.length && one.length > 110) { const k = one.slice(0, 110).search(/[,;:](?=[^,;:]*$)/); if (k > 25) { out.push(one.slice(0, k + 1)); one = one.slice(k + 1).trim(); } }
+    const last = out.at(-1), room = [0, 20, 80][out.length] || 150;
+    if (last && (last.length < room || one.length < 4) && last.length + one.length < (out.length === 2 ? 150 : 240)) out[out.length - 1] = last + ' ' + one; else out.push(one);
+  }
+  return out;
+}
 async function speakNow(text) {
   hush();
   const id = sayId;
   text = clean(text);
   if (fishOk && wantsFish()) {
-    try {
-      const res = await fetch(API + 'api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(20000) });
-      if (!res.ok) throw new Error(res.status);
-      const url = URL.createObjectURL(await res.blob());
-      if (id !== sayId) return;
-      player = new Audio(url);
-      const mine = player;
-      const end = new Promise((ok, no) => { mine.addEventListener('ended', ok); mine.addEventListener('error', no); });
-      await mine.play();
-      await end;
-      URL.revokeObjectURL(url);
-      return;
-    } catch (e) { player = null; $('voice-note').textContent = L('A voz do Fish Audio falhou agora. Usei a voz do celular.', 'Fish Audio voice failed. Using the phone voice.'); }
+    // fala a primeira frase logo e prepara as outras enquanto isso
+    const parts = pieces(text), got = [];
+    const load = (i) => { if (i < parts.length && !got[i]) { got[i] = voiceOf(parts[i]); got[i].catch(() => {}); } };
+    load(0); load(1);
+    for (let i = 0; i < parts.length; i++) {
+      try {
+        const url = await got[i];
+        if (id !== sayId) return;
+        load(i + 1); load(i + 2);
+        const mine = player = new Audio(url);
+        const end = new Promise((ok, no) => { mine.addEventListener('ended', ok); mine.addEventListener('error', no); });
+        end.catch(() => {});
+        await mine.play();
+        await end;
+        URL.revokeObjectURL(url);
+        if (id !== sayId) return;
+      } catch (e) {
+        if (id !== sayId) return;
+        player = null; $('voice-note').textContent = L('A voz do Fish Audio falhou agora. Usei a voz do celular.', 'Fish Audio voice failed. Using the phone voice.');
+        return phoneSpeak(parts.slice(i).join(' '));
+      }
+    }
+    return;
   }
   if (id !== sayId) return;
   return phoneSpeak(text);
@@ -1986,6 +2012,7 @@ function checkFish() {
 checkFish();
 document.addEventListener('visibilitychange', checkFish);
 for (const id of ['menu', 'ai-open']) $(id).addEventListener('click', checkFish);
+$('ai-open').addEventListener('click', () => { getWeather(); });
 function fillVoices() {
   const fish = fishOk && wantsFish(), cur = pickVoice(), list = voiceChoices();
   const HELLO = L('Oi! Eu sou a Charlote. Vamos rodar juntas?', "Hi! I'm Charlote. Shall we ride together?");
@@ -2167,6 +2194,12 @@ function showReady() {
   c.append(l);
   follow(c, [[L('✅ Abrir checklist', '✅ Open checklist'), () => { $('ai').close(); go('check'); }], [L('⛅ Ver clima', '⛅ See weather'), () => ask(L('como está o clima?', "how's the weather?"))]]);
   return title + '.';
+}
+// números falados por extenso: "vinte e cinco" vira 25
+const NUMS = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100 };
+function digits(n) {
+  return n.replace(/\b(vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa) e (um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)\b/g, (_, a, b) => NUMS[a] + NUMS[b])
+    .replace(/\b(dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem)\b(?= (por ?cento|km|quilometros?|dias?|semanas?|meses|horas?))/g, (_, a) => NUMS[a]).replace(/\bvolume (?:(?:em|para|pra|no|a) )?([a-z]+)\b/g, (x, a) => (NUMS[a] === undefined ? x : 'volume ' + NUMS[a]));
 }
 // ===== Leitura do app: números exatos, calculados aqui e não pela IA =====
 const flat = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2353,7 +2386,7 @@ function aiContext() {
     ultimas_rotas: all.slice(-25).reverse().map(one),
     checklist: { itens: Object.fromEntries(ITEMS.map((x, i) => [x[0], { ok: 'ok', bad: 'problema' }[check.marks[i]] || 'não conferido'])), ultima_marcacao: check.when || null },
     estacionamento: parkedAt() || 'nenhum local salvo', tags_salvas: track.tags.length,
-    clima: weather ? { agora: { temp: weather.temp, ceu: sky(weather.code)[2], vento_kmh: weather.wind, chovendo: weather.rain > 0 }, proximas_horas: (weather.h48 || []).slice(0, 18).map((x) => x.h + 'h ' + x.temp + '°C chuva ' + x.chuva_pct + '%'), dias: weather.days } : 'indisponível',
+    clima: weather ? { agora: { temp: weather.temp, ceu: sky(weather.code)[2], vento_kmh: weather.wind, chovendo: weather.rain > 0 }, proximas_horas: (weather.h48 || []).slice(0, 36).map((x) => x.h + 'h ' + x.temp + '°C chuva ' + x.chuva_pct + '%'), dias: weather.days } : 'indisponível',
     musica: NAT ? { app: (au.media && au.media.app) || null, faixa: (au.media && au.media.title) || null, artista: (au.media && au.media.artist) || null, tocando: !!(au.media && au.media.playing) || !mp.paused, volume_pct: au.vol, som_em: au.outs[0] || 'celular' } : { faixa: songs[cur] ? songs[cur].name : null, tocando: !mp.paused, volume_pct: vol },
     painel_bluetooth: $('status').textContent,
     configuracoes: { idioma: lang, atender_quando_chamar: yes('ai-voice'), responder_audio_com_voz: yes('say-toggle'), passeios_da_charlote: yes('calm-toggle'), tela: scr.on ? 'sempre ativa' : 'apaga após ' + scr.min + ' min', avisos: NAT ? (ntc.on ? 'a cada ' + ntc.every + ' min, das ' + ntc.from + 'h às ' + ntc.to + 'h' : 'desligados') : 'só no APK' },
@@ -2364,7 +2397,10 @@ function aiContext() {
 }
 // Primeiro as respostas exatas do app; o resto vai para a IA com os dados completos
 function exact(q) {
-  const n = flat(q).trim();
+  const n = digits(flat(q).trim());
+  // dois assuntos ou mais na mesma pergunta: a IA responde com todos os dados
+  const about = [/\b(rotas?|percursos?|passeios?|rodei|andei|km)\b/, /\b(bateria|carga)\b/, /\b(clima|chuva|chover|previsao)\b/, /\b(checklist|pneus?|freios?)\b/, /\b(musica|volume)\b/].map((x) => x.test(n)), many = about.filter(Boolean).length;
+  if (many > 2 || (many === 2 && !(about[0] && about[1]))) return null;
   return openAnswer(n) || batteryAnswer(n) || parkAnswer(n) || checkAnswer(n) || skyAnswer(n) || rideAnswer(n);
 }
 const LINES = [['Conte um sintoma, tipo “perdeu força na subida”, que eu ajudo a investigar.', 'Tell me a symptom, like “lost power uphill”, and I will help you investigate.'],
@@ -2422,7 +2458,7 @@ function extra(q) {
   if (!online && /quant\w* custa|preco|valor (do|da)|how much|price/.test(n)) return L('O preço muda por marca, peça e cidade, e não quero chutar. Peça orçamento em duas oficinas e confirme a garantia.', "Prices vary by brand, part and city, so I won't guess. Get two quotes and ask about warranty.");
   if (/quant\w* (km|quilometr)|autonomia|ate onde|how far|range/.test(n)) { const p = level(), u = usage(); return p === null || !u ? L('Toque na bateria da tela inicial e diga quanto a moto marca, que eu calculo.', 'Tap the battery on the home screen, set the level, and I will work it out.') : L('Com ' + p + '% dá para rodar cerca de ' + Math.round(p / u.per) + ' km. É uma estimativa: subidas e peso mudam a conta.', 'With ' + p + '% you can ride about ' + Math.round(p / u.per) + ' km. It is an estimate: hills and weight change it.'); }
   if (topic && /^(e (agora|dai)|o que (eu )?faco|como resolv\w*|e se (continuar|nao resolver)|what now|what do i do)/.test(n)) return L('Sobre “' + topic[2][0].toLowerCase() + '”: se os passos não resolveram, não force a moto. Anote quando acontece e leve a uma oficina.', 'About “' + topic[3][0].toLowerCase() + '”: if the steps did not help, do not push it. Note when it happens and take it to a shop.');
-  if (!/onde|perto|proxim|oficina|borracharia|assistencia|\bnear\b|repair shop|\babr\w+|\bopen\b/.test(n)) { const k = KB.find((x) => x[0].test(n)); if (k && !(online && /custa|preco|valor|comprar/.test(n)) && (short || !online || k[1] === 'stop')) return { card: () => showTopic(k) }; }
+  if (!/onde|perto|proxim|oficina|borracharia|assistencia|\bnear\b|repair shop|\babr\w+|\bopen\b/.test(n)) { const k = KB.find((x) => x[0].test(n)); if (k && !(online && !/fogo|fumac|queimad|estufad|incend|faisca/.test(n) && /custa|preco|valor|comprar|checklist|\bmarc[ae]|conferi|verifiquei|\bbms\b/.test(n)) && (short || !online || k[1] === 'stop')) return { card: () => showTopic(k) }; }
   if (/como (esta|vai) (a )?(minha )?(moto|scooter)|status da (moto|scooter)|how is my (bike|scooter)/.test(n)) return bikeText();
   if (/percurso atual|este percurso|percurso de agora|my trip/.test(n) || (!online && /percurso|trajeto|quanto .*(andei|rodei|gastei)/.test(n))) return tripText();
   if (/\bdicas?\b|\btips?\b/.test(n) && n.split(' ').length < 6) return tipText();
@@ -2864,7 +2900,8 @@ function appCmd(n) {
   for (const [pkg, [name]] of Object.entries(APPS)) if (n.includes(name.toLowerCase()) && /abr|toc|open|play|liga|coloc/.test(n)) { if (!NAT) $('ai').close(); chooseApp(pkg); return L('Colocando música no ', 'Playing on ') + name + '.'; }
   if (!NAT || !mp.paused) return null;
   readAudio();
-  const m = au.media, pct = n.match(/volume.*?(\d{1,3})/), setV = (v) => { v = Math.min(100, Math.max(0, v)); NAT.volume(v); return L('Volume em ', 'Volume at ') + v + '%.'; };
+  n = digits(n);
+  const m = au.media, pct = n.match(/volume.*?(\d{1,3})/) || n.match(/\bsom\b.*?(\d{1,3}) ?(?:%|por ?cento)/), setV = (v) => { v = Math.min(100, Math.max(0, v)); NAT.volume(v); return L('Volume em ', 'Volume at ') + v + '%.'; };
   if (!m && !au.active && songs.length) return null; // nada tocando em outro app: usa as músicas do celular
   if (pct) return setV(+pct[1]);
   if (/(aument|sobe|subir|levanta).*(volume|som|musica)|mais alto|volume up|louder/.test(n)) return setV(au.vol + 20);
@@ -2877,11 +2914,12 @@ function appCmd(n) {
   return null;
 }
 function musicCmd(n) {
+  n = digits(n);
   const app = appCmd(n);
   if (app) return app;
   const about = /musica|\bsom\b|volume|faixa|cancao|\bsong|\bmusic/.test(n);
   const none = L('Ainda não há músicas aqui. Toque no ♪ e adicione as do celular.', 'No songs yet. Tap ♪ and add some from your phone.');
-  const pct = n.match(/volume.*?(\d{1,3})/);
+  const pct = n.match(/volume.*?(\d{1,3})/) || n.match(/\bsom\b.*?(\d{1,3}) ?(?:%|por ?cento)/);
   if (pct) { setVol(+pct[1]); return L('Volume em ', 'Volume at ') + vol + '%.'; }
   if (/(aument|sobe|subir|levanta).*(volume|som|musica)|mais alto|volume up|louder/.test(n)) { setVol(vol + 20); return L('Aumentei. Volume em ', 'Louder. Volume at ') + vol + '%.'; }
   if (/(abaix|baixa|diminu).*(volume|som|musica)|mais baixo|volume down|quieter/.test(n)) { setVol(vol - 20); return L('Abaixei. Volume em ', 'Lower. Volume at ') + vol + '%.'; }
