@@ -3494,7 +3494,7 @@ function beginNav() {
   Object.assign(N, { on: true, b0: batNow(), t0: Date.now(), d0: T.d, pos: 0, seg: 0, off: 0, said: new Set(), done: false });
   if (NAT && NAT.nav) NAT.nav(true);
   keepAwake(); freeTo = 0;
-  const f = nextMan(0), t = N.r.m > 950 ? 'São ' + farS(N.r.m) + ' até ' + N.to.name + '. ' : 'Vamos até ' + N.to.name + '. ';
+  const f = nextMan(0), t = N.r.m > 950 ? (farS(N.r.m)[0] === '1' && / quilômetro$/.test(farS(N.r.m)) ? 'É ' : 'São ') + farS(N.r.m) + ' até ' + N.to.name + '. ' : 'Vamos até ' + N.to.name + '. ';
   navSay(t + (f && f.at < 60 ? cap(f.pt) + '.' : 'Siga em frente' + (f ? ' por ' + farS(f.at) : '') + '.')); if (f && f.at < 330) N.said.add(f.at + ':m');
   preCue(f); paintNav(); drawNav(true);
 }
