@@ -10,49 +10,78 @@ concurrency:
 jobs:
   montar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1', cache-read-only: false }
+      - name: Montar
+        working-directory: android
+        run: |
+          gradle --no-daemon :app:assembleDebug :app:assembleRelease :player:assembleDebug
+          mkdir -p entrega testes
+          cp app/build/outputs/apk/release/*.apk entrega/ && cp $ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar entrega/
+          cp app/build/outputs/apk/debug/app-debug.apk player/build/outputs/apk/debug/player-debug.apk testes/
+      - uses: actions/upload-artifact@v4
+        with: { name: testes, path: android/testes }
+      - name: Guardar o APK no ramo apk-resultado
+        run: |
+          mkdir r && cp android/entrega/* r/ && echo "${{ github.sha }}" > r/origem.txt
+          cd r && git init -q -b apk-resultado && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "APK de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-resultado
+  testar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 33, gpu: swiftshader_indirect }
+          - { api: 35, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.11.1' }
-      - name: Montar
-        working-directory: android
-        run: |
-          gradle --no-daemon :app:assembleDebug :app:assembleRelease :player:assembleDebug
-          mkdir -p entrega && cp app/build/outputs/apk/release/*.apk entrega/ && cp $ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar entrega/
+      - uses: actions/download-artifact@v4
+        with: { name: testes, path: android/testes }
       - name: Ligar o emulador rápido
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Testar no Android
-        timeout-minutes: 14
-        continue-on-error: true
         id: teste
+        continue-on-error: true
+        timeout-minutes: 18
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
-          disable-animations: false
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
           working-directory: android
           script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb install -r player/build/outputs/apk/debug/player-debug.apk
-            timeout 480 node ci/teste.mjs
-      - name: Guardar o resultado no ramo apk-resultado
+            adb shell wm size 540x1200
+            adb shell wm density 210
+            adb install -r -g testes/app-debug.apk
+            adb install -r testes/player-debug.apk
+            timeout 600 node ci/teste.mjs
+      - name: Guardar o teste
         if: always()
         run: |
-          mkdir -p r && cp -r android/entrega/* r/ 2>/dev/null || true
-          cp -r android/saida r/ 2>/dev/null || true
-          echo "${{ github.sha }} teste=${{ steps.teste.outcome }}" > r/origem.txt
-          cd r && git init -q -b apk-resultado && git add -A
-          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Resultado de ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-resultado
-      - name: Conferir o teste
-        if: steps.teste.outcome != 'success'
+          mkdir r && cp -r android/saida r/ 2>/dev/null || true
+          echo "${{ github.sha }} ${{ steps.teste.outcome }}" > r/origem.txt
+          cd r && git init -q -b apk-teste-${{ matrix.api }} && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Teste de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-teste-${{ matrix.api }}
+      - if: steps.teste.outcome != 'success'
         run: exit 1

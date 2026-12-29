@@ -2,8 +2,10 @@
 import { execSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const sh = (c) => { try { return execSync('adb ' + c, { encoding: 'utf8', timeout: 25000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return 'ERRO ' + (e.stderr || e.message); } };
+setInterval(() => {}, 1000);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const APP = 'br.scooterslist.app', OUT = 'saida'; mkdirSync(OUT, { recursive: true });
+sh('shell settings put system screen_off_timeout 1800000');
 let bad = 0; const lines = [];
 const ok = (name, v, extra = '') => { if (!v) bad++; const l = (v ? 'OK    ' : 'FALHA ') + name + ' ' + extra; lines.push(l); console.log(l); writeFileSync(`${OUT}/resultado.txt`, lines.join('\n')); };
 const shot = (n) => { try { writeFileSync(`${OUT}/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7, timeout: 25000 })); } catch (e) { console.log('sem foto', n); } };
@@ -81,5 +83,5 @@ try {
 } catch (e) { ok('roteiro', false, e.stack); }
 ok('sem erros na página', !errs.length, errs.slice(0, 5).join(' | '));
 const crash = sh('logcat -d -b crash'); ok('sem travamento', !crash.includes(APP), crash.slice(0, 1500));
-writeFileSync(`${OUT}/resultado.txt`, lines.join('\n')); writeFileSync(`${OUT}/log.txt`, sh('logcat -d -t 3000'));
+writeFileSync(`${OUT}/resultado.txt`, lines.join('\n')); writeFileSync(`${OUT}/log.txt`, sh('logcat -d -t 4000'));
 process.exit(bad ? 1 : 0);
