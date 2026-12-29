@@ -457,13 +457,13 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 #ap-open{min-height:42px;margin:0 0 8px;font-size:13px;background:none!important;border:1px solid #ffffff26!important;box-shadow:none!important}#ap-msg{color:#fcd34d!important}
 .off-chip{background:#ffffff14!important;color:#cbd5e1!important}
 #mus.apps>#mu-msg{display:none}
-.her{position:relative;--w:92px}#map-box.full .her{--w:158px}.her>*{position:absolute;left:0;top:0}
-.her b{width:var(--w);height:calc(var(--w)*.9125);margin:calc(var(--w)*-.8) 0 0 calc(var(--w)*-.5);transform-origin:50% 88%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 9px #ff2d8a) drop-shadow(0 7px 7px #0009) saturate(1.2) contrast(1.08) brightness(1.06)}
+.her{position:relative;--w:54px}#map-box.full .her{--w:80px}.her>*{position:absolute;left:0;top:0}
+.her b{width:var(--w);height:calc(var(--w)*.9125);margin:calc(var(--w)*-.8) 0 0 calc(var(--w)*-.5);transform-origin:50% 88%;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 4px #ff2d8acc) drop-shadow(0 3px 3px #0008) saturate(1.2) contrast(1.08) brightness(1.06)}
 .her b svg{display:block;width:100%!important;height:100%!important;transform:none!important;opacity:1!important}.her .eyes{animation:none!important}.her:not(.go) .trail,.her:not(.go) .sparks,.her .sparks{display:none}
-.her u{width:var(--w);height:calc(var(--w)*.36);margin:calc(var(--w)*-.18) 0 0 calc(var(--w)*-.5);border-radius:50%;border:2.5px solid #22d3ee;background:radial-gradient(closest-side,#22d3ee88,#ff2d8a44 70%,transparent);box-shadow:0 0 18px #22d3ee,inset 0 0 14px #22d3ee99}
+.her u{width:var(--w);height:calc(var(--w)*.36);margin:calc(var(--w)*-.18) 0 0 calc(var(--w)*-.5);border-radius:50%;border:2px solid #22d3ee;background:radial-gradient(closest-side,#22d3ee88,#ff2d8a44 70%,transparent);box-shadow:0 0 9px #22d3ee,inset 0 0 8px #22d3ee99}
 .her u+u{background:none;border-color:#ff4fa3;box-shadow:0 0 16px #ff4fa3;animation:hp 2.2s ease-out infinite}
 @keyframes hp{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
-.her i{display:none;width:0;height:0}.her.go i{display:block}.her i::before{content:'';position:absolute;left:-14px;top:calc(var(--w)*var(--r)*-1 - 22px);width:28px;height:24px;background:linear-gradient(#d9fbff,#0ea5e9);clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)}
+.her i{display:none;width:0;height:0}.her.go i{display:block}.her i::before{content:'';position:absolute;left:-9px;top:calc(var(--w)*var(--r)*-1 - 17px);width:18px;height:16px;background:linear-gradient(#d9fbff,#0ea5e9);clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)}
 .her:not(.go) .wheel{animation:none!important}
 #ai-open .face{display:none}body.riding #ai-open{width:70px!important;height:70px;opacity:1!important;filter:none!important}body.riding #ai-open .pal{display:none}body.riding #ai-open .face{display:block;width:62px;height:62px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2.5px #fff,0 0 0 5px #ff2d8a,0 6px 18px #000a}
 .tm{padding:12px 16px 16px;border-top:1px solid #ffffff12;transition:opacity .2s}.tm p{margin:0 0 10px;font-size:15px;color:#f1f5f9}.tm.off{opacity:.42}.tm.off button{pointer-events:none}
@@ -488,7 +488,7 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <section id="t-map" data-g="park">
 <div class="page-head panel park-hero"><div class="pin">📍</div><h2>Estacionar</h2><p id="park-info" role="status"></p><p id="park-dist"></p>
 <button type="button" id="park">Salvar este local</button>
-<div class="opts"><button type="button" id="park-walk">🚶 Voltar até a moto</button><button type="button" id="park-open">🗺️ Ver no mapa</button></div>
+<div class="opts"><button type="button" id="park-walk">🚶 Voltar até a scooter</button><button type="button" id="park-open">🗺️ Ver no mapa</button></div>
 <button type="button" id="park-clear">Apagar local salvo</button></div>
 <div class="panel"><h2>Minhas tags GPS</h2><input id="tag-name" placeholder="Nome (ex.: tag do banco)"><input id="tag-where" placeholder="Link https ou -23.55, -46.63" autocapitalize="off"><button id="tag-add">Adicionar tag</button><p id="tag-msg" role="status"></p><div id="tags"></div></div>
 </section>
@@ -607,8 +607,8 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <dialog id="con" class="sheet" aria-label="Conexões"><div class="trip-head"><h2>Conexões</h2><button type="button" id="con-close" class="x" aria-label="Fechar">✕</button></div>
 <div id="orb"><div class="wave"></div><div class="wave w2"></div><div class="core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div></div>
 <b id="con-t"></b><small id="con-s"></small>
-<div class="cc" id="cc-audio"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9zM17.5 8.500a5 5 0 010 7M20 6a8.500 8.500 0 010 12"/></svg></span><div><b>Som da moto</b><small id="ca-s"></small></div><button type="button" id="ca-go"></button></div>
-<div class="cc" id="cc-data"><span class="ci d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><div><b>Painel da moto</b><small id="cd-s"></small></div><button type="button" id="cd-go"></button></div>
+<div class="cc" id="cc-audio"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9zM17.5 8.500a5 5 0 010 7M20 6a8.500 8.500 0 010 12"/></svg></span><div><b>Som da scooter</b><small id="ca-s"></small></div><button type="button" id="ca-go"></button></div>
+<div class="cc" id="cc-data"><span class="ci d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><div><b>Painel da scooter</b><small id="cd-s"></small></div><button type="button" id="cd-go"></button></div>
 <div id="ca-pick" hidden><h3 class="st">Aparelhos de som já pareados</h3><div id="ca-list"></div></div><p class="note" id="con-n"></p></dialog>
 <dialog id="rts" aria-label="Histórico de rotas"><header class="upd-h"><button type="button" id="rt-back" aria-label="Voltar">←</button><b id="rt-title">Histórico de rotas</b><span></span></header>
 <main><div id="rt-seg"><button type="button" data-p="day">Dia</button><button type="button" data-p="month">Mês</button><button type="button" data-p="year">Ano</button><button type="button" data-p="all">Tudo</button></div>
@@ -631,7 +631,7 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 <p class="note" id="mu-msg" role="status"></p><p class="note">💬 Fale: “Charlote, toca música”, “próxima”, “abaixa o volume”.</p></dialog>
 <dialog id="batt" class="sheet" aria-label="Bateria"><div class="trip-head"><h2>Bateria</h2><button type="button" id="batt-close" class="x" aria-label="Fechar">✕</button></div>
 <div id="gps-card"><span id="g-t">GPS</span><div><p><b id="g-km">0</b><small>km rodados</small></p><p><b id="g-use">—</b><small>gasto estimado</small></p><p><b id="g-range">—</b><small>km por carga</small></p></div></div>
-<h3 class="st">Quanto a moto marca agora?</h3>
+<h3 class="st">Quanto a scooter marca agora?</h3>
 <div class="step"><button type="button" id="b-less" aria-label="Diminuir">−</button><label><input id="tr-start" type="number" inputmode="numeric" min="0" max="100" aria-label="Bateria em porcentagem"><span>%</span></label><button type="button" id="b-more" aria-label="Aumentar">+</button></div>
 <input id="b-range" type="range" min="0" max="100" aria-label="Bateria">
 <div class="quick4"><button type="button">25</button><button type="button">50</button><button type="button">75</button><button type="button">100</button></div>
@@ -769,7 +769,7 @@ async function session() {
   status('Conectado: ' + (device.name || 'sem nome'));
   keepAwake();
   if (read('scooters-panel') !== device.id) {
-    if (!confirm('“' + (device.name || 'Este aparelho') + '” é o painel da sua moto? Se confirmar, o app liga nele sozinho das próximas vezes.')) { wanted = false; stopped = true; server.disconnect(); $('connect').disabled = false; $('disconnect').disabled = true; status('Desconectado'); return; }
+    if (!confirm('“' + (device.name || 'Este aparelho') + '” é o painel da sua scooter? Se confirmar, o app liga nele sozinho das próximas vezes.')) { wanted = false; stopped = true; server.disconnect(); $('connect').disabled = false; $('disconnect').disabled = true; status('Desconectado'); return; }
     write('scooters-panel', device.id);
   }
   try { localStorage.setItem('scooters-last', device.id); } catch (e) {}
@@ -1205,11 +1205,13 @@ async function ask(question) {
     if (res.status === 404 || res.status === 503) throw new TypeError();
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
-    const did = (data.actions || []).map((a) => doAction(a.name, a.input)).filter(Boolean).join(' ');
+    // sem "e" no pedido, vale só uma ação: a IA às vezes repetia a anterior
+    const did = (data.actions || []).slice(0, /\b(e|depois|tambem|and|then)\b/.test(flat(question)) ? 3 : 1).map((a) => doAction(a.name, a.input)).filter(Boolean).join(' ');
+    data.reply = scooterWords(data.reply || '');
     wait.textContent = data.reply || did || 'Não consegui fazer isso por aqui.';
   } catch (err) {
     wait.textContent = !navigator.onLine ? L('Sem internet para essa pergunta. Sem ela, ainda ajudo com defeitos, manutenção, bateria e percurso.', 'No internet for that one. Offline I can still help with faults, maintenance, battery and trips.')
-      : err instanceof TypeError ? L('Essa eu ainda não sei responder sozinha. Me pergunte sobre a sua moto: um defeito, a bateria, o clima, a manutenção ou o percurso.', 'I cannot answer that on my own yet. Ask me about your bike: a fault, battery, weather, maintenance or your trip.')
+      : err instanceof TypeError ? L('Essa eu ainda não sei responder sozinha. Me pergunte sobre a sua scooter: um defeito, a bateria, o clima, a manutenção ou o percurso.', 'I cannot answer that on my own yet. Ask me about your bike: a fault, battery, weather, maintenance or your trip.')
       : err.message || L('Não consegui responder.', 'I could not answer.');
   }
   $('ai-send').disabled = false;
@@ -1260,7 +1262,11 @@ function hush() {
   if (player) { player.pause(); player.dispatchEvent(new Event('ended')); player = null; }
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
-const clean = (t) => t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/km\/h/g, L('quilômetros por hora', 'kilometers per hour')).trim();
+// nas respostas da IA também: sempre "scooter" (menos quando a pessoa fala de moto a gasolina)
+const scooterWords = (t) => (lang === 'en' ? t : t.replace(/\b([Mm])oto(s?)\b(?! a (?:gasolina|combust))/g, (_, m, p) => (m === 'M' ? 'Scooter' : 'scooter') + p));
+// tira abreviações que a voz lê errado: "te ver." virava "te vereador"
+const spell = (t) => (lang === 'en' ? t : t.replace(/(\d) h (\d+)(?: min)?\b/g, '$1 h e $2 min').replace(/\b1 h\b/g, '1 hora').replace(/(\d) h\b/g, '$1 horas').replace(/(\d) min\b/g, '$1 minutos').replace(/ ?°C/g, ' graus').replace(/\b(ver|art|cap|pag|seg|km|obs|tel|max|sec)\.(?=\s|$)/gi, '$1;'));
+const clean = (t) => spell(t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/km\/h/g, L('quilômetros por hora', 'kilometers per hour')).trim();
 async function speak(text) { duck(true); try { await speakNow(text); } finally { duck(false); } }
 async function voiceOf(text) {
   const res = await fetch(API + 'api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000) });
@@ -1356,7 +1362,7 @@ const num = (v, d = 0) => v.toFixed(d).replace('.', ',');
 // Consumo aprendido: cada item compara a bateria informada com o esforço medido pelo GPS
 let calib = [];
 try { const c = JSON.parse(localStorage.getItem('scooters-calib')); if (Array.isArray(c)) calib = c; } catch (e) {}
-const START_KM = 45; // autonomia inicial, até o app aprender a da moto
+const START_KM = 45; // autonomia inicial, até o app aprender a da scooter
 function usageOf(list) {
   // leituras novas pesam mais; uma muito fora do padrão pesa menos
   const rate = list.map((c) => c.drop / c.km).sort((a, b) => a - b), mid = rate[rate.length >> 1];
@@ -1364,7 +1370,7 @@ function usageOf(list) {
   let drop = 1, km = START_KM / 100;
   list.forEach((c, i) => { drop += c.drop * w[i]; km += c.km * w[i]; });
   const per = Math.min(12, Math.max(0.5, drop / km));
-  // o marcador da moto cai em ritmo diferente cheio, no meio e no fim
+  // o marcador da scooter cai em ritmo diferente cheio, no meio e no fim
   const band = BANDS.map(([lo, hi]) => {
     let a = 15, b = 15;
     list.forEach((c, i) => { if (c.hi === undefined) return; const part = Math.max(0, Math.min(hi, c.hi) - Math.max(lo, c.lo)) * w[i]; a += part * c.drop / c.km / per; b += part; });
@@ -1465,7 +1471,7 @@ function drawRoute() {
   fitted = key;
   if (view === 'br') map.fitBounds([[-33.8, -74], [5.3, -34.8]], { animate: false });
   else if (all.length > 1 && $('map-box').classList.contains('full')) map.setView(all.at(-1), 17, { animate: false });
-  else if (all.length > 1) map.fitBounds(all, { paddingTopLeft: [54, 150], paddingBottomRight: [60, 30], maxZoom: 17, animate: false });
+  else if (all.length > 1) map.fitBounds(all, { paddingTopLeft: [38, 104], paddingBottomRight: [44, 26], maxZoom: 17, animate: false });
   else if (all.length || prev) map.setView(all[0] || [prev.lat, prev.lng], 16, { animate: false });
   else map.fitBounds([[-33.8, -74], [5.3, -34.8]], { animate: false });
 }
@@ -1534,7 +1540,7 @@ $('b-range').oninput = () => setDraft($('b-range').value, true);
 $('tr-start').oninput = () => { touched = true; paintGps(); $('b-range').value = $('tr-start').value || 0; $('b-range').style.setProperty('--v', ($('tr-start').value || 0) + '%'); };
 document.querySelector('.quick4').onclick = (e) => { if (e.target.matches('button')) setDraft(e.target.textContent, true); };
 $('b-auto').onclick = () => { B.auto = !B.auto; keepB(); paintTrip(); };
-// compara com o GPS e aprende quanto a moto gasta de verdade
+// compara com o GPS e aprende quanto a scooter gasta de verdade
 function lesson(pct) {
   if (B.pct === null || pct >= B.pct) return null;
   const drop = B.ap - pct, km = (O.e - B.ae) / 1000;
@@ -1555,7 +1561,7 @@ function paintGps() {
   const l = touched ? lesson(v) : null;
   $('g-tip').className = l ? 'good' : '';
   $('g-tip').textContent = l ? '✓ Com ' + v + '%, o cálculo passa a usar cerca de ' + Math.round(reach(100, usageOf([...calib, l].slice(-12)))) + ' km por carga.'
-    : u.n ? 'Já ajustado ' + u.n + (u.n === 1 ? ' vez' : ' vezes') + ' com a sua moto.' : 'Depois de rodar, diga quanto a moto marca. O app compara com o GPS e se corrige.';
+    : u.n ? 'Já ajustado ' + u.n + (u.n === 1 ? ' vez' : ' vezes') + ' com a sua scooter.' : 'Depois de rodar, diga quanto a scooter marca. O app compara com o GPS e se corrige.';
 }
 $('b-save').onclick = () => { if (touched && $('tr-start').value !== '') setBase(Math.min(100, Math.max(0, +$('tr-start').value))); $('batt').close(); };
 // Esforço em "metros equivalentes": vento cresce com a velocidade e subida pesa muito
@@ -1898,7 +1904,7 @@ function say(text) {
 }
 setTimeout(() => {
   const marks = Object.keys(check.marks).length;
-  say(marks < ITEMS.length ? L('Oi! Vamos conferir a moto antes de sair?', 'Hi! Shall we check the bike before riding?') : L('Oi! Precisa de ajuda?', 'Hi! Need help?'));
+  say(marks < ITEMS.length ? L('Oi! Vamos conferir a scooter antes de sair?', 'Hi! Shall we check the bike before riding?') : L('Oi! Precisa de ajuda?', 'Hi! Need help?'));
 }, 1500);
 new MutationObserver(() => {
   const n = parseInt($('i-bat').textContent, 10);
@@ -2063,10 +2069,10 @@ async function getWeather() {
 }
 function weatherAlert() {
   if (!weather) return '';
-  if (weather.code >= 95) return L('Risco de tempestade. Melhor não sair de moto agora.', 'Thunderstorm risk. Better not ride now.');
+  if (weather.code >= 95) return L('Risco de tempestade. Melhor não sair de scooter agora.', 'Thunderstorm risk. Better not ride now.');
   if (weather.rain > 0 || weather.chance >= 50) return L('Chuva à vista: reduza a velocidade, freie com antecedência e evite poças.', 'Rain ahead: slow down, brake early and avoid puddles.');
   if (weather.wind >= 35) return L('Vento forte: segure firme e reduza a velocidade.', 'Strong wind: hold tight and slow down.');
-  if (weather.temp >= 35) return L('Calor forte: não deixe a moto nem a bateria no sol.', 'Very hot: keep the bike and battery out of the sun.');
+  if (weather.temp >= 35) return L('Calor forte: não deixe a scooter nem a bateria no sol.', 'Very hot: keep the bike and battery out of the sun.');
   if (weather.temp <= 10) return L('Frio: a autonomia da bateria pode cair.', 'Cold weather: battery range may drop.');
   return '';
 }
@@ -2113,10 +2119,10 @@ const KB = [
     ['Pneu furado ou murcho', ['Prego ou vidro', 'Válvula vazando', 'Calibragem esquecida'], ['Não rode com o pneu vazio: estraga a roda', 'Calibre com a pressão escrita no pneu ou no manual', 'Se murchar de novo, vá à borracharia']],
     ['Flat or soft tyre', ['Nail or glass', 'Leaking valve', 'Low pressure'], ['Do not ride on a flat: it damages the wheel', 'Inflate to the pressure in the manual', 'If it drops again, visit a tyre shop']]],
   [/nao (esta )?(liga|ligando|funciona|da partida)|morreu|apagou|desligou|(won.?t|not|doesn.?t) (start|turn on|work)|dead/, 'care',
-    ['A moto não liga', ['Bateria descarregada', 'Chave, descanso ou corta-corrente acionado', 'Disjuntor desligado ou fusível queimado', 'Conector solto'], ['Carregue e tente de novo', 'Recolha o descanso e solte o freio', 'Veja se o disjuntor está ligado', 'Se continuar, chame um técnico: não abra a bateria']],
+    ['A scooter não liga', ['Bateria descarregada', 'Chave, descanso ou corta-corrente acionado', 'Disjuntor desligado ou fusível queimado', 'Conector solto'], ['Carregue e tente de novo', 'Recolha o descanso e solte o freio', 'Veja se o disjuntor está ligado', 'Se continuar, chame um técnico: não abra a bateria']],
     ['The bike will not start', ['Flat battery', 'Key, stand or kill switch', 'Tripped breaker or blown fuse', 'Loose connector'], ['Charge it and try again', 'Fold the stand and release the brake', 'Check that the breaker is on', 'If it persists, call a technician: do not open the battery']]],
   [/nao (esta )?carreg|carregador|(not|won.?t) charg|charger/, 'care',
-    ['Não carrega', ['Tomada sem energia', 'Carregador com defeito', 'Plugue sujo ou frouxo', 'Bateria no fim da vida'], ['Teste outra tomada', 'Veja se a luz do carregador acende', 'Use só o carregador indicado para a moto', 'Se esquentar demais, tire da tomada']],
+    ['Não carrega', ['Tomada sem energia', 'Carregador com defeito', 'Plugue sujo ou frouxo', 'Bateria no fim da vida'], ['Teste outra tomada', 'Veja se a luz do carregador acende', 'Use só o carregador indicado para a scooter', 'Se esquentar demais, tire da tomada']],
     ['Not charging', ['Outlet without power', 'Faulty charger', 'Dirty or loose plug', 'Battery at end of life'], ['Try another outlet', 'Check the charger light', 'Use only the right charger for the bike', 'If it gets too hot, unplug it']]],
   [/(perd|sem|pouca|menos|fraca).*(forca|potencia)|fraca|nao sobe|(lost|no|low) power|weak/, 'care',
     ['Perdeu força', ['Bateria baixa ou envelhecida', 'Pneu murcho', 'Freio raspando', 'Proteção por calor após subidas'], ['Confira a carga e os pneus', 'Gire a roda e veja se o freio prende', 'Deixe esfriar uns 20 minutos', 'Se voltar com carga cheia, procure um técnico']],
@@ -2157,7 +2163,7 @@ function showTopic(k) {
     c.append(node('h4', head));
     const l = node(tag); for (const x of list) l.append(node('li', x)); c.append(l);
   }
-  if (!plan) c.append(node('p', L('É uma orientação inicial. Só uma avaliação na moto confirma o defeito.', 'This is initial guidance. Only an inspection confirms the fault.'), 'fine'));
+  if (!plan) c.append(node('p', L('É uma orientação inicial. Só uma avaliação na scooter confirma o defeito.', 'This is initial guidance. Only an inspection confirms the fault.'), 'fine'));
   follow(c, [[L('📍 Oficinas perto', '📍 Repair shops'), () => ask(L('oficinas perto de mim', 'repair shop near me'))], [L('✅ Abrir checklist', '✅ Open checklist'), () => { $('ai').close(); go('check'); }]]);
   return title + '. ' + steps.join('. ') + '.';
 }
@@ -2329,9 +2335,9 @@ function parkedAt() {
 function parkAnswer(n) {
   if (lang === 'en' || !/estacion\w*|\b(deixei|parei|larguei) (a |minha )?(moto|scooter)|\b(onde|cade) (esta |ta )?(a |minha )?(minha )?(moto|scooter)\b/.test(n) || !/\b(onde|cade|longe|distancia|local|lugar|quando)\b/.test(n) || /salv[ae]|marc[ae]/.test(n)) return null;
   const p = parkedAt();
-  if (!p) return 'Você ainda não salvou onde estacionou. Diga “salvar local” quando parar a moto.';
+  if (!p) return 'Você ainda não salvou onde estacionou. Diga “salvar local” quando parar a scooter.';
   setTimeout(() => { $('ai').close(); go('park'); showDistance(); }, 1200);
-  return 'A moto está ' + (p.distancia_m === null ? 'no local' : p.distancia_m < 1000 ? 'a ' + p.distancia_m + ' m de você, no local' : 'a ' + num(p.distancia_m / 1000, 1) + ' km de você, no local') + ' que você salvou em ' + p.salvo_em + '. Abrindo o mapa.';
+  return 'A scooter está ' + (p.distancia_m === null ? 'no local' : p.distancia_m < 1000 ? 'a ' + p.distancia_m + ' m de você, no local' : 'a ' + num(p.distancia_m / 1000, 1) + ' km de você, no local') + ' que você salvou em ' + p.salvo_em + '. Abrindo o mapa.';
 }
 // ---- telas e ações ----
 const SCREENS = {
@@ -2410,22 +2416,22 @@ const LINES = [['Conte um sintoma, tipo “perdeu força na subida”, que eu aj
 const pickLine = Math.floor(Math.random() * LINES.length);
 function paintHello() {
   const h = new Date().getHours(), pct = level(), w = weatherAlert(), bad = badNames();
-  $('hello-title').textContent = (h < 5 || h >= 18 ? L('Boa noite!', 'Good evening!') : h < 12 ? L('Bom dia!', 'Good morning!') : L('Boa tarde!', 'Good afternoon!')) + L(' Como está a moto?', ' How is the bike?');
+  $('hello-title').textContent = (h < 5 || h >= 18 ? L('Boa noite!', 'Good evening!') : h < 12 ? L('Bom dia!', 'Good morning!') : L('Boa tarde!', 'Good afternoon!')) + L(' Como está sua scooter?', ' How is the bike?');
   $('hello-line').textContent = bad ? L('Você marcou problema em: ' + bad + '. Vamos resolver antes de sair?', 'You marked a problem in: ' + bad + '. Shall we fix it first?')
     : pct !== null && pct <= 25 ? L('A bateria está em ' + pct + '%. Melhor carregar antes de sair.', 'Battery is at ' + pct + '%. Better charge first.')
     : w || L(...LINES[pickLine]);
-  $('ai-bike').replaceChildren(node('small', L('Sua moto', 'Your bike')), node('b', '🔋 ' + (pct === null ? '—' : pct + '%')), node('span', 'Checklist ' + Object.keys(check.marks).length + L(' de ', ' of ') + ITEMS.length));
+  $('ai-bike').replaceChildren(node('small', L('Sua scooter', 'Your bike')), node('b', '🔋 ' + (pct === null ? '—' : pct + '%')), node('span', 'Checklist ' + Object.keys(check.marks).length + L(' de ', ' of ') + ITEMS.length));
 }
 function applyLang() {
   paintWeather(); voiceLabel(); fillVoices();
   $('ai-lang').textContent = L('PT', 'EN');
   $('ai-lang').setAttribute('aria-label', L('Mudar para inglês', 'Switch to Portuguese'));
-  $('ai-sub').textContent = L('Sua parceira de moto', 'Your riding buddy');
+  $('ai-sub').textContent = L('Sua parceira de scooter', 'Your riding buddy');
   $('ai-q').placeholder = L('Escreva ou mande um áudio', 'Type or send a voice message');
   $('ai-note').textContent = L('Seu áudio vira texto pelo serviço de voz do celular. Perguntas livres e dados do app vão para a IA, que pode errar. Clima: Open-Meteo.', 'Your phone speech service turns audio into text. Open questions and app data go to the AI, which can be wrong. Weather: Open-Meteo.');
   $('ai-rec').setAttribute('aria-label', L('Gravar áudio', 'Record audio')); $('ai-talk').querySelector('span').textContent = L('Conversar', 'Talk');
   $('lv-ml').textContent = L('Silenciar', 'Mute'); $('lv-el').textContent = L('Encerrar', 'End'); $('lv-orb').setAttribute('aria-label', L('Interromper a fala', 'Interrupt'));
-  $('ai-chips').replaceChildren(...[[L('🔧 A moto não liga', '🔧 It will not start'), L('minha moto não liga', "my bike won't start")], [L('📉 Perdeu força', '📉 Lost power'), L('minha moto perdeu força', 'my bike lost power')], [L('🛠️ Manutenção', '🛠️ Maintenance'), L('plano de manutenção', 'maintenance plan')], [L('🏍️ Posso sair agora?', '🏍️ Can I ride now?'), L('posso sair agora?', 'can I ride now?')]].map(([t, q]) => { const b = node('button', t); b.type = 'button'; b.onclick = () => ask(q); return b; }));
+  $('ai-chips').replaceChildren(...[[L('🔧 A scooter não liga', '🔧 It will not start'), L('minha scooter não liga', "my bike won't start")], [L('📉 Perdeu força', '📉 Lost power'), L('minha scooter perdeu força', 'my bike lost power')], [L('🛠️ Manutenção', '🛠️ Maintenance'), L('plano de manutenção', 'maintenance plan')], [L('🏍️ Posso sair agora?', '🏍️ Can I ride now?'), L('posso sair agora?', 'can I ride now?')]].map(([t, q]) => { const b = node('button', t); b.type = 'button'; b.onclick = () => ask(q); return b; }));
   paintHello();
 }
 function setLang(next) {
@@ -2452,12 +2458,12 @@ function extra(q) {
   const smart = smartReply(n);
   if (smart) return smart;
   if (!/quant/.test(n) && /posso (sair|rodar|andar|pilotar)|da para (sair|rodar)|(can|should) i ride/.test(n)) return getWeather().then(() => ({ card: showReady }));
-  if (/^(muito )?(obrigad[oa]|valeu|vlw|brigad[oa]|thanks|thank you)/.test(n)) return L('Por nada! Se algo mudar na moto, me conta.', 'You are welcome! Tell me if anything changes.');
-  if (/quem (e|eh) voce|voce e (um robo|uma ia|real|humana)|who are you|are you (real|human|a robot)/.test(n)) return L('Sou a Charlote, uma assistente de IA do Scooters List. Ajudo com clima, manutenção e defeitos da sua moto.', "I'm Charlote, the Scooters List AI assistant. I help with weather, maintenance and faults.");
+  if (/^(muito )?(obrigad[oa]|valeu|vlw|brigad[oa]|thanks|thank you)/.test(n)) return L('Por nada! Se algo mudar na scooter, me conta.', 'You are welcome! Tell me if anything changes.');
+  if (/quem (e|eh) voce|voce e (um robo|uma ia|real|humana)|who are you|are you (real|human|a robot)/.test(n)) return L('Sou a Charlote, uma assistente de IA do Scooters List. Ajudo com clima, manutenção e defeitos da sua scooter.', "I'm Charlote, the Scooters List AI assistant. I help with weather, maintenance and faults.");
   if (/(o que|oque) (voce|vc) (sabe|faz|pode)|what can you do/.test(n)) return L('Posso investigar um defeito, montar o plano de manutenção, ver o clima, achar oficinas e dizer se está tudo certo para sair.', 'I can investigate a fault, plan maintenance, check the weather, find repair shops and tell you if you are ready to ride.');
   if (!online && /quant\w* custa|preco|valor (do|da)|how much|price/.test(n)) return L('O preço muda por marca, peça e cidade, e não quero chutar. Peça orçamento em duas oficinas e confirme a garantia.', "Prices vary by brand, part and city, so I won't guess. Get two quotes and ask about warranty.");
-  if (/quant\w* (km|quilometr)|autonomia|ate onde|how far|range/.test(n)) { const p = level(), u = usage(); return p === null || !u ? L('Toque na bateria da tela inicial e diga quanto a moto marca, que eu calculo.', 'Tap the battery on the home screen, set the level, and I will work it out.') : L('Com ' + p + '% dá para rodar cerca de ' + Math.round(p / u.per) + ' km. É uma estimativa: subidas e peso mudam a conta.', 'With ' + p + '% you can ride about ' + Math.round(p / u.per) + ' km. It is an estimate: hills and weight change it.'); }
-  if (topic && /^(e (agora|dai)|o que (eu )?faco|como resolv\w*|e se (continuar|nao resolver)|what now|what do i do)/.test(n)) return L('Sobre “' + topic[2][0].toLowerCase() + '”: se os passos não resolveram, não force a moto. Anote quando acontece e leve a uma oficina.', 'About “' + topic[3][0].toLowerCase() + '”: if the steps did not help, do not push it. Note when it happens and take it to a shop.');
+  if (/quant\w* (km|quilometr)|autonomia|ate onde|how far|range/.test(n)) { const p = level(), u = usage(); return p === null || !u ? L('Toque na bateria da tela inicial e diga quanto a scooter marca, que eu calculo.', 'Tap the battery on the home screen, set the level, and I will work it out.') : L('Com ' + p + '% dá para rodar cerca de ' + Math.round(p / u.per) + ' km. É uma estimativa: subidas e peso mudam a conta.', 'With ' + p + '% you can ride about ' + Math.round(p / u.per) + ' km. It is an estimate: hills and weight change it.'); }
+  if (topic && /^(e (agora|dai)|o que (eu )?faco|como resolv\w*|e se (continuar|nao resolver)|what now|what do i do)/.test(n)) return L('Sobre “' + topic[2][0].toLowerCase() + '”: se os passos não resolveram, não force a scooter. Anote quando acontece e leve a uma oficina.', 'About “' + topic[3][0].toLowerCase() + '”: if the steps did not help, do not push it. Note when it happens and take it to a shop.');
   if (!/onde|perto|proxim|oficina|borracharia|assistencia|\bnear\b|repair shop|\babr\w+|\bopen\b/.test(n)) { const k = KB.find((x) => x[0].test(n)); if (k && !(online && !/fogo|fumac|queimad|estufad|incend|faisca/.test(n) && /custa|preco|valor|comprar|checklist|\bmarc[ae]|conferi|verifiquei|\bbms\b/.test(n)) && (short || !online || k[1] === 'stop')) return { card: () => showTopic(k) }; }
   if (/como (esta|vai) (a )?(minha )?(moto|scooter)|status da (moto|scooter)|how is my (bike|scooter)/.test(n)) return bikeText();
   if (/percurso atual|este percurso|percurso de agora|my trip/.test(n) || (!online && /percurso|trajeto|quanto .*(andei|rodei|gastei)/.test(n))) return tripText();
@@ -2501,18 +2507,18 @@ function smartReply(n) {
   const after = lastTalk; lastTalk = '';
   if (after === 'gasto') {
     if (/plan|sem subida|flat|no hill/.test(n)) return L('Então vale investigar. Calibre os pneus, gire cada roda para ver se o freio raspa e compare de novo no próximo passeio. Se continuar gastando mais, peça para um técnico medir a bateria.', 'Then it is worth checking. Inflate the tyres, spin each wheel to see if a brake drags, and compare on the next ride. If it stays high, have a technician test the battery.');
-    if (/subid|morro|ladeir|vento|garupa|peso|hill|wind|passenger/.test(n)) return L('Isso explica boa parte do gasto. Subida, vento e peso puxam bem mais da bateria. Compare com um passeio plano para saber o consumo normal da sua moto.', 'That explains much of it. Hills, wind and weight use far more battery. Compare with a flat ride to learn your normal use.');
+    if (/subid|morro|ladeir|vento|garupa|peso|hill|wind|passenger/.test(n)) return L('Isso explica boa parte do gasto. Subida, vento e peso puxam bem mais da bateria. Compare com um passeio plano para saber o consumo normal da sua scooter.', 'That explains much of it. Hills, wind and weight use far more battery. Compare with a flat ride to learn your normal use.');
   }
   if (after === 'dica' && /^(sim|quero|pode|claro|manda|yes|sure)/.test(n)) return L('Acelere aos poucos, mantenha os pneus calibrados, evite peso à toa e aproveite o embalo antes de parar. Isso costuma render vários quilômetros a mais.', 'Accelerate gently, keep tyres inflated, avoid extra weight and coast before stopping. That often adds a few kilometers.');
   if (km && pc && /gast|usei|usou|consum|andei|rodei|fiz|used|rode/.test(n) && toNum(km[1]) > 0 && toNum(pc[1]) > 0) {
     const per = toNum(pc[1]) / toNum(km[1]), can = Math.round(100 / per), r = per / u.per;
     lastTalk = r > 1.15 ? 'gasto' : r < 0.87 || lang === 'pt' ? 'dica' : '';
-    return L('Nesse ritmo, uma carga daria uns ' + can + ' km. ' + (u.n ? 'O normal da sua moto é perto de ' + full + ' km. ' : 'Como referência inicial, uso ' + full + ' km por carga. ') + (r > 1.15 ? 'Gastou mais que o esperado. As causas mais comuns são pneu murcho, freio raspando, subida, vento ou peso. ' : r < 0.87 ? 'Rendeu mais que o esperado, muito bom! ' : 'Está dentro do esperado. ') + (r > 1.15 ? 'Teve muita subida nesse caminho?' : 'Quer dicas para render ainda mais?'),
+    return L('Nesse ritmo, uma carga daria uns ' + can + ' km. ' + (u.n ? 'O normal da sua scooter é perto de ' + full + ' km. ' : 'Como referência inicial, uso ' + full + ' km por carga. ') + (r > 1.15 ? 'Gastou mais que o esperado. As causas mais comuns são pneu murcho, freio raspando, subida, vento ou peso. ' : r < 0.87 ? 'Rendeu mais que o esperado, muito bom! ' : 'Está dentro do esperado. ') + (r > 1.15 ? 'Teve muita subida nesse caminho?' : 'Quer dicas para render ainda mais?'),
       'At that rate a charge would last about ' + can + ' km. ' + (u.n ? 'Your bike usually does about ' : 'As a starting reference I use ') + full + ' km. ' + (r > 1.15 ? 'That is higher than expected. Common causes: soft tyres, dragging brake, hills, wind or weight. Were there many hills?' : r < 0.87 ? 'That is better than expected!' : 'That is within the expected range.'));
   }
   if (km && /\b(da (para|pra) |consigo|posso (ir|rodar|andar|fazer)|chego|aguenta|alcanca|can i|enough|reach)/.test(n)) {
     const p = level(), go2 = toNum(km[1]) * (/ir e volt|ida e volta|round trip|and back/.test(n) ? 2 : 1), need = p === null ? 0 : Math.round(p - drain(p, go2, u) + Math.max(0, go2 - reach(p, u)) * u.per);
-    if (p === null) return L('Para ' + km[1] + ' km eu preciso saber a bateria. Toque nela na tela inicial, diga quanto a moto marca e me pergunte de novo.', 'I need your battery level first. Tap it on the home screen, set it and ask me again.');
+    if (p === null) return L('Para ' + km[1] + ' km eu preciso saber a bateria. Toque nela na tela inicial, diga quanto a scooter marca e me pergunte de novo.', 'I need your battery level first. Tap it on the home screen, set it and ask me again.');
     return p - need >= 15 ? L('Dá sim. Esse caminho deve usar uns ' + need + '%, e você tem ' + p + '%. Sobrariam cerca de ' + (p - need) + '%. Subida e peso aumentam o gasto.', 'Yes. That should use about ' + need + '% and you have ' + p + '%, leaving about ' + (p - need) + '%. Hills and weight increase it.')
       : L((need >= p ? 'Eu não arriscaria. ' : 'Fica apertado. ') + 'Esse caminho deve usar uns ' + need + '%, e você tem ' + p + '%. Melhor carregar antes de sair.', 'I would not risk it. That should use about ' + need + '% and you have ' + p + '%. Better charge first.');
   }
@@ -2523,7 +2529,7 @@ function smartReply(n) {
   if (/\b(piada|me faz rir|conta algo engracado)\b/.test(n)) return 'Por que a scooter elétrica nunca conta fofoca? Porque ela prefere ficar na dela, bem silenciosa!';
   if (/estou (triste|cansad|estressad|chatead|ansios)|dia (ruim|dificil|pesado)/.test(n)) return 'Poxa, sinto muito. Quer me contar o que aconteceu? Se estiver com a cabeça cheia, espere um pouco antes de pilotar.';
   if (/^(oi |ola |e ai )?(tudo bem|tudo bom|como (voce|vc) (esta|ta)|como vai( voce)?|beleza)\W*$/.test(n)) return 'Tudo ótimo por aqui! E você, vai rodar hoje?';
-  if (/^(oi|ola|e ai|bom dia|boa tarde|boa noite)\W*$/.test(n)) return 'Oi! Que bom te ver. Como está a moto hoje?';
+  if (/^(oi|ola|e ai|bom dia|boa tarde|boa noite)\W*$/.test(n)) { const hi = n.match(/bom dia|boa tarde|boa noite/); return (hi ? hi[0][0].toUpperCase() + hi[0].slice(1) : 'Oi') + ', tudo bem? Que bom te ver por aqui! Como está sua scooter?'; }
   if (/^(tchau|ate mais|ate logo|falou)\W*$/.test(n)) return 'Até mais! Pilote com cuidado.';
   if (/(te amo|gosto de voce|voce e (legal|linda|demais|otima))/.test(n)) return 'Que carinho, obrigada! Sou uma IA, mas adoro ajudar nos seus passeios.';
   return null;
@@ -2766,7 +2772,7 @@ function readAudio() {
   if (rec && !rec.keep && ((au.media && au.media.playing) || au.active)) rec.abort(); // solta o microfone para a música seguir
   document.body.classList.toggle('playing', !!(au.media && au.media.playing) || !mp.paused);
   const mo = motoOn(), ble = document.body.classList.contains('on');
-  if (mo !== document.body.classList.contains('moto-on') && !ble && !wanted) $('status').textContent = mo ? moto + ' · som na moto' : 'Desconectado';
+  if (mo !== document.body.classList.contains('moto-on') && !ble && !wanted) $('status').textContent = mo ? moto + ' · som na scooter' : 'Desconectado';
   document.body.classList.toggle('moto-on', mo);
   if (!ble && !wanted) { $('connect-t').textContent = mo ? 'Conectado' : 'Conectar'; $('disconnect').disabled = !mo; }
 }
@@ -2776,19 +2782,19 @@ function paintCon() {
   readAudio();
   const ok = motoOn(), ble = document.body.classList.contains('on');
   $('con').classList.toggle('ok', ok);
-  $('con-t').textContent = ok ? moto + ' conectado' : ble ? 'Painel conectado' : 'Moto não conectada';
-  $('con-s').textContent = ok ? 'O som está saindo na moto' : ble ? 'Recebendo dados' : 'Ligue a moto para começar';
+  $('con-t').textContent = ok ? moto + ' conectado' : ble ? 'Painel conectado' : 'Scooter não conectada';
+  $('con-s').textContent = ok ? 'O som está saindo na scooter' : ble ? 'Recebendo dados' : 'Ligue a scooter para começar';
   $('cc-audio').classList.toggle('ok', ok);
   const need = NAT && au.hasBt && !au.btPerm;
-  $('ca-s').textContent = !NAT ? 'Toque na moto na lista de Bluetooth do celular' : need ? 'Permita o Bluetooth para achar a moto' : au.btOn === false ? 'O Bluetooth do celular está desligado' : ok ? moto + ' · som na moto' : moto ? 'Último usado: ' + moto : 'Funciona com qualquer Bluetooth de áudio';
+  $('ca-s').textContent = !NAT ? 'Toque na scooter na lista de Bluetooth do celular' : need ? 'Permita o Bluetooth para achar a scooter' : au.btOn === false ? 'O Bluetooth do celular está desligado' : ok ? moto + ' · som na scooter' : moto ? 'Último usado: ' + moto : 'Funciona com qualquer Bluetooth de áudio';
   $('ca-go').textContent = !NAT || ok ? 'Testar' : need ? 'Permitir' : 'Conectar';
   $('cc-data').classList.toggle('ok', ble);
-  $('cd-s').textContent = ble ? $('status').textContent : 'Bateria e velocidade, em motos com painel Bluetooth';
+  $('cd-s').textContent = ble ? $('status').textContent : 'Bateria e velocidade, em scooters com painel Bluetooth';
   $('cd-go').textContent = ble ? 'Desconectar' : 'Procurar';
   const names = au.paired.filter((d) => d.audio || d.name === moto);
   $('ca-pick').hidden = !NAT || !names.length;
   $('ca-list').replaceChildren(...names.map((d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.name; b.className = d.name === moto ? 'on' : ''; b.onclick = () => { if (!au.outs.includes(d.name)) { setMoto(d.name); NAT.openBluetooth(); } paintCon(); }; return b; }));
-  $('con-n').textContent = !NAT ? 'O controle do Spotify, Deezer e Apple Music funciona no aplicativo Android (APK).' : ok ? 'O som da moto não envia dados do painel. A bateria continua pelo GPS.' : 'Em Conectar, toque em ' + (moto || 'sua moto') + ' na lista do Android. Depois volte aqui.';
+  $('con-n').textContent = !NAT ? 'O controle do Spotify, Deezer e Apple Music funciona no aplicativo Android (APK).' : ok ? 'O som da scooter não envia dados do painel. A bateria continua pelo GPS.' : 'Em Conectar, toque em ' + (moto || 'sua scooter') + ' na lista do Android. Depois volte aqui.';
 }
 window.nativeBack = () => {
   const d = [...document.querySelectorAll('dialog[open]')].at(-1);
@@ -2802,7 +2808,7 @@ function openCon() { paintCon(); $('con').showModal(); }
 $('con-close').onclick = () => $('con').close();
 $('con').onclick = (e) => { if (e.target === $('con')) $('con').close(); };
 $('ca-go').onclick = async () => {
-  if (!NAT || motoOn()) { $('mu-test').onclick(); $('con-n').textContent = 'Ouviu na moto? Se saiu no celular, conecte a moto no Bluetooth do Android.'; }
+  if (!NAT || motoOn()) { $('mu-test').onclick(); $('con-n').textContent = 'Ouviu na scooter? Se saiu no celular, conecte a scooter no Bluetooth do Android.'; }
   else if (au.hasBt && !au.btPerm) { if (!await natAsk('bt')) NAT.openAppInfo(); paintCon(); }
   else NAT.openBluetooth();
 };
@@ -2815,7 +2821,7 @@ function paintApps() {
   $('hero').classList.toggle('play', !!(m && m.playing));
   if (m && m.playing) $('ap-msg').textContent = '';
   $('ap-t').textContent = m && m.title ? m.title : NAT ? (au.access ? 'Nada tocando' : a[0]) : 'Abra seu app de música';
-  $('ap-a').textContent = m ? [m.artist, m.app].filter(Boolean).join(' · ') : NAT ? (au.access ? 'Toque em um app abaixo' : 'Os botões controlam o app que estiver tocando') : 'O som sai na moto quando ela está conectada';
+  $('ap-a').textContent = m ? [m.artist, m.app].filter(Boolean).join(' · ') : NAT ? (au.access ? 'Toque em um app abaixo' : 'Os botões controlam o app que estiver tocando') : 'O som sai na scooter quando ela está conectada';
   $('ap-o').hidden = !NAT; $('ap-o').classList.toggle('off-chip', !motoOn()); $('ap-d').textContent = motoOn() ? 'Som em ' + moto : 'Som no celular';
   $('ap-open').hidden = !NAT; $('ap-open').textContent = 'Abrir o ' + a[0];
   if (waitApp) { $('ap-t').textContent = APPS[waitApp][0]; $('ap-a').textContent = 'Começando a tocar...'; }
@@ -3071,7 +3077,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { dro
 
 // ===== Atualizações =====
 const VERSION = NAT ? NAT.version() : '1.30';
-const NOTES = ['A Charlote lê suas rotas, a bateria e o clima de 7 dias', 'GPS e cálculo da bateria mais precisos', 'Avisos da Charlote com o app fechado', 'Tela sempre ativa, ou 5, 10 e 15 minutos', 'A Charlote pilota a motinha no mapa'];
+const NOTES = ['A Charlote lê suas rotas, a bateria e o clima de 7 dias', 'GPS e cálculo da bateria mais precisos', 'Avisos da Charlote com o app fechado', 'Tela sempre ativa, ou 5, 10 e 15 minutos', 'A Charlote pilota a scooter no mapa'];
 $('ver-row').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
 function showNotes(title, list) {
