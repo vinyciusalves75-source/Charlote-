@@ -1879,7 +1879,19 @@ function pickVoice() {
 function wantsFish() {
   try { const v = localStorage.getItem('scooters-voz-' + lang); return v === null || v === '__fish'; } catch (e) { return true; }
 }
-fetch(API + 'api/voz').then((r) => (r.ok ? r.json() : null)).then((d) => { fishOk = !!(d && d.ready); fillVoices(); $('voice-note').textContent = fishOk ? L('O texto que ela fala é enviado ao Fish Audio.', 'The text she speaks is sent to Fish Audio.') : ''; }).catch(() => {});
+let fishAt = 0;
+// Confere a voz natural sempre que o app volta, até ela responder que está pronta
+function checkFish() {
+  if (fishOk || document.hidden || Date.now() - fishAt < 8000) return;
+  fishAt = Date.now();
+  fetch(API + 'api/voz', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    fishOk = !!(d && d.ready); fillVoices();
+    if (fishOk) $('voice-note').textContent = L('Na voz natural, o texto que ela fala é enviado ao Fish Audio.', 'With the natural voice, the text she speaks is sent to Fish Audio.');
+  }).catch(() => {});
+}
+checkFish();
+document.addEventListener('visibilitychange', checkFish);
+for (const id of ['menu', 'ai-open']) $(id).addEventListener('click', checkFish);
 function fillVoices() {
   const fish = fishOk && wantsFish(), cur = pickVoice(), list = voiceChoices();
   const HELLO = L('Oi! Eu sou a Charlote. Vamos rodar juntas?', "Hi! I'm Charlote. Shall we ride together?");
@@ -2687,8 +2699,8 @@ $('ai').addEventListener('close', () => { endTalk(); dropRec(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { dropRec(); if (LV && LV.state === 'hear' && LV.stop) LV.stop(); } });
 
 // ===== Atualizações =====
-const VERSION = NAT ? NAT.version() : '1.28';
-const NOTES = ['A música não para mais sozinha', 'Spotify, Deezer e Apple Music tocam sem sair do app', 'Funciona com qualquer Bluetooth de áudio', 'Charlote com mensagem de áudio e conversa ao vivo', 'Vozes femininas para escolher'];
+const VERSION = NAT ? NAT.version() : '1.29';
+const NOTES = ['A voz natural da Charlote liga sozinha', 'IA da Charlote no ar', 'A música não para mais sozinha', 'Funciona com qualquer Bluetooth de áudio'];
 $('ver-row').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
 function showNotes(title, list) {
