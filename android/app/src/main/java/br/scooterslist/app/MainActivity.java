@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
     web = new WebView(this);
-    web.setBackgroundColor(0xFF090D16);
+    web.setBackgroundColor(0); // deixa ver o logo da abertura até a página aparecer
     web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
     setContentView(web);
     WebSettings s = web.getSettings();
@@ -164,6 +164,7 @@ public class MainActivity extends Activity {
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
     @JavascriptInterface public String version() { return "2.0"; }
+    @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
     @JavascriptInterface public void volume(int v) { audio.volume(v); }
@@ -211,8 +212,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) { sr.destroy(); sr = null; } }); }
     @JavascriptInterface public void ttsInit() {
       runOnUiThread(() -> {
-        if (tts != null) { MainActivity.this.voices(); return; }
-        tts = new TextToSpeech(MainActivity.this, st -> { ttsOk = st == TextToSpeech.SUCCESS; MainActivity.this.voices(); });
+        if (tts != null) { new Thread(MainActivity.this::voices).start(); return; }
+        tts = new TextToSpeech(MainActivity.this, st -> { ttsOk = st == TextToSpeech.SUCCESS; new Thread(MainActivity.this::voices).start(); });
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
           @Override public void onStart(String i) {}
           @Override public void onDone(String i) { speechEnd(i); }

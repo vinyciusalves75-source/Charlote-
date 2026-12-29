@@ -36,7 +36,7 @@ try {
   sh('logcat -c');
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
-  sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(14000); shot('1-inicio');
+  sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
   ok('página dentro do APK', await js('!!NAT && VERSION') === '2.0');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
@@ -75,7 +75,7 @@ try {
   // bloqueio, voz, cópia
   ok('fala termina', await js("Promise.race([phoneSpeak('Oi').then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])"), 'vozes ' + await js('speechSynthesis.getVoices().length'));
   await js("write('scooters-lock',null);(async()=>{const s=rand(16);write('scooters-lock',{salt:b64(s),hash:await hashPin('1234',s),len:4,bio:null,face:null})})()"); await wait(1200);
-  sh(`shell am force-stop ${APP}`); sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(12000); shot('7-bloqueio');
+  sh(`shell am force-stop ${APP}`); sh(`shell am start -W -n ${APP}/.MainActivity`); await attach(); await wait(20000); shot('7-bloqueio');
   ok('abre bloqueado', !(await js("$('gate').hidden"))); await js("for(const k of '1234')$('pad').querySelector('[data-k=\"'+k+'\"]').click()"); await wait(1500); ok('senha abre', await js("$('gate').hidden"));
   ok('dados ficam salvos', await js('routes.length') >= 1);
   await js("go('config')"); await wait(1200); shot('8-ajustes');

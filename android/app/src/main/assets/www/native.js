@@ -146,4 +146,5 @@
     }
   });
   on.ble = on.ble || [];
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => N.ready())));
 })();
