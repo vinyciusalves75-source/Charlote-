@@ -1,7 +1,7 @@
 # Monta a base de locais do Brasil: oficinas, bicicletarias, saúde de emergência, farmácias, postos, mercados e pontos de recarga.
 # Fonte: Overture Maps Foundation (overturemaps.org), licenças CDLA-Permissive-2.0 e Apache-2.0.
 import duckdb,time,os,json,re,math,unicodedata,collections
-os.makedirs('saida/v1',exist_ok=True); t0=time.time(); lg=open('saida/resumo.txt','w')
+os.makedirs('saida/v1',exist_ok=True); os.makedirs('saida/v1/x',exist_ok=True); EX='tkdzrjw'; t0=time.time(); lg=open('saida/resumo.txt','w')
 def log(*a): s=' '.join(str(x) for x in a); print(s,flush=True); lg.write(s+'\n'); lg.flush()
 REL='2026-12-16.0'
 c=duckdb.connect(); c.execute("install httpfs; load httpfs; set s3_region='us-west-2'; set http_retries=8; set http_timeout=120; set preserve_insertion_order=false;")
@@ -41,6 +41,13 @@ def kind(n,cat,h,cf):
     if UPA.search(q) and not HBAD.search(q) and re.search('health|hospital|clinic|medical|care|government|^$',h): return 'h' if cf>=.5 else None
     if cat=='emergency_department' and cf>=.6 and not HBAD.search(q): return 'h'
     if re.search(r'eletroposto|recarga (de )?(veic|carro|eletr)|carregador\w* (de )?(veic|carro|eletr)|ev charg|charging',q): return 'c'
+    if cat=='bus_station' or re.search(r'^(terminal )?(estacao )?rodoviari[ao]\b|terminal (rodoviario|urbano)',q): return 't' if cf>=.4 and not re.search('hotel|restaur|lanchon|posto|farmac|estaciona',q) else None
+    if cat in('bank','credit_union','atm') or re.search(r'^(banco (do brasil|bradesco|itau|santander|inter\b)|caixa economica|sicoob|sicredi|bradesco|itau\b|santander|loterica)',q): return 'k' if cf>=.6 and not re.search('correspondente|consorcio|emprestimo|promotora|seguro',q) else None
+    if cat=='bakery' or re.search(r'padaria|panificadora|confeitaria',q): return 'd' if cf>=.6 else None
+    if cat=='pizza_restaurant' or 'pizzaria' in q: return 'z' if cf>=.65 else None
+    if re.search('restaurant|casual_eatery|fast_food',h): return 'r' if cf>=.75 else None
+    if cat in('police_department','police_station') or re.search(r'^(delegacia|policia (militar|civil|rodoviaria))|\bupa? ?ps\b',q): return 'j' if cf>=.5 else None
+    if cat in('shopping_center','shopping_mall'): return 'w' if cf>=.6 else None
     if cat in('pharmacy','pharmacy_and_drug_store','drugstore') and cf>=.6: return 'f'
     if cat=='gas_station' and cf>=.6: return 'g'
     if cat=='supermarket' or (cat=='grocery_store' and MERC.search(q)): return 's' if cf>=.6 else None
@@ -75,19 +82,24 @@ for x in rows:
     out.append(x); grid[g].append((x,q)); tel[x[7]].append(x)
     if u: urg[ug].append(x)
 log('sem repetidos',len(out),collections.Counter(x[1] for x in out).most_common())
-tiles=collections.defaultdict(list)
-for x in out: tiles[(math.floor(x[3]*4),math.floor(x[4]*4))].append([x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[0]]+([1] if x[8] else []))
-tot=0; big=[]
-for (a,b),L in tiles.items():
-    t=json.dumps(L,ensure_ascii=False,separators=(',',':')); tot+=len(t.encode()); big.append((len(t),a,b)); open(f'saida/v1/{a}_{b}.json','w').write(t)
+tot=0
+for pasta,sel in(('v1',lambda k:k not in EX),('v1/x',lambda k:k in EX)):
+    tiles=collections.defaultdict(list); big=[]
+    for x in out:
+        if sel(x[1]): tiles[(math.floor(x[3]*4),math.floor(x[4]*4))].append([x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[0]]+([1] if x[8] else []))
+    for (a,b),L in tiles.items():
+        t=json.dumps(L,ensure_ascii=False,separators=(',',':')); tot+=len(t.encode()); big.append((len(t),a,b)); open(f'saida/{pasta}/{a}_{b}.json','w').write(t)
+    log(pasta,'quadros',len(tiles),'maiores',sorted(big)[-3:])
+    if pasta=='v1': base=tiles
+tiles=base
 json.dump({'versao':REL,'total':len(out),'fonte':'Overture Maps Foundation','quadros':sorted(f'{a}_{b}' for a,b in tiles)},open('saida/v1/indice.json','w'),separators=(',',':'))
 open('saida/LEIA.md','w').write(f'# Locais do Brasil\n\nOficinas, bicicletarias, saúde, farmácias, postos, mercados e recarga, por quadros de 0,25 grau.\n\nFonte: [Overture Maps Foundation](https://overturemaps.org), edição {REL}. Licenças CDLA-Permissive-2.0 e Apache-2.0, conforme a origem de cada local.\nGerado por `servicos/locais.py`.\n')
-log('quadros',len(tiles),'MB',round(tot/1e6,1),'maiores',sorted(big)[-4:],round(time.time()-t0),'s')
+log('quadros',len(tiles),'MB',round(tot/1e6,1),round(time.time()-t0),'s')
 for nm,la,lo in[('Marialva',-23.4853,-51.7918),('Sarandi',-23.4441,-51.8739),('Maringa',-23.4205,-51.9333),('Sao Paulo',-23.5505,-46.6333)]:
     for k in 'eh':
         L=sorted((math.hypot((x[3]-la)*111.3,(x[4]-lo)*102),x) for x in out if x[1]==k and abs(x[3]-la)<.25 and abs(x[4]-lo)<.25)
         log('==',nm,k,len(L)); 
         for d,x in L[:28]: log('  %.1f km'%d,x[2],'|',x[5],'|',x[6],'|',x[7],x[0])
 import random; random.seed(3)
-for k in 'eahc':
+for k in 'eahctkdzrjw':
     L=[x for x in out if x[1]==k]; log('amostra',k,[x[2]+' ('+x[6]+')' for x in random.sample(L,min(45,len(L)))])

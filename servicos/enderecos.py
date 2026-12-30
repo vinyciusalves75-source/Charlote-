@@ -1,7 +1,7 @@
 # Endereços do Brasil a partir do CNEFE (Censo 2022, IBGE): ruas, bairros, CEP e números com posição.
 # Nome de pessoa ou de comércio não entra: só rua, bairro, CEP e número.
 import duckdb,os,sys,json,re,math,time,unicodedata,collections,subprocess,urllib.request,glob
-UFS=sys.argv[1].split(','); OUT='saida/e1'; os.makedirs(OUT,exist_ok=True); t0=time.time(); lg=open('saida/enderecos.txt','a')
+UFS=sys.argv[1].split(','); OUT='saida/e1'; os.makedirs(OUT,exist_ok=True); t0=time.time(); lg=open('saida/enderecos.txt','w')
 def log(*a): s=' '.join(str(x) for x in a); print(s,flush=True); lg.write(s+'\n'); lg.flush()
 B='https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/UF/'
 def get(u):
@@ -20,7 +20,7 @@ def nice(t):
     return ' '.join(o)
 def plain(t): return ''.join(x for x in unicodedata.normalize('NFD',(t or '').lower()) if not unicodedata.combining(x))
 def d(a,b): return math.hypot(a[1]-b[1],(a[2]-b[2])*.91)*1.112  # metros, com graus em 1e-5
-def thin(P,tol=14):
+def thin(P,tol=22):
     # tira número com posição absurda e guarda só os pontos que a interpolação não acerta
     if len(P)>4:
         Q=[P[0]]
