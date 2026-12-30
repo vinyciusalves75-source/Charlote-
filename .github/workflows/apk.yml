@@ -17,6 +17,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1', cache-read-only: false }
+      - name: Voz da Charlote
+        run: |
+          V=$PWD/android/app/src/main/assets/www/voz; T=$(mktemp -d); cd $T
+          curl -sSfL --retry 4 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 | tar xj --strip-components=1
+          cp duration_predictor.int8.onnx $V/duracao.onnx; cp text_encoder.int8.onnx $V/texto.onnx; cp vector_estimator.int8.onnx $V/som.onnx; cp vocoder.int8.onnx $V/voz.onnx
+          curl -sSfL --retry 4 https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz | tar xz
+          cp package/dist/ort.wasm.min.js $V/ort.js; cp package/dist/ort-wasm-simd-threaded.mjs $V/ort-wasm.js; cp package/dist/ort-wasm-simd-threaded.wasm $V/ort-wasm.wasm
+          cd $V && sha256sum -c $GITHUB_WORKSPACE/android/voz.sha256
       - name: Montar
         working-directory: android
         run: |
