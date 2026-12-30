@@ -1,0 +1,3 @@
+import fs from 'node:fs';
+const o = []; for (const l of fs.readFileSync('servicos/pontos.txt', 'utf8').trim().split('\n')) { const q = `[out:json][timeout:30];way(around:12,${l})["highway"];out tags;`; for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter']) { await new Promise((r) => setTimeout(r, 2500)); try { const r = await fetch(u, { method: 'POST', headers: { 'user-agent': 'ScootersList/2.4.4 (teste)' }, body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(40000) }); if (r.ok) { o.push(l + ' ' + JSON.stringify((await r.json()).elements.map((e) => e.tags))); break; } } catch (e) {} } }
+fs.writeFileSync('saida/tipo.txt', o.join('\n') + '\n');
