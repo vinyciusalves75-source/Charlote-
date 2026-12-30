@@ -1,1 +1,2 @@
-node servicos/sonda.mjs
+python3 -m pip install -q duckdb 2>&1 | tail -1
+python3 servicos/explora.py
