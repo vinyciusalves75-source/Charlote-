@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.7.1"; }
+    @JavascriptInterface public String version() { return "2.7.2"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -315,9 +315,9 @@ public class MainActivity extends Activity {
         tts = new TextToSpeech(MainActivity.this, st -> { ttsOk = st == TextToSpeech.SUCCESS; fala.post(MainActivity.this::voices); });
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
           @Override public void onStart(String i) {}
-          @Override public void onDone(String i) { speechEnd(i); }
-          @Override public void onError(String i) { again(i); }
-          @Override public void onStop(String i, boolean x) { speechEnd(i); }
+          @Override public void onDone(String i) { if (i.startsWith("c:")) fala.post(() -> clear(i.substring(2))); else speechEnd(i); }
+          @Override public void onError(String i) { if (i.startsWith("c:")) fala.post(() -> plain(i.substring(2))); else again(i); }
+          @Override public void onStop(String i, boolean x) { speechEnd(i.startsWith("c:") ? i.substring(2) : i); }
         });
       });
     }
@@ -332,13 +332,31 @@ public class MainActivity extends Activity {
         if (tts.speak(words, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) speechEnd(id);
       });
     }
+    /** Voz nítida: o celular escreve a frase num arquivo, a Clara trata o som e só então ele toca. Se algo falhar, fala direto. */
+    private MediaPlayer clip; private boolean started; private File raw() { return new File(getCacheDir(), "fala.wav"); }
+    private void quiet() { MediaPlayer m = clip; clip = null; if (m != null) try { m.release(); } catch (RuntimeException ignored) {} }
+    private void plain(String id) { if (tts == null || started || !id.equals(saying)) return; started = true; if (tts.speak(words, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) again(id); }
+    private void clear(String id) {
+      if (started || !id.equals(saying)) return;
+      try {
+        byte[] w = java.nio.file.Files.readAllBytes(raw().toPath()); int[] h = Clara.head(w); if (h == null || h[3] < h[0] / 4) { plain(id); return; }
+        short[] s = Clara.make(Clara.pcm(w, h), h[0], gain >= 2400 ? 2 : gain >= 1700 ? 1 : 0); java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(s.length * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN); for (short v : s) b.putShort(v);
+        File f = new File(getCacheDir(), "clara.wav"); java.nio.file.Files.write(f.toPath(), Voz.wav(b.array(), h[0]));
+        quiet(); MediaPlayer m = clip = new MediaPlayer(); m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+        m.setOnCompletionListener(x -> fala.post(() -> { if (clip == x) { quiet(); speechEnd(id); } }));
+        m.setOnErrorListener((x, a, c) -> { fala.post(() -> { if (clip == x) { quiet(); started = false; plain(id); } }); return true; });
+        m.setDataSource(f.getPath()); m.prepare(); started = true; m.start(); clears++;
+      } catch (IOException | RuntimeException e) { quiet(); started = false; plain(id); }
+    }
+    private volatile int clears; @JavascriptInterface public int claras() { return clears; }
     /** O serviço de voz do celular caiu: liga de novo. */
     @JavascriptInterface public void vozDeNovo() { fala.post(() -> { if (tts != null) { try { tts.shutdown(); } catch (RuntimeException ignored) {} tts = null; ttsOk = false; } }); ttsInit(); }
     /** Volume, por onde o som sai e se o celular está calando tudo. */
     @JavascriptInterface public String somEstado() { return audio.sound(); }
     @JavascriptInterface public void say(String id, String text, String lang, String voice, float pitch, float rate) {
       fala.post(() -> {
-        saying = id; words = text; tongue = lang; second = false;
+        String old = saying; if (clip != null) { quiet(); speechEnd(old); }
+        saying = id; words = text; tongue = lang; second = false; started = false;
         for (int i = 0; i < 25 && !ttsOk && tts != null; i++) SystemClock.sleep(100);
         if (!ttsOk) { speechEnd(id); return; }
         tts.setLanguage(Locale.forLanguageTag(lang));
@@ -346,7 +364,9 @@ public class MainActivity extends Activity {
         try { for (Voice v : tts.getVoices()) if (v.getName().equals(want)) tts.setVoice(v); } catch (Exception ignored) {}
         tts.setPitch(pitch); tts.setSpeechRate(rate);
         getSystemService(AudioManager.class).requestAudioFocus(focus);
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) again(id);
+        if (text.length() > 260) { plain(id); return; }
+        tts.stop(); if (tts.synthesizeToFile(text, new Bundle(), raw(), "c:" + id) != TextToSpeech.SUCCESS) { plain(id); return; }
+        fala.postDelayed(() -> { if (!started && id.equals(saying)) { plain(id); } }, 3000);
       });
     }
     @JavascriptInterface public void notices(String json) { try { Avisos.save(MainActivity.this, json); } catch (JSONException ignored) {} }
@@ -369,7 +389,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String noticeTest() { return Avisos.show(MainActivity.this); }
     @JavascriptInterface public String takeNotice() { String k = notice; notice = ""; return k; }
     @JavascriptInterface public boolean boosted() { return MainActivity.this.boosted(); }
-    @JavascriptInterface public void hush() { fala.post(() -> { if (tts != null) tts.stop(); }); }
+    @JavascriptInterface public void hush() { fala.post(() -> { String id = saying; saying = ""; if (tts != null) tts.stop(); if (clip != null) quiet(); if (!id.isEmpty()) speechEnd(id); }); }
     @JavascriptInterface public void save(String name, String text) {
       runOnUiThread(() -> { toSave = text; try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE); } catch (ActivityNotFoundException e) { event("saved", false); } });
     }
