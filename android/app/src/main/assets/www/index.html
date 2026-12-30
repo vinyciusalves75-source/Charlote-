@@ -558,6 +558,7 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 @keyframes rosto{0%{background-position:0 0}22%{background-position:25% 0}25%{background-position:0 0}42%{background-position:50% 0}56%{background-position:75% 0}61%{background-position:50% 0}74%{background-position:100% 0}83%{background-position:50% 0}90%{background-position:0 0}96%{background-position:25% 0}99%{background-position:0 0}}
 .her.pk.up b.pin3{transform:translate(-50%,-100%) translateY(-12px) scale(1.14)}.up .pin3 em{animation-duration:2.6s}
 @media(prefers-reduced-motion:reduce){.pin3 em{animation:none}}
+#ble-pick>div button{position:relative;padding-right:56px}#ble-pick button[data-s]::after{content:'';position:absolute;right:16px;top:50%;width:22px;height:20px;transform:translateY(-50%);--c:#4ade80;background:linear-gradient(var(--c),var(--c)) 0 100%/4px 30%,linear-gradient(var(--c),var(--c)) 33% 100%/4px 52%,linear-gradient(var(--c),var(--c)) 67% 100%/4px 76%,linear-gradient(var(--c),var(--c)) 100% 100%/4px 100%;background-repeat:no-repeat}#ble-pick button[data-s='1']::after{--c:#f87171;clip-path:inset(0 77% 0 0)}#ble-pick button[data-s='2']::after{--c:#fbbf24;clip-path:inset(0 50% 0 0)}#ble-pick button[data-s='3']::after{clip-path:inset(0 23% 0 0)}#ble-pick .nb{text-align:center}#ble-pick .nb[hidden]{display:none}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -1503,7 +1504,7 @@ if (B.pct !== null && B.e0 === undefined) {
   B.ap = B.pct; B.am = 0; B.ae = 0; delete B.d;
 }
 function keepB() { try { localStorage.setItem('scooters-base', JSON.stringify(B)); localStorage.setItem('scooters-odo', JSON.stringify(O)); } catch (e) {} }
-const readAuto = () => (B.auto ? parseInt($('i-bat').textContent, 10) : NaN);
+let readAuto = () => (B.auto ? parseInt($('i-bat').textContent, 10) : NaN);
 function charge() {
   const now = readAuto(), u = usage();
   if (!Number.isNaN(now)) { const from = T.bat !== null && T.bat >= now ? T.bat : now; return { mode: 'auto', from, spent: from - now, left: now, u }; }
@@ -5212,6 +5213,13 @@ Object.assign(ROT, { mineRoute, setPaths, paths, savePath, learnedFor, alike, ch
 // ela aparece no mapa assim que o app abre; esta posição é só para mostrar, não entra nos km nem na bateria
 let seen3 = null; const spot26 = () => prev || seen3;
 { const f = drawRoute; drawRoute = () => { if (prev || !seen3 || T.pts.length) return f(); prev = { ...seen3, t: 0, v: 0 }; try { f(); } finally { prev = null; } }; }
+// no mapa pequeno, ela fica longe do botão “Para onde vamos?”, para dar para segurar
+const clear26 = () => {
+  if (!map || isFull() || N || view === 'br' || !pin) return; const w = map.getSize().x, h = map.getSize().y, p = map.latLngToContainerPoint(pin.getLatLng()), l = T.pts.map((q) => map.latLngToContainerPoint([q[0], q[1]]));
+  const wide = l.length ? Math.max(...l.map((q) => q.x)) - Math.min(...l.map((q) => q.x)) : 0, tall = l.length ? Math.max(...l.map((q) => q.y)) - Math.min(...l.map((q) => q.y)) : 0;
+  if (wide > w * 0.35 || tall > h * 0.4) return; const X = w * (h < 150 ? 0.82 : 0.52), Y = h * (h < 150 ? 0.7 : h < 220 ? 0.54 : 0.6); if (Math.abs(p.x - X) > 6 || Math.abs(p.y - Y) > 6) map.panBy([p.x - X, p.y - Y], { animate: false });
+};
+{ const f = drawRoute; drawRoute = () => { f(); clear26(); }; }
 const showUp = async () => {
   if (prev || document.hidden || !$('gate').hidden || (seen3 && Date.now() - seen3.at < 6e4)) return;
   try {
@@ -5287,6 +5295,103 @@ const openPick = async (why) => { if (dest.open) dest.close(); if (N && N.on) re
 { const f = control; control = (n) => { if (/\b(escolh\w*|marc\w*|apont\w*|arrast\w*|mostr\w* onde)\b.*\b(no|pelo) mapa\b/.test(n) && !/perigo|buraco|radar|semaforo/.test(n) && !(N && N.on)) { soon(() => { if (LV) endTalk(); if ($('ai').open) $('ai').close(); openPick(null); }); return 'Abri o mapa. Segure em mim e me arraste até onde você quer ir.'; } return f(n); }; }
 { const f = window.nativeBack; window.nativeBack = () => { if (PK && !document.querySelector('dialog[open]')) { pkc.querySelector('[data-p=x]').click(); return true; } return f ? f() : false; }; }
 Object.assign(ROT, { pk: () => PK, startPick, endPick, openPick });
+}
+
+// ===== 2.6.1: bateria que não falha e Bluetooth que confere o aparelho =====
+{
+// só vale a leitura de um painel conectado agora e já reconhecido como scooter
+const live26 = () => !!(device && device.gatt && device.gatt.connected && read('scooters-painel-ok') === device.id);
+readAuto = () => (B.auto && live26() ? parseInt($('i-bat').textContent, 10) : NaN);
+// a última leitura boa vira a base: ao desconectar, a conta segue dela, sem salto e sem voltar para trás
+const anchorAt = (p) => { if (B.pct === p && B.e0 === O.e) return; B.pct = B.ap = p; B.m0 = B.am = O.m; B.e0 = B.ae = O.e; keepB(); };
+{ const f = info; info = (uuid, bytes) => {
+  if (uuid.slice(4, 8) !== '2a19') return f(uuid, bytes);
+  const p = bytes[0], was = parseInt($('i-bat').textContent, 10);
+  if (p > 100 || (p === 0 && !(was > 0 && was <= 6))) { $('i-count').textContent = ++count; log('bateria ' + p + '%: leitura ignorada'); return; } // muito aparelho responde 0% só por não saber
+  if (!live26() && !inspecting) return; f(uuid, bytes); if (live26()) anchorAt(p); }; }
+{ const f = m365Data; m365Data = (c) => { const n = lastReply; f(c); if (lastReply !== n && live26()) { const p = parseInt($('i-bat').textContent, 10); if (p >= 0) anchorAt(p); } }; }
+// o que a pessoa vê no painel da scooter vale mais que qualquer leitura
+{ const f = $('b-save').onclick; $('b-save').onclick = () => {
+  const v = +$('tr-start').value, now = readAuto(); f(); if (!touchedWas || Number.isNaN(now) || Math.abs(now - v) < 6) return;
+  B.auto = false; keepB(); paintTrip(); say('Certo, vale o que você informou: ' + v + '%. Desliguei a leitura automática, que dizia ' + now + '%.'); }; }
+let touchedWas = false; $('b-save').addEventListener('click', () => { touchedWas = touched; }, true);
+const wipe26 = () => { $('i-bat').textContent = '—'; $('i-speed').textContent = '—'; paintTrip(); };
+{ const f = lost; lost = async () => { wipe26(); return f(); }; }
+{ const f = $('disconnect').onclick; $('disconnect').onclick = (e) => { f(e); wipe26(); }; }
+{ const f = fail; fail = (e) => { f(e); wipe26(); }; }
+
+// ---- conexão ----
+let inspecting = false;
+const drop26 = (t) => { wanted = false; stopped = true; try { device.gatt.disconnect(); } catch (e) {} wipe26(); $('connect').disabled = false; $('disconnect').disabled = true; status('Desconectado'); say(t); };
+session = async () => {
+  const name = device.name || 'sem nome'; status('Conectando...'); let server;
+  for (let n = 1; !server; n++) {
+    if (!wanted) return;
+    try { server = await device.gatt.connect(); }
+    catch (err) {
+      if (/permita/.test(err.message)) throw err;
+      if (n === 4) throw new Error('não consegui conectar. Ligue a scooter, chegue perto e feche o app do fabricante.');
+      log('conexão ' + n + ': ' + err.message); status(n === 1 ? 'Conectando...' : 'Ainda conectando, chegue mais perto...'); await new Promise((r) => setTimeout(r, 700 * n));
+    }
+  }
+  if (!wanted) { server.disconnect(); return; }
+  $('disconnect').disabled = false; const brand = $('brand').value, known = read('scooters-painel-ok') === device.id;
+  if (!known) status('Conferindo ' + name + '...'); keepAwake();
+  inspecting = true; const r0 = lastReply;
+  try { await inspect(server); if (brand === 'm365' || (brand === 'auto' && /^MIScooter/i.test(device.name || ''))) await startM365(server);
+    if (!known && brand !== '') for (let i = 0; i < 12 && lastReply === r0 && Number.isNaN(parseInt($('i-bat').textContent, 10)); i++) await new Promise((r) => setTimeout(r, 250)); } finally { inspecting = false; }
+  if (!wanted || !device.gatt.connected) return;
+  if (!known && brand !== '') {
+    const p = parseInt($('i-bat').textContent, 10);
+    if (lastReply === r0 && !(p > 0)) return drop26('“' + name + '” não envia dados de scooter, então não conectei. Sua bateria continua pela conta do GPS.');
+    if (lastReply === r0 && !confirm('“' + name + '” informou ' + p + '% de bateria. É isso que a sua scooter marca agora? Se for um fone ou outro aparelho, toque em Cancelar.')) return drop26('Tudo bem, não vou usar esse aparelho.');
+  }
+  if (brand !== '') write('scooters-painel-ok', device.id); write('scooters-panel', device.id); try { localStorage.setItem('scooters-last', device.id); } catch (e) {}
+  status('Conectado: ' + name); const p = parseInt($('i-bat').textContent, 10); if (live26() && p >= 0) anchorAt(p); paintTrip();
+};
+{ const f = paintTrip; paintTrip = () => { f(); if (B.auto && Number.isNaN(readAuto())) $('b-auto-s').textContent = 'Sem painel conectado: vale o que você informou'; }; }
+
+// ---- quilômetros: só conta quando está rodando de verdade ----
+// parada, a posição dança e a velocidade tem ruído; isso virava km e gastava a bateria
+let riding = false, hot = 0, coldAt = 0, wait26 = [], force26 = false, sat = !!read('scooters-sat');
+const step26 = (v, t, moved) => {
+  if (v >= 1.6 && moved) { hot++; coldAt = 0; if (hot >= 3 && !riding) { riding = true; const l = wait26.filter((x) => t - x[4] < 2e4); wait26 = []; for (const x of l) move0(x[0], x[1], x[2], x[3]); } }
+  else if (v < 0.8) { hot = 0; coldAt = coldAt || t; if (riding && t - coldAt > 3e4) riding = false; if (!riding) wait26 = []; }
+};
+const move0 = addMove; addMove = (m, v, c, dt) => { if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
+{ const f = trackPoint; trackPoint = (now, d, dt, ms, fresh, c, draw = true) => {
+  const t = fixAt || Date.now(), before2 = riding; if (!force26) step26(ms || 0, t, d > 0 || fresh);
+  if (riding && !before2 && !T.pts.length) fresh = true;
+  if (riding || force26) return f(now, d, dt, ms, fresh, c, draw);
+  if (d > 0 && dt > 0) addMove(d, ms, c, dt); if (!bulk) paintTrip(); }; }
+bridge = (now, t, from, ms, c) => { // trecho sem sinal ou com a tela apagada
+  const dt = (t - from.t) / 1000, m = kmBetween(from, now) * 1000, v = m / dt, go = ms > 1.6 || from.v > 1.6;
+  const real = dt > 0 && dt < 900 && v > 1.2 && v < 33 && m > Math.max(40, 2.5 * ((c && c.accuracy) || 20)) && ((riding && go) || (go && m > 80) || m > 250);
+  if (real) { const run = ms > 1 && from.v > 1 && dt < 120 ? (ms + from.v) / 2 * dt : m * 1.1; force26 = true; try { move0(Math.min(Math.max(run, m), m * 1.3), v, null, dt); ref = alt = null; kv = v; trackPoint(now, 0, 0, Math.max(ms || 0, 1), true, c); } finally { force26 = false; } if (ms > 1.6) { riding = true; coldAt = 0; } }
+  else { ref = alt = null; if (dt > 60) { riding = false; hot = 0; wait26 = []; } trackPoint(now, 0, 0, ms || 0, true, c); }
+};
+{ const f = onPos; onPos = (p) => {
+  const c = p.coords; if (typeof c.speed === 'number') { if (!sat) { sat = true; write('scooters-sat', true); } return f(p); }
+  if (!sat || c.accuracy > 40 || (prev && p.timestamp <= prev.t)) return f(p);
+  // posição da rede ou do Wi-Fi, sem velocidade: serve para se localizar, nunca para contar km
+  const had = prev, moving = speedNow > 1.6 && lastFix && p.timestamp - lastFix.t < 9e4; if (moving) return;
+  if (had && !had.net && p.timestamp - had.t < 2e4) return; const keep = lastFix;
+  prev = { lat: c.latitude, lng: c.longitude, t: p.timestamp, v: 0, net: 1 }; lastFix = keep; fixAt = p.timestamp; speedNow = 0; acc2 = c.accuracy; $('gps-v').textContent = '0'; $('gps-info').textContent = 'Posição aproximada';
+  if (!bulk) { if (!had) drawRoute(); if (N && N.on) paintNav(); } }; }
+{ const f = onPos; onPos = (p) => { if (prev && prev.net && typeof p.coords.speed === 'number') { prev = lastFix ? { ...lastFix } : null; } return f(p); }; }
+
+// ---- arruma o que os erros antigos deixaram gravado ----
+if (read('scooters-261') !== 1) {
+  write('scooters-261', 1);
+  // aprendizado feito com km que não existiram: fora do que uma scooter faz (12 a 130 km por carga), sai
+  calib = calib.filter((c) => { const full = c.km / c.drop * 100; return full >= 12 && full <= 130; }); write('scooters-calib', calib);
+  if (bat.some((x) => x.p === 0)) { bat = bat.filter((x) => x.p !== 0); saveBat(); }
+  if (read('scooters-panel')) { write('scooters-panel', null); try { localStorage.removeItem('scooters-last'); localStorage.removeItem('scooters-last-name'); } catch (e) {} } // confere de novo na próxima conexão
+}
+{ const f = lesson; lesson = (p) => { const l = f(p); if (!l) return l; const full = l.km / l.drop * 100; return full >= 12 && full <= 130 ? l : null; }; }
+if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; startGps(); }
+Object.assign(ROT, { ride26: () => riding, live26 });
+paintTrip();
 }
 </script>
 </body>

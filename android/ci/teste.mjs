@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.6');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.6.1');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -160,6 +160,9 @@ try {
   await js("endNav();fullMap(false)"); await wait(500);
   }
   parado('navegar');
+  // bateria: parada não gasta, 0% de aparelho estranho não vale
+  { const o0 = await js('O.m'), b0 = await js('Math.round(charge().left)'); for (let i = 0; i < 12; i++) { sh(`emu geo fix ${(-46.638402 + (i % 3) * 0.0004).toFixed(6)} -23.545487 500 6 0.4`); await wait(1000); } const o1 = await js('O.m'); ok('parada não conta km nem gasta bateria', o1 - o0 < 1 && (await js('Math.round(charge().left)')) === b0, (o1 - o0) + ' m, ' + b0 + '%');
+    ok('0% de aparelho estranho não vale', await js("info('00002a19-0000-1000-8000-00805f9b34fb',new Uint8Array([0])),$('i-bat').textContent!=='0%'&&charge().mode!=='auto'")); }
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
   parado('gps');
@@ -187,7 +190,7 @@ try {
   await js("go('home');endTalk();$('ai').close();window.__calls=0;natOn('call',()=>{__calls++});mp.pause();NAT.media('pause','')"); for (let i = 0; i < 12 && await js('NAT.audio().includes("\\"active\\":true")'); i++) await wait(1000); lines.push('INFO  som antes do fone: ' + (await js('NAT.audio()')).slice(0, 200));
   sh('shell input keyevent 79'); await wait(2500); const c1 = JSON.parse(await js("JSON.stringify([__calls,!!LV,$('ai').open,NAT.fone(),NAT.foneMic()])")); ok('botão do fone chama a Charlote', c1[0] === 1 && c1[2], JSON.stringify(c1)); shot('8c-fone'); await js("endTalk();$('ai').close()"); await wait(800);
   sh('shell input keyevent HOME'); await wait(1200); sh(`shell am start -W -a android.intent.action.VOICE_COMMAND -n ${APP}/.MainActivity`); await wait(3000); const c2 = JSON.parse(await js("JSON.stringify([__calls,$('ai').open])")); ok('comando de voz do fone abre a Charlote', c2[0] === 2 && c2[1], JSON.stringify(c2)); lines.push('INFO  quem atende o comando de voz: ' + sh('shell cmd package query-activities --brief -a android.intent.action.VOICE_COMMAND').replace(/\s+/g, ' ').slice(0, 300)); await js("endTalk();$('ai').close()"); await wait(600);
-  await js("go('config');scrollTo(0,1e6)"); await wait(1200); shot('8b-empresa'); ok('nome da empresa no fim', /Charlote Tecnology Corporation©[\s\S]*2\.6/.test(await js("$('corp').innerText"))); await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); { const f = []; for (let i = 0; i < 5; i++) { await js("$('ntc-test').click()"); await wait(900); f.push([await js("$('ntc-note').textContent"), nts().length, (sh('shell dumpsys notification --noredact').match(/android\.title=String \(([^)]*)/g) || []).join()]); } ok('cada exemplo traz outra frase', new Set(f.map((x) => x[0])).size === 5 && new Set(f.map((x) => x[2])).size >= 4 && f.every((x) => x[1] === 1), JSON.stringify(f).slice(0, 500)); } sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
+  await js("go('config');scrollTo(0,1e6)"); await wait(1200); shot('8b-empresa'); ok('nome da empresa no fim', /Charlote Tecnology Corporation©[\s\S]*2\.6\.1/.test(await js("$('corp').innerText"))); await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); { const f = []; for (let i = 0; i < 5; i++) { await js("$('ntc-test').click()"); await wait(900); f.push([await js("$('ntc-note').textContent"), nts().length, (sh('shell dumpsys notification --noredact').match(/android\.title=String \(([^)]*)/g) || []).join()]); } ok('cada exemplo traz outra frase', new Set(f.map((x) => x[0])).size === 5 && new Set(f.map((x) => x[2])).size >= 4 && f.every((x) => x[1] === 1), JSON.stringify(f).slice(0, 500)); } sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
   sh('root'); await wait(5000); sh('shell service call notification 1'); sh('shell input keyevent HOME'); await wait(2500);
   const fire = () => sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.AVISO`);
   sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.FECHAR`); await wait(1500); ok('"Agora não" fecha', nts().length === 0);

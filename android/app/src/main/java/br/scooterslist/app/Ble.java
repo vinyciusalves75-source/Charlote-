@@ -17,6 +17,7 @@ class Ble extends BluetoothGattCallback {
   private final Context c; private final Out out; private final Handler h = new Handler(Looper.getMainLooper());
   private final BluetoothAdapter ad;
   private BluetoothGatt gatt; private ScanCallback scan;
+  private String addr; private int tries; private boolean ready; // a 1ª tentativa logo depois da busca costuma falhar no Android: repete aqui, sem incomodar
   Ble(Context c, Out out) { this.c = c; this.out = out; BluetoothManager m = c.getSystemService(BluetoothManager.class); ad = m == null ? null : m.getAdapter(); }
 
   private void send(String op, boolean ok, Object value) {
@@ -41,16 +42,16 @@ class Ble extends BluetoothGattCallback {
   void connect(String addr) {
     scan(false);
     if (ad == null || !BluetoothAdapter.checkBluetoothAddress(addr)) { send("connect", false, "aparelho inválido"); return; }
-    close();
-    gatt = ad.getRemoteDevice(addr).connectGatt(c, false, this, BluetoothDevice.TRANSPORT_LE);
+    close(); this.addr = addr; tries = 0; h.postDelayed(open, 400); // o rádio precisa de um instante para sair da busca
   }
-  void close() { if (gatt != null) { gatt.disconnect(); gatt.close(); gatt = null; } }
+  private final Runnable open = () -> { if (addr == null || ad == null) return; ready = false; tries++; gatt = ad.getRemoteDevice(addr).connectGatt(c, false, this, BluetoothDevice.TRANSPORT_LE); if (gatt == null) send("connect", false, "aparelho inválido"); };
+  void close() { h.removeCallbacks(open); addr = null; if (gatt != null) { gatt.disconnect(); gatt.close(); gatt = null; } }
 
   @Override public void onConnectionStateChange(BluetoothGatt g, int st, int state) {
     h.post(() -> {
       if (g != gatt) return;
-      if (state == BluetoothProfile.STATE_CONNECTED) { if (!g.discoverServices()) send("connect", false, "serviços"); }
-      else if (state == BluetoothProfile.STATE_DISCONNECTED) { g.close(); gatt = null; send("connect", false, "código " + st); out.event("bleLost", new JSONObject()); }
+      if (state == BluetoothProfile.STATE_CONNECTED) { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); h.postDelayed(() -> { if (g == gatt && !ready && !g.discoverServices()) send("connect", false, "serviços"); }, 350); }
+      else if (state == BluetoothProfile.STATE_DISCONNECTED) { g.close(); gatt = null; if (!ready && addr != null && tries < 3) { h.postDelayed(open, 500L * tries); return; } send("connect", false, "código " + st); out.event("bleLost", new JSONObject()); }
     });
   }
   @Override public void onServicesDiscovered(BluetoothGatt g, int st) {
@@ -62,7 +63,7 @@ class Ble extends BluetoothGattCallback {
         all.put(new JSONObject().put("uuid", s.getUuid().toString()).put("chars", cs));
       }
     } catch (JSONException ignored) {}
-    send("connect", st == 0, all);
+    ready = st == 0; send("connect", st == 0, all);
   }
   private BluetoothGattCharacteristic find(String s, String x) {
     if (gatt == null) return null;
