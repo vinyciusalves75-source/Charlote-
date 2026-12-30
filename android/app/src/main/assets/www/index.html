@@ -2170,7 +2170,8 @@ for (const [id, k] of [['v-rate', 'rate'], ['v-pitch', 'pitch']]) {
 const sayBack = () => { try { return localStorage.getItem('scooters-say') !== '0'; } catch (e) { return true; } };
 $('say-toggle').onclick = () => { try { localStorage.setItem('scooters-say', sayBack() ? '0' : '1'); } catch (e) {} $('say-toggle').setAttribute('aria-checked', sayBack()); };
 $('say-toggle').setAttribute('aria-checked', sayBack());
-if (window.ScootersNative) setTimeout(() => ScootersNative.measureVoices(L('pt-BR', 'en-US')), 5000);
+// espera a voz da Charlote carregar: com o celular ocupado, a conferência das vozes e do ouvido pode falhar
+if (window.ScootersNative) { const t0 = Date.now(), f = () => { if (window.nina27 && nina27.st() === 'vindo' && Date.now() - t0 < 45000) return setTimeout(f, 1500); ScootersNative.measureVoices(L('pt-BR', 'en-US')); setTimeout(() => { let n = 0; try { n = +localStorage.getItem('scooters-ouvtent') || 0; if (NAT.recDeNovo && NAT.recOk() === 'nao' && NAT.has('mic') && n < 4) { localStorage.setItem('scooters-ouvtent', n + 1); NAT.recDeNovo(); } } catch (e) {} }, 60000); }; setTimeout(f, 6000); }
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices;
 $('lang-sel').onchange = () => { setLang($('lang-sel').value); $('voice-note').textContent = L('A Charlote agora fala português.', 'Charlote now speaks English.'); };
 
@@ -5383,6 +5384,7 @@ const clipOf = (t) => { t = clean(t); if (!fishOk || !wantsFish() || musicOn()) 
 window.preVoice = (t) => { clipOf(t); };
 // a voz do celular às vezes falha calada: se a frase "terminou" rápido demais, tenta de novo com outra voz
 const phone27 = async (t) => { const need = Math.min(1500, t.length * 22), id = sayId; for (let i = 0; i < 2; i++) { const s = Date.now(), r0 = tone.rate; tone.rate = Math.min(r0, 92); let w; try { w = phoneSpeak(t); } finally { tone.rate = r0; } await w; if (id !== sayId || !NAT || !NAT.somEstado || Date.now() - s >= need) return true; if (NAT.vozDeNovo) NAT.vozDeNovo(); await nap(900); if (id !== sayId) return true; } return false; };
+let used27 = '';
 async function out27(x, t) { // devolve true quando a frase saiu inteira
   setGain(); if (foneLive || foneTry) await foneOff();
   hush(); const id = sayId, say2 = clean(t); duck(true); clipOf(t); if (x.p <= SOON) { await ding27(); if (id !== sayId) { duck(false); return false; } }
@@ -5392,9 +5394,10 @@ async function out27(x, t) { // devolve true quando a frase saiu inteira
     // sem tempo de esperar a voz natural: usa a do celular, que sai na hora
     if (c && !url) url = await Promise.race([c.p.catch(() => null), nap(x.wait || (x.p === NOW) ? x.wait || 650 : x.p === SOON ? (nina27.on() && (speedNow || 0) < 1 ? 4000 : 1500) : nina27.on() ? 9000 : 5000).then(() => null)]);
     if (id !== sayId) return false;
+    used27 = url ? 'charlote' : 'celular ' + (c ? 'demorou' : musicOn() ? 'música' : !fishOk ? 'sem voz' : 'escolha');
     if (url) {
       const a = player = new Audio(url), end = new Promise((ok, no) => { a.addEventListener('ended', ok); a.addEventListener('error', no); }); end.catch(() => {});
-      try { await louder(a); if (id !== sayId) return false; await a.play(); r = await Promise.race([end, guard]); } catch (e) { if (id !== sayId) return false; player = null; r = await Promise.race([phone27(say2), guard]); }
+      try { await louder(a); if (id !== sayId) return false; await a.play(); r = await Promise.race([end, guard]); } catch (e) { if (id !== sayId) return false; used27 = 'celular ' + (e && e.name || e); player = null; r = await Promise.race([phone27(say2), guard]); }
     } else r = await Promise.race([phone27(say2), guard]);
     return id === sayId && r !== 'tempo' && r !== false;
   } catch (e) { return false; } finally { if (id === sayId) player = null; duck(false); mine27(); rest27(); }
@@ -5412,7 +5415,7 @@ async function pump27() {
       line27.shift(); cur27 = x; lastSaid = Date.now(); bubbleSay(t); if (x.p <= SOON) lastCue = t; if (x.st && window.rua27) rua27(x.st); paintNav();
       if (navMute && !x.force) { if (x.done) x.done(true); cur27 = null; continue; }
       const held = !busy; if (held) { busy = true; if (rec) rec.abort(); } const lv = LV, hot2 = lv && lv.state === 'hear'; if (hot2 && lv.stop) { lv.muted = true; lv.stop(); }
-      const whole = await out27(x, t); log27.push([Date.now(), x.p, whole, t]); if (log27.length > 80) log27.shift();
+      const whole = await out27(x, t); log27.push([Date.now(), x.p, whole, t, used27]); if (log27.length > 80) log27.shift();
       if (hot2 && LV === lv) lv.muted = false; if (held) { busy = false; } cur27 = null; lastSaid = Date.now();
       if (x.done) x.done(whole); if (!whole && x.p !== INFO && !x.again && (!x.ok || x.ok())) line27.push({ ...x, again: true, at: Date.now() });
     }

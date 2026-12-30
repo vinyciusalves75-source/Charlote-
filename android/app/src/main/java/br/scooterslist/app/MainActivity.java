@@ -220,7 +220,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.8.1"; }
+    @JavascriptInterface public String version() { return "2.8.2"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -246,6 +246,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void recText(String lang) { voz.text(lang); }
     /** "sim", "nao" ou "" quando ainda não foi conferido. */
     @JavascriptInterface public String recOk() { SharedPreferences p = getSharedPreferences("vozes", 0); return p.contains("texto13") ? p.getBoolean("texto13", false) ? "sim" : "nao" : ""; }
+    /** Confere de novo se este celular transforma áudio em texto: a primeira conferência pode falhar com o celular ocupado. */
+    @JavascriptInterface public void recDeNovo() { voz.sample((d, r) -> { if (d.length > 8000) voz.text(d, r, "pt-BR", "txtProbe"); }); }
     @JavascriptInterface public void measureVoices(String lang) { voz.measure(lang, () -> fala.post(MainActivity.this::voices)); }
     /** Escutar o tempo todo: começa com o app na tela e continua com a tela apagada durante a rota. */
     @JavascriptInterface public boolean ouvir(boolean on) {
