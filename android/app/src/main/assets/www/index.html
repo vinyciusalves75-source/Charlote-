@@ -584,6 +584,8 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 #ai #live .ctl2{display:contents}#ai #live .ctl2 div{grid-row:2;grid-column:1;width:auto;font-size:12px;color:#9aa3b5;margin-top:13px;text-align:center}#ai #live .ctl2 div:last-child{grid-column:3}#ai #live .ctl2 button{width:50px;height:50px;min-height:50px;margin:0 auto 5px;background:#ffffff12}#ai #live #lv-end{background:#ffffff12;color:#ff6b93}
 @media(max-height:620px){#ai #live .orb{width:80px}}@media(prefers-reduced-motion:reduce){.rs27{animation:none}}
 #ai #ai-form{background:#191b27;border:1px solid #ffffff1a;box-shadow:none}#ai #ai-form:focus-within{border-color:#ff2d6f80;box-shadow:none}
+.add27{display:flex;gap:12px;align-items:center;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:18px;background:#ff2d6f1f;border:1.5px dashed #ff4f8b99;box-shadow:none;color:#fff;text-align:left;min-height:60px}.add27 em{font-style:normal;font-size:24px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ff2d6f;flex:none}.add27 b,.add27 small{display:block}.add27 b{font-size:15.5px}.add27 small{font-weight:400;font-size:13px;color:#ffc2d6;margin-top:1px}
+.fl27{display:block;font-size:13.5px;color:#b6c2d9;margin-top:12px}.fl27 input{display:block;width:100%;box-sizing:border-box;margin:5px 0 0;min-height:50px;padding:0 14px;border-radius:15px;border:1px solid #ffffff26;background:#ffffff0d;color:#fff;font-size:16px}.p27 .er27{color:#fda4af;margin-top:10px}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -3706,13 +3708,13 @@ function moveOf(m) {
 const topSpeed = () => { const v = routes.slice(-12).map((r) => (r.max || 0) * 3.6).filter((x) => x > 12).sort((a, b) => a - b); return v.length ? Math.round(Math.min(70, Math.max(25, v[v.length >> 1]))) : 45; };
 // 1º caminho de scooter. Quando a única ligação entre as cidades é rodovia, ele não existe:
 // aí o app busca um caminho por estradas sem rodovia e outro pela rodovia, e diz qual é qual
-const COSTS = { motor_scooter: () => ({ top_speed: topSpeed(), use_primary: 0.25 }), bicycle: () => ({ bicycle_type: 'Hybrid', use_roads: 1, use_hills: 0.5, avoid_bad_surfaces: 0.8, cycling_speed: 25 }), motorcycle: () => ({ use_highways: 0, use_trails: 0, top_speed: Math.max(45, topSpeed()) }), pedestrian: null };
+const COSTS = { motor_scooter: () => ({ top_speed: topSpeed(), use_primary: 0 }), bicycle: () => ({ bicycle_type: 'Hybrid', use_roads: 1, use_hills: 0.5, avoid_bad_surfaces: 0.8, cycling_speed: 25 }), motorcycle: () => ({ use_highways: 0, use_trails: 0, top_speed: Math.max(45, topSpeed()) }), pedestrian: null };
 const noWay = (e) => /mapa 400/.test(e && e.message);
 async function routeBy(cost, from, to, o) {
   const start = { lat: from.lat, lon: from.lng }, end = { lat: to.lat, lon: to.lng };
   if (o.heading !== undefined) Object.assign(start, { heading: Math.round(o.heading), heading_tolerance: 60 });
   const body = { locations: [start, end], costing: cost, units: 'kilometers', language: 'pt-BR', alternates: o.one || cost === 'pedestrian' ? 0 : 2 };
-  if (COSTS[cost]) body.costing_options = { [cost]: COSTS[cost]() };
+  if (COSTS[cost]) body.costing_options = { [cost]: { ...COSTS[cost](), ...(o.calm ? { use_roads: 0.3, avoid_bad_surfaces: 0.95 } : {}) } };
   if (o.avoid && o.avoid.length) body.exclude_locations = o.avoid.slice(0, 20).map((a) => ({ lat: a.la, lon: a.lo }));
   const d = await polite(SVC.rota + '?json=' + encodeURIComponent(JSON.stringify(body)), {}, 20000);
   return [d, ...(d.alternates || [])].filter((x) => x && x.trip && x.trip.legs).map((x) => plan(x.trip, cost));
@@ -3794,7 +3796,7 @@ function openDest(q, forWhat) {
   destFor = forWhat || null; const s = saved();
   dest.innerHTML = '<div class="in"><div class="hh"><h2>' + (destFor ? 'Onde fica ' + (destFor === 'casa' ? 'a sua casa?' : 'o seu trabalho?') : 'Para onde vamos?') + '</h2><button type="button" data-a="x" aria-label="Fechar">✕</button></div>' + odCard('', { input: true, menu: !destFor }) + '<button type="button" class="goo" data-a="find">Buscar no mapa</button>'
     + (destFor ? '' : '<div class="q3"><button type="button" data-a="casa"><em>🏠</em>Casa<small>' + (s.casa ? 'Salva' : 'Salvar') + '</small></button><button type="button" data-a="trabalho"><em>💼</em>Trabalho<small>' + (s.trabalho ? 'Salvo' : 'Salvar') + '</small></button><button type="button" data-a="carregar"><em>🔌</em>Carregar<small>Perto de mim</small></button></div><div class="q4">' + QUICK.map((x) => '<button type="button" data-q="' + x[2] + '"><em>' + x[0] + '</em>' + x[1] + '</button>').join('') + '</div>')
-    + '<div id="dest-l" role="status"></div><p class="note">Busca e rotas com dados do OpenStreetMap (Nominatim, Photon, FOSSGIS e Valhalla), endereços do IBGE (CNEFE, Censo 2022) e locais da <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. O que você digita e a sua posição vão para esses serviços. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div>';
+    + '<div id="dest-l" role="status"></div><p class="note">Busca e rotas com dados do OpenStreetMap (Nominatim, Photon, FOSSGIS e Valhalla), endereços e nomes de lugares do IBGE (CNEFE, Censo 2022), empresas abertas da Receita Federal e locais da <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. O que você digita e a sua posição vão para esses serviços. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div>';
   const l = $('dest-l'), r = recents(), at = prev;
   if (!destFor && r.length) l.innerHTML = '<div class="st ln"><span>RECENTES</span><button type="button" data-a="limpa">🧹 Limpar</button></div>' + rowsOf(r.map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), '🕘');
   if (!dest.open) dest.showModal();
@@ -3883,7 +3885,7 @@ function beginNav() {
   keepAwake(); freeTo = 0; frame2 = '';
   const f = nextMan(0), t = N.r.m > 950 ? (farS(N.r.m)[0] === '1' && / quilômetro$/.test(farS(N.r.m)) ? 'É ' : 'São ') + farS(N.r.m) + ' até ' + N.to.name + '. ' : 'Vamos até ' + N.to.name + '. ';
   if (N.r.hw) bubbleSay('Este caminho passa por rodovia.');
-  navSay(t + (N.r.hw ? 'Atenção: este caminho passa por rodovia. ' + brTxt() + ' ' : '') + (f && f.at < 60 ? cap(f.pt) + '.' : 'Siga em frente' + (f ? ' por ' + farS(f.at) : '') + '.')); if (f && f.at < 330) N.said.add(f.at + ':m');
+  navSay((N.safe && N.r === N.safe ? 'Escolhi o caminho mais seguro. ' : N.blind ? 'Não consegui conferir todas as ruas. Vá com calma e siga as placas. ' : '') + t + (N.r.hw ? 'Atenção: este caminho passa por rodovia. ' + brTxt() + ' ' : '') + (f && f.at < 60 ? cap(f.pt) + '.' : 'Siga em frente' + (f ? ' por ' + farS(f.at) : '') + '.')); if (f && f.at < 330) N.said.add(f.at + ':m');
   preCue(f); paintNav(); drawNav(true);
 }
 function endNav(quietly) {
@@ -3933,7 +3935,7 @@ function roadsOn(p, head) {
   const o = roadsAt(p, head, OTHER).find((y) => y.d < 10); return o && o.w.hw === 'service' && !o.w.shut && !o.w.dirt ? 'rua' : 'fora';
 }
 const PLAIN = /^(road|ramp|turn_channel|living_street|service_road|alley|parking_aisle|drive_through|culdesac)$/;
-const trace = (r, cost, attrs) => polite(SVC.rota.replace(/route$/, 'trace_attributes'), { method: 'POST', body: JSON.stringify({ encoded_polyline: r.enc, costing: cost, shape_match: 'edge_walk', filters: { attributes: attrs, action: 'include' } }) }, 9000);
+let trace = (r, cost, attrs) => polite(SVC.rota.replace(/route$/, 'trace_attributes'), { method: 'POST', body: JSON.stringify({ encoded_polyline: r.enc, costing: cost, shape_match: 'edge_walk', filters: { attributes: attrs, action: 'include' } }) }, 9000);
 let ovSlow = 0;
 async function auditRoute(r) {
   let known = false, legal = null;
@@ -4258,7 +4260,7 @@ nv.onclick = async (e) => {
   if (a === 'destino') openDest(); else if (a === 'rota') return seeRoute(); else if (a === 'eu') return seeMe(); else if (a === 'avisar') sheet = 'avisar'; else if (a === 'fecha') sheet = '';
   else if (a === 'sair') { endNav(); return; } else if (a === 'iniciar') { beginNav(); return; } else if (a === 'denovo') { startRoute(N.to, { mode: N.mode }); return; }
   else if (a === 'outra') { const me = N; N.k = (N.k + 1) % N.list.length; N.r = N.list[N.k]; if (!N.r.pts) putAlerts(N.r); auditNow(me); drawNav(true); }
-  else if (a === 'swap') { const me = N; if (!me.rev) { me.ida = [me.list, me.r, me.k]; me.state = 'busca'; paintNav(); try { me.volta = me.volta || await getRoutes(me.to, me.from, { one: true, cost: me.r.cost, hw: !!me.r.hw }); if (N !== me) return; Object.assign(me, { list: me.volta, r: me.volta[0], k: 0, rev: true }); } catch (x) {} me.state = 'pronta'; } else { Object.assign(me, { list: me.ida[0], r: me.ida[1], k: me.ida[2], rev: false }); } drawNav(true); }
+  else if (a === 'swap') { const me = N; if (!me.rev) { me.ida = [me.list, me.r, me.k]; me.state = 'busca'; paintNav(); try { me.volta = me.volta || await getRoutes(me.to, me.from, { one: true, cost: me.r.cost, hw: !!me.r.hw }); if (N !== me) return; Object.assign(me, { list: me.volta, r: me.volta[0], k: 0, rev: true }); } catch (x) {} me.state = 'pronta'; if (me.rev) auditNow(me); } else { Object.assign(me, { list: me.ida[0], r: me.ida[1], k: me.ida[2], rev: false }); } drawNav(true); }
   else if (a === 'bateria') openBatt(); else if (a === 'recarga') { endNav(); openDest(); charging(); return; }
   else if (a === 'salvar') { endNav(); savePark(false); fullMap(false); go('park'); return; }
   else if (a === 'menor') fullMap(false); else if (a === 'voz') { navMute = !navMute; write('scooters-navmute', navMute); if (navMute) hush(); }
@@ -4946,7 +4948,7 @@ function control(n) {
   if (/\b(salv|guard|marc|defin)\w*\b.*\b(casa|trabalho)\b/.test(n) && /\b(aqui|este|esse|local|lugar|onde estou)\b/.test(n)) return setHome(/trabalho/.test(n) ? 'trabalho' : 'casa');
   if ((x = n.match(/\b(?:minha casa|meu trabalho) (?:e|fica) (?:n[ao] |em )?(.{6,80})$/))) return setHome(/meu trabalho/.test(n) ? 'trabalho' : 'casa', x[1]);
   if (N && N.state === 'pronta' && !N.on && !N.check && /^\W*(pode )?(inici\w*|comec\w*|vamos|bora|partiu)( a| essa| esta)?( rota| navegacao| agora)?\W*$/.test(n)) return N.r.hw ? act(() => {}, 'Essa rota passa pela rodovia. Confira na tela e toque em Ir pela rodovia, se for mesmo preciso.') : act(beginNav, 'Vamos!');
-  if (N && !N.on && N.list && N.list.length > 1 && /\b(outra|outro) (rota|caminho)\b/.test(n)) return act(() => nv.querySelector('[data-a="outra"]')?.click(), 'Mostrando outro caminho.');
+  if (N && !N.on && N.list && N.list.length > 1 && /\b(outra|outro) (rota|caminho)\b/.test(n)) return act(() => (nv.querySelector('[data-a="outra"]') || nv.querySelector('[data-pk="' + (N.k + 1) % N.list.length + '"]'))?.click(), 'Mostrando outro caminho.');
   if (/\b(centraliz\w*|mostr\w*|ver)\b.*\b(rota (inteira|toda)|a rota)\b|centraliz\w* (a )?rota/.test(n)) return act(() => { fullMap(true); seeRoute(); }, N || T.pts.length > 1 ? 'Mostrando a rota inteira.' : 'Ainda não há rota no mapa. Me diga para onde vamos.');
   if (/\b(centraliz\w*|volt\w*|mostr\w*)\b.*\b(em mim|minha posicao|onde (eu )?estou|scooter no mapa)\b/.test(n)) return act(() => { fullMap(true); seeMe(); }, 'Voltando para onde você está.');
   if (/\b(fech\w*|diminu\w*|reduz\w*)\b.*\bmapa\b/.test(n)) return act(() => fullMap(false), 'Fechando o mapa grande.');
@@ -5221,9 +5223,9 @@ const tagOf = (me, r) => {
   const best = o.reduce((a, b) => (b.s < a.s ? b : a)); if (r === best && me.list.every((x) => !x.mine || minsOf(r) < minsOf(x))) return ['⚡', 'Mais rápido', 'Você ainda não fez este']; return ['✨', r === o[0] ? 'Novo para testar' : 'Outro caminho novo', r.dirt >= 150 ? 'Tem ' + farT(r.dirt) + ' de terra' : r.off >= 120 ? 'Tem trecho de ciclovia' : 'Você ainda não fez este'];
 };
 window.pickPanel = (me, p, eyes) => {
-  if (me.mode || me.rev || !me.list.some((r) => r.mine)) return ''; const r = me.r, need = useOf(r.eq, p), arr = p === null ? null : p - need, empty = p !== null && arr < 1;
-  return '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(me.to.name, { swap: true }) + '<div class="rtl" role="radiogroup" aria-label="Escolha o caminho">' + me.list.map((x, i) => { const t = tagOf(me, x), mn = minsOf(x); return '<button type="button" role="radio" data-pk="' + i + '" aria-checked="' + (x === r) + '"><em>' + t[0] + '</em><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span><u>' + (mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min') + '<small>' + num(x.m / 1000, 1) + ' km · 🔋 ~' + Math.max(1, Math.round(useOf(x.eq, p))) + '%</small></u></button>'; }).join('') + '</div>'
-    + (r.contra >= 45 ? '<div class="wa">⚠️ <span>Uma rua daqui pode ser contramão. Siga as placas.</span></div>' : '') + (r.hw ? '<div class="wa">🛣️ <span>' + num(r.hw / 1000, 1) + ' km pela rodovia. ' + brTxt() + '</span></div>' : '') + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr !== null && arr < 12 ? '<div class="wa">⚠️ <span>Chega com ~' + Math.round(arr) + '% de bateria. Subida e peso gastam mais.</span></div>' : '')
+  if (me.mode || me.rev || (me.list.length < 2 && !me.safe) || (window.innerHeight < 500)) return ''; const r = me.r, need = useOf(r.eq, p), arr = p === null ? null : p - need, empty = p !== null && arr < 1;
+  return '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(me.to.name, { swap: true }) + '<div class="rtl" role="radiogroup" aria-label="Escolha o caminho">' + me.list.map((x, i) => { const t = tag27(me, x), mn = minsOf(x); return '<button type="button" role="radio" data-pk="' + i + '" aria-checked="' + (x === r) + '"><em>' + t[0] + '</em><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span><u>' + (mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min') + '<small>' + num(x.m / 1000, 1) + ' km · 🔋 ~' + Math.max(1, Math.round(useOf(x.eq, p))) + '%</small></u></button>'; }).join('') + '</div>'
+    + (me.blind && !me.check ? '<div class="wa">⚠️ <span>Não consegui conferir a segurança das ruas agora. Vá com calma e siga as placas.</span></div>' : '') + (r.contra >= 45 ? '<div class="wa">⚠️ <span>Uma rua daqui pode ser contramão. Siga as placas.</span></div>' : '') + (r.hw ? '<div class="wa">🛣️ <span>' + num(r.hw / 1000, 1) + ' km pela rodovia. ' + brTxt() + '</span></div>' : '') + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr !== null && arr < 12 ? '<div class="wa">⚠️ <span>Chega com ~' + Math.round(arr) + '% de bateria. Subida e peso gastam mais.</span></div>' : '')
     + '<div class="rw">' + (p === null ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar"' + (me.check && !r.hw ? ' disabled' : '') + '>' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : me.check ? 'Conferindo as ruas…' : '▶ Iniciar') + '</button></div><p class="cr">Confira a sinalização: ela vale mais que o mapa.</p></div></div>';
 };
 nv.addEventListener('click', (e) => { const b = e.target.closest('[data-pk]'); if (!b || !N) return; const me = N; me.k = +b.dataset.pk; me.r = me.list[me.k]; if (!me.r.pts) putAlerts(me.r); auditNow(me); paintNav(); drawNav(true); });
@@ -5268,7 +5270,7 @@ function pickCard() {
   const me = PK, f = me.why, d = spot26() ? M([spot26().lat, spot26().lng], me.at) : null, far = d === null ? '' : 'a ' + farT(d) + ' de você';
   pkc.hidden = false;
   pkc.innerHTML = me.moved ? '<div class="pt"><img src="charlote-pin.png" alt=""><div><b>' + (me.name ? esc(me.name) : me.drag ? 'Solte onde você quer ir' : 'Já vou traçar a rota…') + '</b><small>' + esc([me.addr, far].filter(Boolean).join(' · ')) + '</small></div></div><div class="bt"' + (f ? '' : ' hidden') + '><button type="button" data-p="x">Cancelar</button><button type="button" class="y" data-p="ok">' + (f ? '✓ É a' + (f === 'casa' ? ' minha casa' : 'qui que trabalho') : '➤ Ir até aqui') + '</button></div>'
-    : '<div class="pt"><img src="charlote-pin.png" alt=""><div><b>' + (f ? 'Onde fica ' + (f === 'casa' ? 'a sua casa?' : 'o seu trabalho?') : 'Para onde eu vou?') + '</b><small>Segure em mim e arraste, ou toque no lugar.</small></div></div><div class="bt"><button type="button" data-p="x">Cancelar</button></div>';
+    : '<div class="pt"><img src="charlote-pin.png" alt=""><div><b>' + (f ? 'Onde fica ' + (f === 'casa' ? 'a sua casa?' : f === 'novo' ? 'esse lugar?' : 'o seu trabalho?') : 'Para onde eu vou?') + '</b><small>Segure em mim e arraste, ou toque no lugar.</small></div></div><div class="bt"><button type="button" data-p="x">Cancelar</button></div>';
 }
 function startPick(at, why) {
   if (!map) return; if (PK) endPick(true); hideBub(); const c = at || (spot26() ? [spot26().lat, spot26().lng] : [map.getCenter().lat, map.getCenter().lng]);
@@ -5286,8 +5288,9 @@ async function dropPick() {
 function endPick(quiet) { const me = PK; if (!me) return; PK = null; for (const x of [me.line, me.real, me.mk]) if (x) x.remove(); $('map-box').classList.remove('pick'); pkc.hidden = true; if (!quiet) { if (N) N.fit = ''; paintNav(); drawRoute(); if (N) drawNav(true); } }
 pkc.onclick = (e) => {
   const k = e.target.closest('button')?.dataset.p, me = PK; if (!k || !me) return; e.stopPropagation();
-  if (k === 'x') { endPick(); if (me.why) openDest('', me.why); return; }
+  if (k === 'x') { endPick(); if (me.why) openDest('', me.why === 'novo' ? null : me.why); return; }
   if (!me.moved) return; const to = { name: me.name || 'Local marcado no mapa', addr: me.addr, lat: +me.at[0].toFixed(6), lng: +me.at[1].toFixed(6) }; endPick(true); drawRoute();
+  if (me.why === 'novo') return added27(to);
   if (me.why) { destFor = me.why; choose(to); bubbleSay('Pronto, guardei ' + (me.why === 'casa' ? 'a sua casa.' : 'o seu trabalho.')); } else startRoute(to);
 };
 { // o dedo: segurar a Charlote (ou a bandeira) arrasta; segurar o mapa faz ela pular até ali
@@ -5710,6 +5713,150 @@ window.pick27 = () => talk.pick; window.say27 = (t) => { if (!LV) return false; 
 // “gostaria de uma pizzaria, me envie opções”: resolve na hora, sem depender da IA
 const WANT27 = /\b(gostaria|queria|quero|procuro|procurando|preciso|manda\w*|mande|envi[ae]\w*|mostr\w*|indi(ca|que)\w*|suger\w*|sugest\w*|opco(es|ao)|recomend\w*|passa|ache|achar|encontr(e|ar))\b/, NOFOOD27 = /o que (voce|vc|tu)|receita|como (se )?(faz|fazer)|caloria|histori|engord|\bamo\b|adoro|odeio|gosto (de|muito)|lembr|o que e|quem invent/;
 { const f = guide; guide = async (n, q) => { const r = await f(n, q); if (r) return r; const x = pickFood(n); return x && n.split(' ').length <= 20 && WANT27.test(n) && !NOFOOD27.test(n) && !cityIn(n) ? food(x) : null; }; }
+}
+
+// ===== segurança em primeiro lugar: a 1ª opção é sempre o caminho mais seguro, conferido rua por rua =====
+{
+// peso de cada metro: rua calma vale 1; avenida, mais; rodovia, muito mais
+const CLS = { living_street: 0.8, residential: 1, unclassified: 1.1, service_other: 1.3, tertiary: 1.6, secondary: 2.6, primary: 4.5, trunk: 40, motorway: 100 }, NOCAR = /^(footway|sidewalk|path|track|mountain_bike|bridleway|pedestrian|pedestrian_crossing|steps|elevator|construction|ferry|rail-ferry)$/, SEEN = ['edge.use', 'edge.road_class', 'edge.speed_limit', 'edge.length', 'edge.unpaved', 'edge.surface', 'edge.cycle_lane'];
+const HIT = { fechada: 6000, agua: 6000, acidente: 600, perigo: 500, semdef: 250, buraco: 90 };
+const cost27 = (es) => {
+  const o = { risk: 0, fast: 0, ave: 0, br: 0, brAt: -1, off: 0, dirt: 0, m: 0 };
+  for (const e of es) {
+    const m = (e.length || 0) * 1000, c = e.road_class || 'unclassified', L = +e.speed_limit || 0, bad = e.unpaved || /gravel|dirt|compacted|impassable/.test(e.surface || ''); let w = CLS[c] || 1.5;
+    if (L > 60) w *= 2.5; else if (L > 50) w *= 1.7; else if (L > 40) w *= 1.25;
+    if (e.use === 'cycleway') w = 1.1; else if (NOCAR.test(e.use || '')) { w = 14; o.off += m; } else if (e.use === 'driveway') w = 4;
+    if (e.cycle_lane && e.cycle_lane !== 'none' && w < 20) w *= 0.7; if (bad) { w *= 2.2; o.dirt += m; }
+    if (c === 'trunk' || c === 'motorway') { if (o.brAt < 0) o.brAt = o.m; o.br += m; } else if (e.use !== 'cycleway' && (c === 'primary' || L > 50)) o.fast += m;
+    if (/^(primary|secondary)$/.test(c)) o.ave += m; o.risk += m * w; o.m += m;
+  }
+  return o;
+};
+async function grade27(r) {
+  if (r.sf || r.foot || !r.enc) return r.sf || null;
+  const d = await trace(r, r.cost, SEEN), o = cost27(d.edges || []); if (o.m < r.m * 0.9) return null;
+  for (const t of r.man) o.risk += t.ic === 'left' ? 60 : 20; // virar à esquerda cruza o trânsito
+  o.risk0 = o.risk; r.sf = o; if (o.br > 120) r.hw = Math.max(r.hw || 0, Math.round(o.br)); return o;
+}
+const risk27 = (r) => {
+  if (!r.sf) return 1e8 + r.s; let k = r.sf.risk0; for (const a of people()) if (HIT[a.k] && onRoute(r, a.la, a.lo).d < 25) k += HIT[a.k] * (a.f || a.ok > 1 ? 1 : 0.5);
+  return k + (r.contra >= 45 ? 1e7 : 0) + (r.contra === undefined || r.cost !== 'bicycle' ? 0 : (r.off || 0) * 12) + (r.doubt || r.unsure ? 400 + k * 0.4 : 0);
+};
+const same27 = (a, b) => Math.abs(a.m - b.m) < 60 && [0.25, 0.5, 0.75].every((f) => onRoute(a, ...b.shape[Math.floor((b.shape.length - 1) * f)]).d < 25);
+const uniq27 = (l) => l.filter((r, i) => !l.slice(0, i).some((q) => same27(q, r)));
+async function calm27(from, to, o = {}) { const l = await routeBy('bicycle', from, to, { ...o, calm: true }); l.forEach((r) => { r.calm = true; }); return l; }
+async function rank27(me) {
+  const key = me.rev ? 'rkV' : 'rkI', A = me.rev ? me.to : me.from, B = me.rev ? me.from : me.to, l0 = me.list, r0 = me.r; if (me[key] || !A) return; me[key] = 1; me.check = true; paintNav();
+  const live = () => N === me && !me.on && me.list === l0; let all = l0.slice(), done = false;
+  const work = (async () => {
+    const extra = calm27(A, B).catch(() => []), first = Promise.allSettled(all.map(grade27)); const add = (await extra).filter((r) => r.m < all[0].m * 2 + 1500); all = uniq27([...all, ...add]).slice(0, 7); await first; if (!live()) return;
+    await Promise.allSettled(all.filter((r) => !r.sf).map(grade27));
+    // o primeiro da fila só fica em primeiro depois de conferida a mão de cada rua
+    for (let i = 0; i < 4 && live(); i++) { all.sort((a, b) => risk27(a) - risk27(b)); const t = all[0]; if (t.cost !== 'bicycle' || t.contra !== undefined || t.unsure) break; await auditRoute(t); }
+    // tem que sobrar pelo menos uma outra escolha já conferida
+    { const o = all.slice(1); if (live() && !o.some((r) => !r.hw && (r.cost !== 'bicycle' || r.contra !== undefined))) { const b = o.find((r) => r.cost === 'bicycle' && r.contra === undefined); if (b) await auditRoute(b); } }
+  })().catch(() => {});
+  await Promise.race([work, nap(20000)]); done = true; if (!live()) { if (N === me) me.check = false; return; }
+  all.sort((a, b) => risk27(a) - risk27(b)); const top = all[0], sure = !!(top.sf && !(top.contra >= 45) && !top.hw && !(top.cost === 'bicycle' && top.contra === undefined));
+  // as outras escolhas: a mais rápida e as de sempre, sem rua na contramão; rodovia por último
+  const rest = all.slice(1).filter((r) => !(r.contra >= 45) && !(r.cost === 'bicycle' && (r.contra === undefined || r.off >= 120 || (r.sf && r.sf.off >= 120)))), ok1 = rest.filter((r) => !r.hw).sort((a, b) => !!b.mine - !!a.mine || a.s - b.s).slice(0, 3), br = rest.filter((r) => r.hw).sort((a, b) => a.hw - b.hw).slice(0, 1);
+  me.safe = sure ? top : null; me.blind = !top.sf; me.list = [top, ...ok1, ...br].slice(0, 4); me.check = false;
+  if (!me.picked || !me.list.includes(r0)) { me.k = 0; me.r = top; } else me.k = me.list.indexOf(r0);
+  if (!me.r.pts) putAlerts(me.r); paintNav(); drawNav(true);
+}
+// já andando: se o caminho novo pega rodovia, procura outro na hora
+async function ride27(me) {
+  const r = me.r; if (!r || r.foot || r.sf || !r.enc) return; const o = await grade27(r).catch(() => null); if (!o || !(o.br > 120) || N !== me || me.r !== r || !prev) return;
+  if (r.wanted) return; const here = { lat: prev.lat, lng: prev.lng };
+  try { const l = (await calm27(here, me.to, { one: true, ...(N.head === undefined ? {} : { heading: N.head }) })).slice(0, 1); await Promise.allSettled(l.map(grade27)); const c = l[0]; if (c && c.sf && !c.hw) { await auditRoute(c); if (N === me && me.r === r && !(c.contra >= 45) && !(c.off >= 120)) { Object.assign(me, { r: c, list: [c, r], k: 0, pos: 0, seg: 0, off: 0, said: new Set() }); putAlerts(c); drawNav(); paintNav(); navSay('Troquei por um caminho sem rodovia.', { p: 2 }); return; } } } catch (e) {}
+  if (N === me && me.r === r) navSay('Atenção: este caminho tem um trecho de rodovia. ' + brTxt(), { p: 2 });
+}
+{ const f = auditNow; auditNow = async (me) => {
+  if (!me || !me.r || me.mode || me.r.foot) return f(me);
+  if (!me.on && !me[me.rev ? 'rkV' : 'rkI']) return rank27(me);
+  await f(me); if (me.on && N === me) ride27(me); }; }
+nv.addEventListener('click', (e) => { if (N && e.target.closest('[data-pk],[data-a="outra"]')) N.picked = true; }, true);
+{ const f = beginNav; beginNav = () => { if (N && N.r && N.r.hw) N.r.wanted = true; return f(); }; }
+window.why27 = (r) => (r.contra >= 45 ? 'Uma rua pode ser contramão' : r.dirt >= 150 || (r.sf && r.sf.dirt >= 150) ? 'Tem ' + farT(r.dirt || r.sf.dirt) + ' de terra' : r.sf && r.sf.fast >= 300 ? 'Tem ' + farT(r.sf.fast) + ' de avenida rápida' : r.off >= 120 ? 'Tem trecho de ciclovia ou trilha' : r.sf ? (r.sf.ave > r.m * 0.35 ? 'Por ruas e avenidas comuns' : 'Só por ruas mais calmas') : 'Ruas não conferidas');
+window.tag27 = (me, r) => {
+  const done = r.mine ? ' · você já fez ' + (r.mine.n === 1 ? '1 vez' : r.mine.n + ' vezes') : '';
+  if (r.hw) return ['🛣️', 'Passa por rodovia', (read('scooters-tipo') || 'auto') === 'auto' ? 'Proibido para scooter sem placa' : 'Só com acostamento'];
+  if (r === me.safe) return ['🛡️', r.mine ? 'Mais seguro, o seu caminho' : 'Mais seguro', why27(r) + done];
+  if (r.mine) return ['⭐', 'Seu caminho', why27(r) + done];
+  if (me.check) return ['🔎', 'Conferindo…', 'Vendo rua por rua'];
+  return r === me.list.filter((x) => !x.hw).reduce((a, b) => (b.s < a.s ? b : a)) ? ['⚡', 'Mais rápido', why27(r)] : ['✨', 'Outro caminho', why27(r)];
+};
+Object.assign(ROT, { cost27, grade27, risk27, rank27, ride27 });
+}
+
+// ===== nomes de lugares do Brasil: comércios, hospitais, escolas, igrejas. IBGE, Overture e Receita, atualizado todo mês =====
+{
+const COM27 = new Set('super supermercado supermercados mercado mercados mercadinho minimercado mercearia farmacia farmacias drogaria drogarias loja lojas bar restaurante lanchonete lanches pizzaria padaria panificadora confeitaria hospital clinica clinicas consultorio posto auto oficina mecanica salao beleza barbearia hotel pousada academia centro comercial comercio casa escola municipal estadual colegio igreja evangelica catolica assembleia deus ltda me eireli epp sa de da do das dos e em no na o a os as com para por unidade servicos distribuidora atacado atacadista varejo conveniencia materiais construcao moveis roupas modas moda pecas acessorios escritorio advocacia contabilidade odontologia odontologico laboratorio sao santa santo nossa senhora jardim vila parque rede grupo cia companhia industria'.split(' '));
+// tipos parecidos: “supermercado Camilo” também é “Camilo Atacadista”
+const KIN = [['super', 'supermercado', 'supermercados', 'mercado', 'mercados', 'mercadinho', 'minimercado', 'mercearia', 'atacado', 'atacadista', 'atacarejo', 'hipermercado', 'varejo'], ['farmacia', 'farmacias', 'drogaria', 'drogarias', 'farma'], ['hospital', 'maternidade', 'hospitalar'], ['clinica', 'clinicas', 'consultorio'], ['padaria', 'panificadora', 'confeitaria'], ['restaurante', 'lanchonete', 'lanches', 'bar', 'churrascaria', 'pizzaria'], ['escola', 'colegio', 'creche', 'cmei', 'centro'], ['oficina', 'mecanica', 'auto', 'motos'], ['igreja', 'assembleia', 'paroquia', 'templo', 'capela'], ['posto', 'combustiveis', 'gasolina'], ['loja', 'lojas', 'comercio', 'comercial']], kin = (a) => KIN.filter((k) => k.includes(a)).flat();
+const TOP27 = new Set('hospital maternidade upa ubs prefeitura rodoviaria shopping universidade faculdade terminal aeroporto cemiterio forum delegacia detran correios estadio museu teatro cartorio santa'.split(' '));
+const wd27 = (t) => flat(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 1), near27 = (a, b) => { const s = near1(a, b) || (b.length > 3 && a.startsWith(b) && a.length - b.length < 3 ? 0.84 : 0); return s; };
+const NOM = () => SVC.nomes || 'https://raw.githubusercontent.com/vinyciusalves75-source/Charlote-/nomes/v1/';
+const mineL = () => read('scooters-meus') || [];
+const asRow = (x, o = {}) => ({ name: x[0], lat: x[1] / 1e5, lng: x[2] / 1e5, street: x[3], city: o.c[x[4]] || '', phone: x[6] ? (x[6].startsWith('55') && x[6].length > 11 ? '+' : '') + x[6] : '', addr: [x[3], x[5] && flat(x[5]) !== flat(o.c[x[4]] || '') && flat(x[5]) !== 'centro' ? x[5] : '', x[3] && flat(x[3]).includes(flat(o.c[x[4]] || '@')) ? '' : o.c[x[4]]].filter(Boolean).join(' · ') });
+async function names27(q, at, km = 26) {
+  let W = wd27(q).filter((w) => !/^(de|da|do|das|dos|em|no|na|para|ate|perto|mais|aqui)$/.test(w)); if (!at || !W.length) return []; const cs = await cities().catch(() => []), inCity = (cs.filter((c) => c.lat && kmBetween(at, c) < km + 25).map((c) => wd27(c.name))).filter((c) => c.length && c.every((w) => W.includes(w))).sort((a, b) => b.length - a.length)[0] || []; const W2 = W.filter((w) => !inCity.includes(w)); if (!W2.length) return [];
+  let key = W2.filter((w) => !COM27.has(w)); if (!key.length) key = W2; const soft = W2.filter((w) => !key.includes(w));
+  const rate = (name, city, bai) => { const nw = wd27(name), cw = wd27((city || '') + ' ' + (bai || '')); let s = 0, inName = 0; for (const w of key) { let b = 0; for (const v of nw) b = Math.max(b, near27(w, v)); if (b >= 0.72) { s += b; inName++; continue; } for (const v of cw) b = Math.max(b, near27(w, v) * 0.9); if (b < 0.72) return 0; s += b; } if (!inName) return 0; s /= key.length; if (inCity.length) { const t = [...cw, ...nw]; if (!inCity.every((w) => t.includes(w))) return 0; } for (const w of soft) { const same = nw.includes(w), like = !same && kin(w).some((k) => nw.includes(k)); const other = !same && !like && kin(w).length && KIN.some((g) => !g.includes(w) && g.some((k) => nw.includes(k))); s += same ? 0.12 : like ? 0.09 : other ? -0.2 : kin(w).length ? -0.18 : -0.05; } return s - Math.max(0, nw.filter((v) => !COM27.has(v)).length - key.length) * 0.03; };
+  const out = mineL().map((x) => ({ ...x, sc: rate(x.name, x.addr) + 0.2, own: true, ic: '⭐' })).filter((x) => x.sc > 0.9);
+  const seenL = await shared27(at).catch(() => []); for (const x of seenL) { const sc = rate(x.name, x.addr); if (sc > 0.72) out.push({ ...x, sc, ic: '🙋' }); }
+  let ix = null; try { ix = (await stored(NOM() + 'indice.json', '{}')).q; } catch (e) {} 
+  if (ix) {
+    const dy = km / 111.2, dx = dy / Math.cos(at.lat * Math.PI / 180), ks = []; for (let a = Math.floor((at.lat - dy) * 4); a <= Math.floor((at.lat + dy) * 4); a++) for (let b = Math.floor((at.lng - dx) * 4); b <= Math.floor((at.lng + dx) * 4); b++) ks.push([a, b]);
+    const kk = key.filter((w) => !COM27.has(w) || TOP27.has(w)), L = (kk.length ? kk : key).reduce((a, b) => (b.length > a.length ? b : a)), one = /[a-z]/.test(L[0]) ? L[0] : '0', far = ([a, b]) => Math.hypot(Math.max(0, a / 4 - at.lat, at.lat - (a + 1) / 4), Math.max(0, b / 4 - at.lng, at.lng - (b + 1) / 4));
+    const files = ks.filter((k) => ix[k[0] + '_' + k[1]] !== undefined).sort((x, y) => far(x) - far(y)).slice(0, 9).map(([a, b]) => { const n = a + '_' + b, s = ix[n]; return n + (s === 0 ? '' : typeof s === 'string' && s.includes(one) ? '-' + L.slice(0, 2) : '-' + one); });
+    const got = await Promise.allSettled(files.map((f) => stored(NOM() + f + '.json', '{"c":[],"r":[]}'))); names27.fail = got.length > 0 && got.every((g) => g.status === 'rejected');
+    for (const g of got) if (g.status === 'fulfilled') for (const x of g.value.r) { const sc = rate(x[0], g.value.c[x[4]], x[5]); if (sc >= 0.72) { const r = asRow(x, g.value); r.sc = sc; r.km = kmBetween(at, r); if (r.km <= km + 4) out.push(r); } }
+  }
+  // primeiro o nome que combina melhor; entre iguais, o mais perto
+  const top = out.reduce((m, x) => Math.max(m, x.sc), 0); return merge(out.filter((x) => x.sc > top - 0.25).map((x) => ({ ...x, km: kmBetween(at, x) })).sort((a, b) => (a.km - a.sc * 14) - (b.km - b.sc * 14))).slice(0, 25);
+}
+window.names27 = names27;
+// lugares que outras pessoas ensinaram: só aparecem depois que duas pessoas diferentes confirmam
+let shL = { k: '', t: 0, l: [] };
+async function shared27(at) { const k = at.lat.toFixed(1) + '_' + at.lng.toFixed(1); if (shL.k === k && Date.now() - shL.t < 6e5) return shL.l; shL = { k, t: Date.now(), l: [] }; const r = await fetch(API + 'api/lugares?lat=' + at.lat.toFixed(2) + '&lng=' + at.lng.toFixed(2), { signal: AbortSignal.timeout(3500) }); if (r.ok) { const d = await r.json(); if (Array.isArray(d.lugares)) shL.l = d.lugares.filter((x) => typeof x.n === 'string' && isFinite(x.la)).map((x) => ({ name: x.n.slice(0, 60), addr: String(x.a || '').slice(0, 90), lat: +x.la, lng: +x.lo, phone: '' })); } return shL.l; }
+// nome da rua não vira comércio, e a busca por tipo (“supermercado”) continua como era
+{ const f = findPlaces2; findPlaces2 = async (q, at, key) => {
+  if (!at || looksAddr(q)) return f(q, at, key);
+  const [a, b] = await Promise.allSettled([f(q, at, key), names27(q, at)]), extra = b.status === 'fulfilled' ? b.value : []; if (a.status === 'rejected') { if (extra.length) return { list: extra, far: [] }; throw a.reason; }
+  if (!extra.length) return a.value; const r = a.value, whole = tidy(q), rank = (x) => (x.sc ? x.sc : tidy(x.name) === whole ? 1.1 : 0.8), L = merge(extra, r.list.filter((x) => (x.km === undefined ? kmBetween(at, x) : x.km) <= REGION)).map((x) => ({ ...x, km: kmBetween(at, x) })).sort((x, y) => (x.km - rank(x) * 14) - (y.km - rank(y) * 14)), out = { list: L, far: [] }; cacheQ.set(key, out); return out; }; }
+{ const f = byKind; byKind = async (at, c, rest) => { const w = (rest || '').trim(); if (w.length < 3) return f(at, c, rest); const [a, b] = await Promise.allSettled([f(at, c, rest), names27((c.w && c.w.length < 60 ? c.w : c[1] + ' ' + w), at)]), x = b.status === 'fulfilled' ? b.value.map((y) => ({ ic: c[2], ...y })) : []; if (a.status === 'rejected' && !x.length) throw a.reason; return byKm(at, merge(x, a.value || [])).map((y) => ({ ...y, ic: y.ic || c[2] })); }; }
+
+// ---- não achou? a pessoa ensina o lugar ----
+const add27 = pg27b('novo27', 'Adicionar um lugar'); let nome27 = '';
+function pg27b(id, t) { const d = document.createElement('dialog'); d.id = id; d.className = 'sheet p27'; d.setAttribute('aria-label', t); d.innerHTML = '<div class="trip-head"><h2>' + t + '</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><div class="bd"></div>'; d.querySelector('.x').onclick = () => d.close(); document.body.append(d); return d; }
+const okName = (t) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 2 && t.length < 61 && /[a-zà-ú]{2}/i.test(t) && !/https?:|www\.|@|\d{7}/i.test(t) ? t : ''; };
+function openAdd(q) {
+  nome27 = q || nome27; add27.querySelector('.bd').innerHTML = '<p class="note">Lugar novo ou que o mapa ainda não tem. Você ensina uma vez e eu lembro sempre.</p><label class="fl27">Nome do lugar<input id="n27n" maxlength="60" autocomplete="off" value="' + esc(nome27) + '" placeholder="Ex.: Supermercado Camilo"></label><label class="fl27">Endereço, se souber<input id="n27e" maxlength="90" autocomplete="off" placeholder="Ex.: Av. Massuo Yoshiy, 2530"></label><p class="note er27" role="alert" hidden></p><button type="button" class="ply27" data-n="end">🔎 Achar pelo endereço</button><div class="b27"><button type="button" data-n="aqui">📍 Estou aqui agora</button><button type="button" data-n="mapa">🗺️ Mostrar no mapa</button></div><p class="note" style="margin-top:12px">Fica salvo no seu celular. O nome e o ponto também vão para a lista dos pilotos, sem dizer quem mandou, e só aparecem para os outros depois que mais alguém confirmar. Não coloque a sua casa aqui.</p>'; if (!add27.open) add27.showModal();
+}
+const err27 = (t) => { const e = add27.querySelector('.er27'); e.textContent = t; e.hidden = !t; return false; };
+function save27(p) {
+  const n = okName(nome27); if (!n) return; const x = { name: n, addr: String(p.addr || '').slice(0, 90), lat: +(+p.lat).toFixed(5), lng: +(+p.lng).toFixed(5), phone: '', t: Date.now() }; write('scooters-meus', [...mineL().filter((y) => !(tidy(y.name) === tidy(n) && kmBetween(y, x) < 0.4)), x].slice(-200)); cacheQ.clear();
+  fetch(API + 'api/lugares', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ n, la: x.lat, lo: x.lng, a: x.addr }), signal: AbortSignal.timeout(8000) }).catch(() => {}); return x;
+}
+const done27 = (x) => { if (add27.open) add27.close(); if (dest.open) dest.close(); bubbleSay('Aprendi! ' + x.name + ' está salvo.'); speak('Pronto, aprendi onde fica ' + x.name + '.'); goPlace(x); };
+window.added27 = (to) => { const x = save27({ ...to, addr: [to.name, to.addr].filter((t) => t && t !== 'Local marcado no mapa').join(' · ') }); if (x) done27(x); };
+add27.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-n]'); if (!b) return; const k = b.dataset.n; nome27 = okName($('n27n').value); if (!nome27) return err27('Escreva o nome do lugar.'); err27('');
+  if (k === 'mapa') { add27.close(); return openPick('novo'); }
+  b.disabled = true; try {
+    if (k === 'aqui') { const p = await hereNow(); let a = {}; try { a = await addrOf(p.lat, p.lng); } catch (x) {} return done27(save27({ ...p, addr: [a.name, a.addr].filter(Boolean).join(' · ') })); }
+    const q = $('n27e').value.trim(); if (q.length < 5) return err27('Escreva a rua e o número, ou use um dos botões abaixo.'); const f = await findPlaces(q, await regionNow()), g = f.list[0]; if (!g || /não encontrado/.test(g.addr || '')) return err27('Não achei esse endereço. Confira a rua e o número, ou mostre no mapa.'); done27(save27({ lat: g.lat, lng: g.lng, addr: [g.name, g.addr].filter(Boolean).join(' · ') }));
+  } catch (x) { err27('Não consegui agora. Confira o GPS e a internet.'); } finally { b.disabled = false; }
+});
+{ const f = search; search = async () => { const r = await f(), q = okName(($('dest-q') || {}).value), l = $('dest-l'); if (l && dest.open && q && !destFor && !looksAddr(q) && !l.querySelector('.add27')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'add27'; b.innerHTML = '<em>＋</em><span><b>' + (r && r.length ? 'Não é nenhum destes?' : 'Não achei. Me ensina?') + '</b><small>Adicionar “' + esc(q) + '” no mapa</small></span>'; b.onclick = (e) => { e.stopPropagation(); openAdd(q); }; const st = l.querySelector('.st'); if (r && r.length) l.append(b); else l.prepend(b); } return r; }; }
+// por voz: “adiciona o supermercado Camilo na avenida Massuo Yoshiy 2530”
+{ const f = guide; guide = async (n, q) => {
+  const m = n.match(/^\W*(?:por favor\W+)?(?:adicion\w*|cadastr\w*|coloc\w*|registr\w*|anot\w*|ensin\w*|salv\w*)\s+(?:no mapa\s+)?(?:o |a |um |uma )?(?:lugar |local |comercio |endereco )?(?:chamad[oa] )?(.{3,50}?)(?:,)?\s+(?:que fica |fica |no endereco )?(?:n[ao]|em)\s+((?:rua|r|avenida|av|travessa|praca|estrada|rodovia|alameda)\b.{4,80})$/);
+  if (!m) return f(n, q); const end = q.trim().slice(-m[2].length).replace(/[?.!]+$/, ''), nm = okName(m[1].replace(/\b\w/g, (x) => x.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (x) => x.toLowerCase())); if (!nm) return f(n, q);
+  const r = await findPlaces(end, await regionNow()), g = r.list[0]; if (!g || /não encontrado/.test(g.addr || '')) return { text: 'Não achei o endereço ' + end + '. Confira a rua e o número, ou me mostre no mapa.' }; nome27 = nm; const x = save27({ lat: g.lat, lng: g.lng, addr: [g.name, g.addr].filter(Boolean).join(' · ') });
+  return { text: 'Aprendi! ' + nm + ' fica em ' + g.name + '. Quer ir até lá? Toque no cartão.', el: placeCards([x]), pick: true }; }; }
+Object.assign(ROT, { names27, openAdd, save27, mineL });
 }
 }
 
