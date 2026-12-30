@@ -6,7 +6,7 @@ S="read_parquet('s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/t
 log(c.sql(f"describe select * from {S} limit 1").fetchall())
 # região de Maringá, Sarandi e Marialva
 c.execute(f"create table r as select id,names,basic_category,taxonomy,confidence,phones,addresses,sources,operating_status,bbox from {S} where bbox.xmin between -52.05 and -51.70 and bbox.ymin between -23.55 and -23.30")
-log('lugares na região',c.sql('select count(*) from r').fetchone(),round(time.time()-t0),'s')
+log('lugares na região',c.sql('select count(*) from r').fetchall(),round(time.time()-t0),'s')
 log(c.sql("select operating_status,count(*) from r group by 1").fetchall())
 log('categorias',c.sql("select basic_category,count(*) n from r group by 1 order by n desc limit 400").fetchall())
 log('tax',c.sql("select taxonomy.hierarchy,count(*) n from r where lower(cast(taxonomy as varchar)) ~ 'repair|motor|bicy|scoot|tire|batter|electr' group by 1 order by n desc limit 120").fetchall())
