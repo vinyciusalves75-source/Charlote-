@@ -1,0 +1,38 @@
+Overture [(4764555,)] 11 s
+Receita True
+empresas [(7783935, 5259567)] 20 s
+Overture por estado 4572939
+11_RO {'o': 33299, 'rep': 23048, 'i': 73816, 'sem nº': 5110, 'r': 32135, 'nº longe': 1457, 'rua não achada': 6805} 43 s
+12_AC {'o': 9845, 'rep': 7783, 'i': 32315, 'sem nº': 2464, 'r': 12278, 'nº longe': 747, 'rua não achada': 2895} 49 s
+13_AM {'o': 51567, 'rep': 34046, 'i': 142353, 'sem nº': 10456, 'rua não achada': 16384, 'r': 53862, 'nº longe': 4642} 79 s
+14_RR {'o': 8792, 'rep': 6163, 'i': 21982, 'sem nº': 2172, 'r': 9903, 'nº longe': 528, 'rua não achada': 1304} 84 s
+15_PA {'o': 92121, 'rep': 63409, 'i': 345211, 'sem nº': 50530, 'r': 74838, 'rua não achada': 23525, 'nº longe': 4206} 143 s
+16_AP {'o': 11873, 'rep': 8413, 'i': 29712, 'sem nº': 1351, 'r': 11888, 'nº longe': 995, 'rua não achada': 3889} 150 s
+17_TO {'o': 20458, 'rep': 12409, 'i': 72278, 'sem nº': 29114, 'r': 13174, 'rua não achada': 10158, 'nº longe': 1469} 161 s
+21_MA {'o': 54940, 'rep': 43133, 'i': 304607, 'sem nº': 33357, 'r': 65908, 'rua não achada': 32152, 'nº longe': 3368} 203 s
+22_PI {'o': 36367, 'rep': 30308, 'i': 159547, 'sem nº': 19849, 'r': 40350, 'rua não achada': 16593, 'nº longe': 2698} 227 s
+23_CE {'o': 140413, 'rep': 99498, 'i': 365966, 'sem nº': 29421, 'rua não achada': 30303, 'r': 129583, 'nº longe': 7184} 312 s
+24_RN {'o': 57549, 'rep': 43374, 'i': 153790, 'sem nº': 8349, 'r': 52190, 'rua não achada': 12688, 'nº longe': 2192} 343 s
+25_PB {'o': 54751, 'rep': 41461, 'i': 175172, 'sem nº': 20082, 'r': 49261, 'rua não achada': 12465, 'nº longe': 2620} 378 s
+26_PE {'o': 115937, 'rep': 101482, 'i': 356629, 'sem nº': 25627, 'r': 114649, 'nº longe': 5567, 'rua não achada': 33407} 460 s
+27_AL {'o': 34112, 'rep': 27755, 'i': 122620, 'sem nº': 12841, 'r': 33009, 'nº longe': 1762, 'rua não achada': 11592} 485 s
+28_SE {'o': 26114, 'rep': 20432, 'i': 88820, 'sem nº': 6058, 'r': 27566, 'nº longe': 1498, 'rua não achada': 10541} 506 s
+29_BA {'o': 146032, 'rep': 135783, 'i': 677641, 'sem nº': 75088, 'r': 199708, 'nº longe': 16590, 'rua não achada': 58095} 664 s
+31_MG {'o': 415718, 'rep': 309868, 'i': 872082, 'sem nº': 39184, 'r': 506766, 'nº longe': 11782, 'rua não achada': 78298} 926 s
+32_ES {'o': 80865, 'rep': 51111, 'i': 162323, 'sem nº': 22378, 'r': 90199, 'nº longe': 6265, 'rua não achada': 16523} 969 s
+33_RJ {'o': 350791, 'rep': 199256, 'i': 523651, 'sem nº': 43424, 'r': 363518, 'nº longe': 13242, 'rua não achada': 48912} 1164 s
+35_SP {'o': 1276043, 'rep': 728164, 'i': 1519081, 'sem nº': 44823, 'rua não achada': 216437, 'r': 1503545, 'nº longe': 47298} 1907 s
+41_PR {'o': 357507, 'rep': 194303, 'i': 437652, 'sem nº': 32079, 'r': 384428, 'nº longe': 16925, 'rua não achada': 53702} 2059 s
+42_SC {'o': 264978, 'rep': 137356, 'i': 298430, 'sem nº': 36513, 'r': 251043, 'nº longe': 14216, 'rua não achada': 51004} 2151 s
+43_RS {'o': 380529, 'rep': 191172, 'i': 447131, 'sem nº': 29421, 'r': 290703, 'nº longe': 11390, 'rua não achada': 56923} 2292 s
+50_MS {'o': 75364, 'rep': 45908, 'i': 119528, 'sem nº': 6668, 'r': 66593, 'nº longe': 2647, 'rua não achada': 11784} 2322 s
+51_MT {'o': 75863, 'rep': 47740, 'i': 164447, 'sem nº': 27296, 'r': 81464, 'nº longe': 7848, 'rua não achada': 27821} 2356 s
+52_GO {'o': 129519, 'rep': 81422, 'i': 321858, 'sem nº': 113111, 'r': 106388, 'rua não achada': 33545, 'nº longe': 10803} 2426 s
+53_DF {'o': 58189, 'rep': 14167, 'i': 74068, 'sem nº': 78410, 'rua não achada': 82444, 'r': 231, 'nº longe': 35} 2440 s
+total {'o': 4359536, 'rep': 2698964, 'i': 8062710, 'sem nº': 805176, 'r': 4565180, 'nº longe': 199974, 'rua não achada': 960189}
+arquivos 38596 MB 2601.0 maiores [(2544109, '-95_-187-pro', 26403), (2661017, '-95_-187-ass', 26493), (2754670, '-95_-187-mar', 30100), (3119475, '-95_-187-med', 33046), (5227527, '-95_-187-con', 54989)] 2710 s
+== camilo [('Camilo Atacadista', 'Avenida Massuo Yoshiy, 2530', 'Loteamento San Marino', 'x')]
+== santa rita [('Farmácia SANTA RITA', 'rua tarão hiriguti 261', None, 'o')]
+== hospital [('Olímpio Equipamentos Hospitalares', 'Rua Tarao Hiriguti, 169', 'Jardim Eldorado', 'r')]
+== sato [('APM da Escola Municipal Guiti Sato', 'R. dos Cardeais, 361', None, 'o'), ('Guiti Sato e M Ei Ef', 'Avenida dos Cardeais, 266 Marialva Ii', None, 'o'), ('Borsato Comércio de Roupas', 'Rua João Martins Tosta Sobrinho, 217', 'Conj. João Olímpio da Rocha', 'r')]
+Marialva por fonte [('o', 1062), ('r', 1005), ('i', 1585), ('x', 1)]
