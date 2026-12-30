@@ -50,9 +50,16 @@ public class TrackService extends Service implements LocationListener {
 
   @Override public IBinder onBind(Intent i) { return null; }
 
+  static volatile boolean mic; // escutando a voz: o Android pede que o serviço avise que usa o microfone
+  private Notification note;
+  private void show() {
+    int t = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION; boolean m = mic && Build.VERSION.SDK_INT >= 30 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    try { if (Build.VERSION.SDK_INT >= 29) startForeground(1, note, m ? t | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : t); else startForeground(1, note); }
+    catch (SecurityException | IllegalStateException e) { if (m) startForeground(1, note, t); else throw e; }
+  }
   @Override public int onStartCommand(Intent i, int flags, int id) {
     if (i != null && STOP.equals(i.getAction())) { stopSelf(); return START_NOT_STICKY; }
-    if (running) return START_NOT_STICKY;
+    if (running) { if (mic) show(); return START_NOT_STICKY; }
     NotificationManager nm = getSystemService(NotificationManager.class);
     nm.createNotificationChannel(new NotificationChannel("gps", "Gravação do percurso", NotificationManager.IMPORTANCE_LOW));
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
@@ -61,7 +68,7 @@ public class TrackService extends Service implements LocationListener {
         .setContentText("Gravando o percurso pelo GPS").setContentIntent(open).setOngoing(true).setGroup("gps")
         .addAction(new Notification.Action.Builder(null, "Parar", stop).build()).build();
     try {
-      if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION); else startForeground(1, n);
+      note = n; show();
       LocationManager lm = getSystemService(LocationManager.class);
       boolean any = false;
       for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER})

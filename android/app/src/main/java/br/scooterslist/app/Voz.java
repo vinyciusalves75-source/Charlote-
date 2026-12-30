@@ -68,7 +68,19 @@ class Voz {
 
   // ---- transformar em texto ----
   void text(String lang) { text(pcm, RATE, lang, "txt"); }
-  private void text(byte[] data, int rate, String lang, String ev) {
+  /** Fala uma frase para dentro de um arquivo: serve para conferir o ouvido sem usar o microfone. */
+  void sample(java.util.function.BiConsumer<byte[], Integer> got) {
+    new Thread(() -> {
+      CountDownLatch up = new CountDownLatch(1), end = new CountDownLatch(1); File f = new File(c.getCacheDir(), "ouv.wav"); TextToSpeech t = new TextToSpeech(c, s -> up.countDown());
+      try {
+        up.await(15, TimeUnit.SECONDS); t.setLanguage(Locale.forLanguageTag("pt-BR"));
+        t.setOnUtteranceProgressListener(new UtteranceProgressListener() { @Override public void onStart(String i) {} @Override public void onDone(String i) { end.countDown(); } @Override public void onError(String i) { end.countDown(); } });
+        t.synthesizeToFile("Charlote, qual é a próxima curva?", new Bundle(), f, "ouv"); end.await(20, TimeUnit.SECONDS);
+        byte[] w = java.nio.file.Files.readAllBytes(f.toPath()); got.accept(Arrays.copyOfRange(w, 44, w.length), ByteBuffer.wrap(w).order(ByteOrder.LITTLE_ENDIAN).getInt(24));
+      } catch (InterruptedException | IOException | RuntimeException e) { got.accept(new byte[0], RATE); } finally { t.shutdown(); }
+    }).start();
+  }
+  void text(byte[] data, int rate, String lang, String ev) {
     if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isRecognitionAvailable(c)) { out.event(ev, "{\"ok\":false,\"why\":\"sem suporte\"}"); return; }
     ui.post(() -> {
       if (sr != null) sr.destroy();

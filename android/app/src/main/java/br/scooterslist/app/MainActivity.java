@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
   WebView web;
   private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
   private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
-  private AudioFocusRequest focus; private Voz voz; private Fone fone;
+  private AudioFocusRequest focus; private Voz voz; private Fone fone; private Ouvido ouvido;
   private final HandlerThread falaT = new HandlerThread("fala"); private Handler fala; // o serviço de voz pode demorar: nunca usar na tela principal
 
   void event(String name, Object data) {
@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
       if (n.equals("txtProbe")) getSharedPreferences("vozes", 0).edit().putBoolean("texto13", ((JSONObject) (d instanceof JSONObject ? d : new JSONObject())).optString("text").length() > 5).apply();
       event(n, d);
     });
+    ouvido = new Ouvido(this, this::event, f -> voz.text(f, Ouvido.RATE, "pt-BR", "ouv"));
     setVolumeControlStream(AudioManager.STREAM_MUSIC); // os botões de volume mexem na voz e na música
     focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
@@ -55,7 +56,7 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.6.1");
+    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.7");
     WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
@@ -79,7 +80,10 @@ public class MainActivity extends Activity {
         try { startActivityForResult(i, FILES); } catch (ActivityNotFoundException e) { files = null; return false; }
         return true;
       }
-      @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
+      // a câmera só abre para a própria página do app, para a foto de um perigo na pista
+      @Override public void onPermissionRequest(PermissionRequest r) {
+        runOnUiThread(() -> { if (HOST.equals(r.getOrigin().getHost()) && has(Manifest.permission.CAMERA) && Arrays.equals(r.getResources(), new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE})) r.grant(r.getResources()); else r.deny(); });
+      }
     });
     web.addJavascriptInterface(new Bridge(), "ScootersNative");
     TrackService.sink = j -> event("loc", j);
@@ -119,7 +123,7 @@ public class MainActivity extends Activity {
   @Override protected void onStop() { TrackService.visible = false; fone.visible(false); if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false); Avisos.open = false; Avisos.ensure(this); super.onStop(); }
   @Override protected void onDestroy() {
     TrackService.sink = null; TrackService.visible = false; Avisos.open = false; TrackService.nav = false;
-    ble.scan(false); ble.close(); audio.close(); voz.close(); fone.shut();
+    ble.scan(false); ble.close(); audio.unlift(); audio.close(); ouvido.stop(); voz.close(); fone.shut();
     if (sr != null) sr.destroy();
     fala.post(() -> { if (tts != null) tts.shutdown(); try { if (boost != null) boost.release(); } catch (RuntimeException ignored) {} falaT.quitSafely(); });
     WebView w = web; web = null; w.destroy();
@@ -199,11 +203,12 @@ public class MainActivity extends Activity {
     event("voices", a);
   }
   /** Muitas vozes do celular saem baixas mesmo com o volume no máximo: aqui elas ganham um reforço, sem estourar. */
-  private int voiceSession; private android.media.audiofx.LoudnessEnhancer boost;
+  private volatile int gain = 1300; private int voiceSession; private android.media.audiofx.LoudnessEnhancer boost;
   private Bundle loud() {
     Bundle b = new Bundle(); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
     try {
-      if (voiceSession == 0) { voiceSession = getSystemService(AudioManager.class).generateAudioSessionId(); boost = new android.media.audiofx.LoudnessEnhancer(voiceSession); boost.setTargetGain(900); boost.setEnabled(true); }
+      if (voiceSession == 0) { voiceSession = getSystemService(AudioManager.class).generateAudioSessionId(); boost = new android.media.audiofx.LoudnessEnhancer(voiceSession); boost.setTargetGain(gain); boost.setEnabled(true); }
+      if (boost != null) boost.setTargetGain(gain);
       if (boost != null) b.putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, voiceSession);
     } catch (RuntimeException e) { boost = null; }
     return b;
@@ -213,7 +218,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.6.1"; }
+    @JavascriptInterface public String version() { return "2.7"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -240,6 +245,22 @@ public class MainActivity extends Activity {
     /** "sim", "nao" ou "" quando ainda não foi conferido. */
     @JavascriptInterface public String recOk() { SharedPreferences p = getSharedPreferences("vozes", 0); return p.contains("texto13") ? p.getBoolean("texto13", false) ? "sim" : "nao" : ""; }
     @JavascriptInterface public void measureVoices(String lang) { voz.measure(lang, () -> fala.post(MainActivity.this::voices)); }
+    /** Escutar o tempo todo: começa com o app na tela e continua com a tela apagada durante a rota. */
+    @JavascriptInterface public boolean ouvir(boolean on) {
+      if (!on) { ouvido.stop(); TrackService.mic = false; return true; }
+      if (!MainActivity.this.has(Manifest.permission.RECORD_AUDIO)) return false;
+      boolean y = ouvido.start(); TrackService.mic = y;
+      if (y && TrackService.running) runOnUiThread(() -> { try { startForegroundService(new Intent(MainActivity.this, TrackService.class)); } catch (RuntimeException ignored) {} });
+      return y;
+    }
+    @JavascriptInterface public boolean ouvindo() { return ouvido.live(); }
+    @JavascriptInterface public void ouvirMudo(int ms) { ouvido.mute(ms); }
+    @JavascriptInterface public void ouvirMedir(boolean on) { ouvido.meter = on; }
+    @JavascriptInterface public void ganho(int mb) { gain = Math.max(0, Math.min(2800, mb)); }
+    /** Sobe o som do celular enquanto ela fala (nível 1 ou 2) e devolve depois (0). */
+    @JavascriptInterface public void firme(int nivel) { if (nivel > 0) audio.lift(nivel); else audio.drop(); }
+    @JavascriptInterface public int somAgora() { return audio.now(); }
+    @JavascriptInterface public void ouvirTeste() { voz.sample((d, r) -> { String o; try { o = Ouvido.probe(MainActivity.this, d, r); } catch (Exception e) { o = "{\"erro\":" + JSONObject.quote(String.valueOf(e)) + "}"; } event("ouvTeste", o); }); }
     @JavascriptInterface public void volume(int v) { audio.volume(v); }
     @JavascriptInterface public void openApp(String pkg) {
       if (!Arrays.asList(Audio.APPS).contains(pkg)) return;
@@ -254,6 +275,7 @@ public class MainActivity extends Activity {
       switch (k) {
         case "loc": return MainActivity.this.has(Manifest.permission.ACCESS_FINE_LOCATION);
         case "mic": return MainActivity.this.has(Manifest.permission.RECORD_AUDIO);
+        case "cam": return MainActivity.this.has(Manifest.permission.CAMERA);
         case "bt": return audio.btPerm() && (Build.VERSION.SDK_INT < 31 ? MainActivity.this.has(Manifest.permission.ACCESS_FINE_LOCATION) : MainActivity.this.has(Manifest.permission.BLUETOOTH_SCAN));
         case "notif": return (Build.VERSION.SDK_INT < 33 || MainActivity.this.has(Manifest.permission.POST_NOTIFICATIONS)) && getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
         default: return false;
@@ -264,6 +286,7 @@ public class MainActivity extends Activity {
       switch (k) {
         case "loc": l.add(Manifest.permission.ACCESS_FINE_LOCATION); l.add(Manifest.permission.ACCESS_COARSE_LOCATION); if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS); break;
         case "mic": l.add(Manifest.permission.RECORD_AUDIO); break;
+        case "cam": l.add(Manifest.permission.CAMERA); break;
         case "bt": if (Build.VERSION.SDK_INT >= 31) { l.add(Manifest.permission.BLUETOOTH_CONNECT); l.add(Manifest.permission.BLUETOOTH_SCAN); } else l.add(Manifest.permission.ACCESS_FINE_LOCATION); break;
         case "notif": if (Build.VERSION.SDK_INT < 33) { event("perm", true); return; } l.add(Manifest.permission.POST_NOTIFICATIONS); break;
         default: return;
