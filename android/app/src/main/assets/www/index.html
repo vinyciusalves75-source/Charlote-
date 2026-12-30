@@ -4554,7 +4554,7 @@ function showEnd() {
   const c = charge(); guess = c.left === null ? 0 : Math.round(c.left); told2 = ''; seenEnd = endOf; paintEnd(); fim.showModal();
 }
 setInterval(() => { if (endOf && !fim.open) showEnd(); }, 5000);
-fim.addEventListener('close', () => { endOf = null; });
+fim.addEventListener('close', () => { if (endOf === seenEnd) endOf = null; });
 fim.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.s) { guess = Math.min(Math.round(B.pct), Math.max(0, guess + +b.dataset.s)); fim.querySelector('output').textContent = guess + '%'; }
