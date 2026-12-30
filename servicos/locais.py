@@ -24,12 +24,12 @@ SCOBAD=R(r"motorhome|motores|motor\b|aluguel de patinete|paisagis|imove|even|ene
 NOTE=R(r'igreja|notebook|lava ?car|locadora|rental|aluguel|\bcarros?\b|geely|energia|celular|informatica|eventos')
 NOVEH=R(r"home_service|real_estate|clinic|medical|health|restaurant|eatery|bar\b|beauty|school|worship|hotel|lodging|attorney|event|apparel|pet_|government|sport_or_fitness|landscap|rental|software|marketing|media")
 UPA=R(r"\bupas?\b|pronto[ -]?socorro|pronto[ -]?atendimento|\bsamu\b|\bubs\b|posto de saude|unidade basica|unidade de saude|\bhospital\b|santa casa|\bupa\d")
-HBAD=R(r"veterin|\bpets?\b|\bdog|\bcat\b|felin|animal|celular|dente|odonto|olhos|visao|plano|roupa|hospitalar|boneca|brinquedo|computador|notebook|banco de sangue|eletro|moveis|calcado|cabelo|capilar|lente|estofad|informatica|bicicleta|\bbike|relogio|veicul|\bauto|celulares|games?|\btv\b|tenis|bolsas|empresa|igreja|farmacia|laborat|faculdade|curso")
+HBAD=R(r"\bsamu\b|santa casa saude|\brh\b|\bcaps\b|cartao|convenio|corretor|espaco evolucao|ambulatorio do hospital|estacionamento|cantina|capela|veterin|\bpets?\b|\bdog|\bcat\b|felin|animal|celular|dente|odonto|olhos|visao|plano|roupa|hospitalar|boneca|brinquedo|computador|notebook|banco de sangue|eletro|moveis|calcado|cabelo|capilar|lente|estofad|informatica|bicicleta|\bbike|relogio|veicul|\bauto|celulares|games?|\btv\b|tenis|bolsas|empresa|igreja|farmacia|laborat|faculdade|curso")
 def kind(n,cat,h,cf):
     q=plain(n)
     veh=not NOVEH.search(h)
     if SCO.search(q) and not (SCOBAD.search(q) and 'scooter' not in q) and not (NOTE.search(q) and not re.search('scooter|moto|bike',q)) and not re.search('igreja|locadora|rental|aluguel',q) and veh and cf>=.15: return 'e'
-    if cf<.4: return None
+    if cf<.4 or re.search('consorcio|consultor|vendedor|corretora|despachante|autoescola|auto escola|moto ?taxi|moto ?boy|motofrete',q): return None
     if cat in('motorcycle_repair',): return 'm'
     if cat=='bike_repair_maintenance': return 'b'
     if cat=='bike_store' or (re.search(r'bicicletaria|bike ?shop|consert\w* de bic',q) and veh): return 'b'
