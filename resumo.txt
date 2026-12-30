@@ -1,0 +1,11 @@
+Overture [(4992359,)] 17 s
+Receita False
+Overture por estado 4782178
+41_PR {'o': 372563, 'rep': 105619, 'i': 436952} 82 s
+total {'o': 372563, 'rep': 105619, 'i': 436952}
+arquivos 1702 MB 122.2 maiores [(701085, '-94_-208-p', 7400), (703372, '-102_-198-t', 7469), (708589, '-94_-205-p', 7644), (716350, '-94_-208-a', 7471), (824980, '-102_-198-co', 8556)] 88 s
+== camilo [('Camilo Atacadista', 'Avenida Massuo Yoshiy, 2530', 'Loteamento San Marino', 'x')]
+== santa rita [('Farmácia SANTA RITA', 'rua tarão hiriguti 261', None, 'o')]
+== hospital []
+== sato [('APM da Escola Municipal Guiti Sato', 'R. dos Cardeais, 361', None, 'o'), ('Guiti Sato e M Ei Ef', 'Avenida dos Cardeais, 266 Marialva Ii', None, 'o')]
+Marialva por fonte [('o', 1094), ('i', 1582), ('x', 1)]
