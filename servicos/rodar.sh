@@ -1,1 +1,1 @@
-python3 servicos/cnpj0.py
+node servicos/lugares.mjs

@@ -1,0 +1,4 @@
+import fs from 'node:fs'; const U='https://splendorous-hamster-d0e698.netlify.app',o=[],log=(...a)=>{console.log(...a);o.push(a.join(' '))};
+const g=async(p,b)=>{const r=await fetch(U+p,b?{method:'POST',headers:{origin:U,'content-type':'application/json'},body:JSON.stringify(b)}:{});return r.status+' '+(await r.text()).slice(0,160)};
+log('lê',await g('/api/lugares?lat=-23.48&lng=-51.79')); log('grava no mar',await g('/api/lugares',{n:'Teste do Mar',la:-30.01,lo:-29.01,a:''})); log('um só não aparece',await g('/api/lugares?lat=-30.01&lng=-29.01')); log('recusa casa',await g('/api/lugares',{n:'minha casa',la:-30.01,lo:-29.01})); log('fora do Brasil',await g('/api/lugares',{n:'Teste',la:40,lo:-3})); log('saúde',await g('/api/health')); log('foto sem nada',await g('/api/foto',{})); log('avisos',await g('/api/avisos?lat=-23.4&lng=-51.9'));
+fs.mkdirSync('saida',{recursive:true}); fs.writeFileSync('saida/l.txt',o.join('\n'));
