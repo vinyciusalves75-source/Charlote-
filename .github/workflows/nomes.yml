@@ -4,46 +4,26 @@ on:
     branches: [nomes-build]
 permissions:
   contents: write
+  actions: read
 concurrency:
-  group: nomes
-  cancel-in-progress: false
+  group: nomes-montar
+  cancel-in-progress: true
 jobs:
-  piloto:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q duckdb && python3 nomes.py 41_PR
-      - name: Publicar o piloto
-        run: |
-          cd saida && git init -q -b nomes-piloto && git add -A
-          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Nomes: piloto do Paraná"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nomes-piloto
-  receita:
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      max-parallel: 6
-      matrix:
-        f: [Municipios, Simples, Estabelecimentos0, Estabelecimentos1, Estabelecimentos2, Estabelecimentos3, Estabelecimentos4, Estabelecimentos5, Estabelecimentos6, Estabelecimentos7, Estabelecimentos8, Estabelecimentos9, Empresas0, Empresas1, Empresas2, Empresas3, Empresas4, Empresas5, Empresas6, Empresas7, Empresas8, Empresas9]
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q duckdb && python3 receita.py ${{ matrix.f }}
-      - uses: actions/upload-artifact@v4
-        with: { name: "rf-${{ matrix.f }}", path: out, retention-days: 7 }
   montar:
-    needs: receita
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: 'rf-*', path: rf, merge-multiple: true }
-      - run: ls -la rf && pip install -q duckdb && python3 nomes.py todos
+        with: { pattern: 'rf-*', path: rf, merge-multiple: true, run-id: 52768741907, github-token: "${{ github.token }}" }
+      - run: ls -la rf && df -h / && pip install -q duckdb && python3 nomes.py todos
       - name: Publicar
         run: |
           [ -s saida/v1/indice.json ] || exit 1
           cd saida && du -sh . && git init -q -b nomes && git add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Nomes de lugares do Brasil"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nomes
+      - name: Guardar o resumo
+        if: always()
+        run: |
+          mkdir -p r && cp saida/resumo.txt r/ && cd r && git init -q -b nomes-resumo && git add -A && git -c user.name=github-actions -c user.email=actions@github.com commit -qm resumo && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nomes-resumo

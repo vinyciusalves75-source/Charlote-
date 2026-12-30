@@ -21,7 +21,7 @@ def nice(t):
     return ' '.join(o)
 # palavras de tipo: sozinhas não dizem qual é o lugar
 COMMON=set('super supermercado supermercados mercado mercados mercadinho minimercado mercearia farmacia farmacias drogaria drogarias loja lojas bar restaurante lanchonete lanches pizzaria padaria panificadora confeitaria hospital clinica clinicas consultorio posto auto oficina mecanica salao beleza barbearia hotel pousada academia centro comercial comercio casa escola municipal estadual colegio igreja evangelica catolica assembleia deus ltda me eireli epp sa de da do das dos e em no na o a os as com para por unidade servicos distribuidora atacado atacadista varejo conveniencia materiais construcao moveis roupas modas moda pecas acessorios escritorio advocacia contabilidade odontologia odontologico laboratorio sao santa santo nossa senhora jardim vila parque rede grupo cia companhia industria'.split())
-VAGO=re.compile(r"\b(vag[oa]s?|vazi[oa]s?|fechad[oa]|desativad[oa]|desocupad[oa]|em construcao|em obras?|em reforma|abandonad[oa]|sem (nome|identificacao|denominacao|placa|uso|informacao|atividade|descricao)|nao (identificad|informad|tem|possui)\w*|para alugar|aluga ?-?se|alugar|a venda|vende ?-?se|demolid\w*|terreno|lote|baldio|refeitorio|banheiro|sanitario|estacionamento d[aeo]|estoque|deposito d[aeo]|fundos? d[aeo]|anexo|apoio|garagem|garagens|casa de maquinas|guarita|portaria|lixeira|caixa d ?agua|reservatorio|transformador|antena|torre|poste|poco|bomba d ?agua|curral|estufa|paiol|galinheiro|chiqueiro|granja|lavoura|plantacao|cultivo|criacao|pasto|gado|sitio|chacara|fazenda|rancho|residencia\w*|moradia|apartamento|kitnet|casa d[aeo] (mae|vo|sogr|filh)|desconhecid\w*|ignorad\w*|nao sei|recus\w*|ausente)\b")
+VAGO=re.compile(r"\b(vag[oa]s?|vazi[oa]s?|fechad[oa]|desativad[oa]|desocupad[oa]|em construcao|em obras?|em reforma|abandonad[oa]|sem (nome|identificacao|denominacao|placa|uso|informacao|atividade|descricao)|nao (identificad|informad|tem|possui)\w*|para alugar|aluga ?-?se|alugar|a venda|vende ?-?se|demolid\w*|terreno|lote|baldio|refeitorio|banheiro|sanitario|setor d[aeo]|porta d[aeo]|entrada d[aeo]|saida d[aeo]|acesso|almoxarifado|vestiario|dormitorio|alojamento|area d[aeo]|estacionamento d[aeo]|estoque|deposito d[aeo]|fundos? d[aeo]|anexo|apoio|garagem|garagens|casa de maquinas|guarita|portaria|lixeira|caixa d ?agua|reservatorio|transformador|antena|torre|poste|poco|bomba d ?agua|curral|estufa|paiol|galinheiro|chiqueiro|granja|lavoura|plantacao|cultivo|criacao|pasto|gado|sitio|chacara|fazenda|rancho|residencia\w*|moradia|apartamento|kitnet|casa d[aeo] (mae|vo|sogr|filh)|desconhecid\w*|ignorad\w*|nao sei|recus\w*|ausente)\b")
 GEN=re.compile(r"^(o|a|um|uma|de|da|do|\W)*(barracao|baracao|galpao|deposito|sala|salas|sala comercial|ponto comercial|loja|loja \d+|sala \d+|box \d+|predio|edificio|escritorio|comercio|comercio local|empresa|estabelecimento( comercial)?|oficina|bar|igreja|escola|salao|imovel|imovel comercial|outros?|sn|s n|s/n|casa|industria|fabrica|clube|quadra|praca|campo|templo|capela|centro comunitario|area de lazer|estacionamento|garagem|mercado|mercearia|lanchonete|restaurante|farmacia|padaria|consultorio|clinica|advocacia|x+|\d+)$")
 def bom(n):
     p=re.sub(r'\s+',' ',re.sub(r'[^a-z0-9 /&]',' ',plain(n))).strip()
@@ -29,10 +29,10 @@ def bom(n):
     return p
 JUR=re.compile(r"\s*[-,.]?\s*\b(ltda\.?|eireli|epp|me|s\.?/?a\.?|limitada|sociedade (limitada|unipessoal|individual)[^,]*|em recuperacao judicial|unipessoal)\s*\.?$",re.I)
 NUMDOC=re.compile(r'\b\d{2}\.?\d{3}\.?\d{3}\b|\b\d{11}\b')
-c=duckdb.connect(); c.execute("install httpfs; load httpfs; set s3_region='us-west-2'; set http_retries=8; set http_timeout=120; set preserve_insertion_order=false; set temp_directory='/tmp/duck'; set memory_limit='10GB'")
+c=duckdb.connect(); c.execute("install httpfs; load httpfs; set s3_region='us-west-2'; set http_retries=8; set http_timeout=120; set preserve_insertion_order=false; set temp_directory='/tmp/duck'; set memory_limit='6GB'")
 S=f"read_parquet('s3://overturemaps-us-west-2/release/{REL}/theme=places/type=place/*')"
 c.execute(f"""create table ov as select names.primary n, confidence cf, phones[1] fo, addresses[1].freeform rua, addresses[1].locality cid, upper(right(coalesce(addresses[1].region,''),2)) uf, round((bbox.ymin+bbox.ymax)/2,5) la, round((bbox.xmin+bbox.xmax)/2,5) lo
- from {S} where bbox.xmin between -74.2 and -32 and bbox.ymin between -34 and 5.4 and addresses[1].country='BR' and coalesce(operating_status,'open') not like '%closed%' and names.primary is not null and confidence>=.4""")
+ from {S} where bbox.xmin between -74.2 and -32 and bbox.ymin between -34 and 5.4 and addresses[1].country='BR' and coalesce(operating_status,'open') not like '%closed%' and names.primary is not null and confidence>=.45""")
 c.execute("create table pilha as select round(la,4) a, round(lo,4) b from ov group by 1,2 having count(distinct regexp_replace(lower(strip_accents(coalesce(rua,''))),'[^a-z]','','g'))>=4 and count(distinct n)>=5")
 log('Overture',c.sql('select count(*) from ov').fetchall(),round(time.time()-t0),'s')
 RF=bool(glob.glob('rf/Estab*.parquet')); log('Receita',RF)
@@ -113,8 +113,9 @@ def dump(nm,L):
     cs={}; r=[]
     for x in L: r.append([x[2],int(x[3]),int(x[4]),x[5] or '',cs.setdefault(x[7] or '',len(cs)),x[6] or '']+([x[8]] if x[8] else []))
     t=json.dumps({'c':list(cs),'r':r},ensure_ascii=False,separators=(',',':')); b=len(t.encode()); by+=b; arq+=1; big.append((b,nm,len(L))); open(f'{OUT}/{nm}.json','w').write(t)
+TOP=set('hospital maternidade upa ubs prefeitura rodoviaria shopping universidade faculdade terminal aeroporto cemiterio forum delegacia detran correios estadio museu teatro cartorio'.split())
 def keys(x):
-    q=[y for y in re.sub('[^a-z0-9]+',' ',plain(x[2])).split() if len(y)>1]; d=[y for y in q if y not in COMMON] or q or ['0']; return set(d)
+    q=[y for y in re.sub('[^a-z0-9]+',' ',plain(x[2])).split() if len(y)>1]; d=[y for y in q if y not in COMMON][:3] or q[:3] or ['0']; return set(d)|{y for y in q if y in TOP}|({'santa'} if 'santa' in q and 'casa' in q else set())
 LIM=700000
 def flush(k,L):
     if not L: return
