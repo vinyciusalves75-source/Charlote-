@@ -501,6 +501,7 @@ body.moto-on #status::before{background:#22c55e;box-shadow:0 0 8px #22c55e}body.
 body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{display:none}
 @media(max-height:700px){#nv .bx .hd{display:none}#nv .top{min-height:78px;padding:10px 14px}#nv .top b{font-size:27px}#nv .top>svg{width:48px;height:48px}#nv .nx{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}#nv .btn{min-height:46px}#nv .g3 b{font-size:18px}#nv .say{max-width:220px}}
 #ai .pl .c button,#ai .pl .c a{min-height:46px!important;height:auto!important}@media(max-height:700px){#nv .wa.gd,#nv .cr{display:none}#nv .say{font-size:13px}#nv .al{width:50px;min-height:50px;height:50px}#nv .sp{width:58px;height:58px}#nv .sp b{font-size:21px}}
+#corp{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 8px 34px}#corp>span{width:120px;height:2px;border-radius:2px;margin-bottom:14px;background:linear-gradient(90deg,transparent,#ff4fa3,#7c3aed,#3b82f6,transparent)}#corp img{width:46px;height:46px;border-radius:14px;box-shadow:0 0 0 1px #ffffff2e,0 0 22px #7c3aed88}#corp b{margin-top:6px;font-size:clamp(15.5px,4.6vw,18px);font-weight:750;letter-spacing:.01em;background:linear-gradient(90deg,#ff7ab8,#c4a5ff 50%,#7dc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}#corp small{color:#94a3b8;font-size:12.5px}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -559,6 +560,7 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 <button type="button" class="row inst-btn"><b>Instalar no celular</b><span>›</span></button>
 <div class="row"><div><b>Conta Google</b><small id="user-state"></small></div><button type="button" id="logout">Sair</button></div></div>
 <p class="note" id="inst-info" role="status"></p>
+<footer id="corp"><span aria-hidden="true"></span><img src="icon-192.png" alt=""><b>Charlote Tecnology Corporation©</b><small>Scooters List · <span id="corp-v"></span></small></footer>
 </section>
 <section id="t-data" data-g="tools"><div class="panel"><h2>Dados ao vivo</h2><div id="data"><small>Conecte a scooter para ver os dados.</small></div></div></section>
 <section id="t-chart" data-g="chart"><div class="panel"><h2>Bateria</h2><canvas id="batchart"></canvas><p id="bat-info" role="status" style="color:#94a3b8;font-size:14px"></p>
@@ -3110,7 +3112,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { dro
 // ===== Atualizações =====
 const VERSION = NAT ? NAT.version() : '1.31';
 const NOTES = ['Navegação com a Charlote guiando por voz', 'Cálculo da bateria antes e durante o caminho', 'Semáforos, radares e interdições no mapa', 'Oficinas abrem no nosso mapa', 'A Charlote lê suas rotas, a bateria e o clima', 'GPS mais preciso e avisos com o app fechado'];
-$('ver-row').textContent = 'Versão ' + VERSION;
+$('ver-row').textContent = $('corp-v').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
 function showNotes(title, list) {
   $('upd-new').querySelector('h3').textContent = title;

@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.4.1');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.4.2');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -138,7 +138,7 @@ try {
   await js("go('home');$('ai').showModal();ask('minha moto perdeu força')"); await wait(1500); shot('9-charlote'); await js("$('ai').close()");
   // avisos
   const nts = () => sh('shell cmd notification list').split('\n').filter((x) => x.includes('|' + APP + '|7|'));
-  await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
+  await js("go('config');scrollTo(0,1e6)"); await wait(1200); shot('8b-empresa'); ok('nome da empresa no fim', /Charlote Tecnology Corporation©[\s\S]*2\.4\.2/.test(await js("$('corp').innerText"))); await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
   sh('root'); await wait(5000); sh('shell service call notification 1'); sh('shell input keyevent HOME'); await wait(2500);
   const fire = () => sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.AVISO`);
   sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.FECHAR`); await wait(1500); ok('"Agora não" fecha', nts().length === 0);
