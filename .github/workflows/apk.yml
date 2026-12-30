@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   montar:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-resultado
   testar:
     needs: montar
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 32
     strategy:
       fail-fast: false
