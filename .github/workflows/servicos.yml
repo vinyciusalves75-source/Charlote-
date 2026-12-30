@@ -1,0 +1,26 @@
+name: Conferir mapas e locais
+on:
+  push:
+    branches: [servicos]
+permissions:
+  contents: write
+concurrency:
+  group: servicos
+  cancel-in-progress: true
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Conferir
+        continue-on-error: true
+        run: bash servicos/rodar.sh
+      - name: Guardar o resultado
+        if: always()
+        run: |
+          mkdir -p saida && echo "${{ github.sha }}" > saida/origem.txt && cd saida && git init -q -b servicos-resultado && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Resultado de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" servicos-resultado
