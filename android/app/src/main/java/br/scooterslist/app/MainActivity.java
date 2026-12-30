@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
   WebView web;
   private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
   private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
-  private AudioFocusRequest focus; private Voz voz;
+  private AudioFocusRequest focus; private Voz voz; private Fone fone;
   private final HandlerThread falaT = new HandlerThread("fala"); private Handler fala; // o serviço de voz pode demorar: nunca usar na tela principal
 
   void event(String name, Object data) {
@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     falaT.start(); fala = new Handler(falaT.getLooper());
     audio = new Audio(this);
     ble = new Ble(this, this::event);
+    fone = new Fone(this, this::event, this::called, k -> audio.media(k, ""));
     voz = new Voz(this, (n, d) -> {
       if (n.equals("txtProbe")) getSharedPreferences("vozes", 0).edit().putBoolean("texto13", ((JSONObject) (d instanceof JSONObject ? d : new JSONObject())).optString("text").length() > 5).apply();
       event(n, d);
@@ -81,17 +82,29 @@ public class MainActivity extends Activity {
     });
     web.addJavascriptInterface(new Bridge(), "ScootersNative");
     TrackService.sink = j -> event("loc", j);
-    aviso(getIntent());
+    aviso(getIntent()); byVoice(getIntent());
     web.loadUrl(HOME);
   }
 
+  /** O botão do fone, ou o comando de voz do Android, chamou a Charlote. */
+  private volatile boolean calling;
+  private void called() { calling = true; event("call", true); }
+  private boolean byVoice(Intent i) {
+    String a = i == null ? null : i.getAction();
+    if (!Intent.ACTION_VOICE_COMMAND.equals(a) && !Intent.ACTION_ASSIST.equals(a) && !"android.speech.action.VOICE_SEARCH_HANDS_FREE".equals(a)) return false;
+    i.setAction(Intent.ACTION_MAIN);
+    if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); } // celular no bolso
+    called(); return true;
+  }
+  /** Tecla do fone com fio: vem direto para a tela aberta. Com música tocando, continua sendo da música. */
+  @Override public boolean dispatchKeyEvent(android.view.KeyEvent k) { return !fone.music() && fone.key(k) || super.dispatchKeyEvent(k); }
   private volatile String notice = "";
   private void aviso(Intent i) {
     String k = i == null ? null : i.getStringExtra("aviso");
     if (k == null) return;
     i.removeExtra("aviso"); notice = k; Avisos.clear(this); event("notice", true);
   }
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); aviso(i); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); aviso(i); byVoice(i); }
 
   private void external(Uri u) {
     String k = u.getScheme();
@@ -101,11 +114,11 @@ public class MainActivity extends Activity {
   private boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
   private void open(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } }
 
-  @Override protected void onStart() { super.onStart(); TrackService.visible = true; }
-  @Override protected void onStop() { TrackService.visible = false; Avisos.plan(this, 0); super.onStop(); }
+  @Override protected void onStart() { super.onStart(); TrackService.visible = true; Avisos.open = true; fone.visible(true); }
+  @Override protected void onStop() { TrackService.visible = false; fone.visible(false); if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false); Avisos.open = false; Avisos.ensure(this); super.onStop(); }
   @Override protected void onDestroy() {
-    TrackService.sink = null; TrackService.visible = false; TrackService.nav = false;
-    ble.scan(false); ble.close(); audio.close(); voz.close();
+    TrackService.sink = null; TrackService.visible = false; Avisos.open = false; TrackService.nav = false;
+    ble.scan(false); ble.close(); audio.close(); voz.close(); fone.shut();
     if (sr != null) sr.destroy();
     fala.post(() -> { if (tts != null) tts.shutdown(); falaT.quitSafely(); });
     WebView w = web; web = null; w.destroy();
@@ -202,6 +215,13 @@ public class MainActivity extends Activity {
       });
     }
     private boolean known(String pkg) { return Arrays.asList(Audio.APPS).contains(pkg) || pkg.equals("br.scooterslist.player") && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0; }
+    @JavascriptInterface public String fone() { return fone.name(); }
+    @JavascriptInterface public boolean foneMic() { return fone.hasMic(); }
+    @JavascriptInterface public void foneOpen() { runOnUiThread(fone::open); }
+    @JavascriptInterface public void foneClose() { runOnUiThread(fone::close); }
+    @JavascriptInterface public boolean foneBusy() { return fone.busy(); }
+    @JavascriptInterface public boolean takeCall() { boolean k = calling; calling = false; return k; }
+    @JavascriptInterface public void openVoice() { runOnUiThread(() -> open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))); }
     @JavascriptInterface public boolean recStart() { return has("mic") && voz.start(); }
     @JavascriptInterface public void recStop(boolean keep) { voz.stop(keep); }
     @JavascriptInterface public void recText(String lang) { voz.text(lang); }
@@ -278,7 +298,21 @@ public class MainActivity extends Activity {
       });
     }
     @JavascriptInterface public void notices(String json) { try { Avisos.save(MainActivity.this, json); } catch (JSONException ignored) {} }
-    @JavascriptInterface public void noticeTest() { Avisos.show(MainActivity.this); }
+    /** Marcas que bloqueiam avisos de app fechado até a pessoa ligar o início automático. */
+    @JavascriptInterface public String autoStart() { String[] k = auto(); return k == null ? "" : k[0]; }
+    @JavascriptInterface public void openAutoStart() {
+      runOnUiThread(() -> { String[] k = auto(); if (k != null) for (int i = 1; i + 1 < k.length; i += 2) try { startActivity(new Intent().setComponent(new ComponentName(k[i], k[i + 1]))); return; } catch (RuntimeException ignored) {} openAppInfo(); });
+    }
+    private String[] auto() {
+      String b = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(Locale.ROOT);
+      if (b.contains("xiaomi") || b.contains("redmi") || b.contains("poco")) return new String[] {"Xiaomi", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"};
+      if (b.contains("oppo") || b.contains("realme") || b.contains("oneplus")) return new String[] {"seu celular", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity", "com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity"};
+      if (b.contains("vivo")) return new String[] {"seu celular", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"};
+      if (b.contains("huawei") || b.contains("honor")) return new String[] {"seu celular", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"};
+      return null;
+    }
+    @JavascriptInterface public long noticeAt() { return Avisos.pref(MainActivity.this).getLong("at", 0); }
+    @JavascriptInterface public String noticeTest() { return Avisos.show(MainActivity.this); }
     @JavascriptInterface public String takeNotice() { String k = notice; notice = ""; return k; }
     @JavascriptInterface public void hush() { fala.post(() -> { if (tts != null) tts.stop(); }); }
     @JavascriptInterface public void save(String name, String text) {

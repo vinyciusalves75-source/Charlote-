@@ -504,6 +504,9 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 
 #nv .rw+.wa{margin-top:10px}#nv .rw .alt b,#nv .rw .alt small{display:block}#nv .rw .alt{width:auto;min-height:44px;margin:0;padding:4px 10px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff2e;color:inherit;text-align:right;box-shadow:none;font:inherit}
 .ptabs{display:flex;gap:8px;overflow-x:auto;margin:2px -4px 12px;padding:2px 4px 6px;scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}#ai .ptabs button{flex:none;width:auto;min-height:44px!important;height:auto;margin:0;padding:0 14px;border-radius:22px;background:#ffffff14;border:1.5px solid #ffffff26;color:#fff;font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap}#ai .ptabs button[aria-pressed=true]{background:#2563eb;border-color:#93c5fd}
+#nv .lt{display:grid;gap:10px;flex:none;justify-items:center}#nv .mid>span{flex:1}#nv .say{flex:0 1 auto;margin:0 auto}#nv .al{width:46px!important;min-height:46px!important;height:46px!important;border-width:2.5px}#nv .al svg{width:25px;height:25px}#nv .ey{width:54px;min-height:54px;height:54px;padding:0;margin:0;border-radius:50%;background:#0b1020f0;border:2px solid #60a5fa;display:grid;place-items:center;box-shadow:0 6px 16px #0007}#nv .ey svg{width:30px;height:30px}#nv .ey[aria-pressed=true]{background:#2563eb;border-color:#fff}
+#dest .st.ln{display:flex;align-items:center;justify-content:space-between;gap:12px}#dest .st.ln button{width:auto;min-height:44px;margin:0;padding:0 16px;border-radius:22px;background:#ffffff14;border:1px solid #ffffff2e;box-shadow:none;color:#fff;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none}#dest .q4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0 6px}#dest .q4 button{margin:0;min-height:74px;border-radius:18px;background:#ffffff10;border:1px solid #ffffff17;box-shadow:none;padding:9px 2px;font-size:13px;font-weight:600;color:#fff}#dest .q4 em{display:block;font-style:normal;font-size:24px;margin-bottom:3px}#dest.res .q3,#dest.res .q4{display:none}
+#nv .low{grid-template-columns:minmax(0,1fr)}#nv .mid>*{min-width:0}#nv .rt{flex:none}@media(max-height:700px){#nv .ey{width:48px;min-height:48px;height:48px}#nv .say div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}}#nv .mid{align-items:flex-end}#nv .lt,#nv .rt{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin-top:0!important;margin-bottom:0!important;margin-right:0!important;grid-template-columns:auto;gap:12px;align-content:end}#nv .mid .ey,#nv .mid .al,#nv .mid .sp{width:54px!important;height:54px!important;min-height:54px!important;box-sizing:border-box;border-width:2.5px}#nv .mid .sp{border-width:3px}#nv .mid .sp b{font-size:20px}#nv .mid .sp small{font-size:9.5px;margin-top:1px}#nv .mid .al svg{width:28px;height:28px;transform:translateY(-1.5px)}@media(max-height:700px){#nv .mid .ey,#nv .mid .al,#nv .mid .sp{width:50px!important;height:50px!important;min-height:50px!important}}@media(max-width:345px){#nv .say img{display:none}#nv .say{padding:8px 13px}#nv .sh{padding-left:10px;padding-right:10px}#nv .sh .rw{gap:7px}#nv .sh .rw>div b{font-size:18px}#nv .sh .rw>div small{font-size:11.5px}#nv .sh .btn.r{padding:0 11px;flex:none;width:auto}}
 #corp{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 8px 34px}#corp>span{width:120px;height:2px;border-radius:2px;margin-bottom:14px;background:linear-gradient(90deg,transparent,#ff4fa3,#7c3aed,#3b82f6,transparent)}#corp img{width:46px;height:46px;border-radius:14px;box-shadow:0 0 0 1px #ffffff2e,0 0 22px #7c3aed88}#corp b{margin-top:6px;font-size:clamp(15.5px,4.6vw,18px);font-weight:750;letter-spacing:.01em;background:linear-gradient(90deg,#ff7ab8,#c4a5ff 50%,#7dc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}#corp small{color:#94a3b8;font-size:12.5px}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
@@ -2698,12 +2701,12 @@ async function mayNotify() {
   if (NAT.has('notif') || await natAsk('notif')) { $('ntc-note').textContent = ''; return true; }
   $('ntc-note').textContent = 'O Android está bloqueando os avisos. Libere em Notificações, na tela que abriu.'; NAT.openAppInfo(); return false;
 }
-$('ntc-toggle').onclick = async () => { const on = !ntc.on; if (on && !await mayNotify()) return; setNtc({ on }); };
+$('ntc-toggle').onclick = async () => { const on = !ntc.on; if (on && !await mayNotify()) return; setNtc({ on }); if (on) askAutoStart(true); };
 $('ntc-every').onclick = (e) => { if (e.target.value) setNtc({ every: +e.target.value }); };
 $('ntc-from').onchange = () => setNtc({ from: +$('ntc-from').value });
 $('ntc-to').onchange = () => setNtc({ to: +$('ntc-to').value });
 $('ntc-ride').onclick = () => setNtc({ ride: !ntc.ride });
-$('ntc-test').onclick = async () => { if (!await mayNotify()) return; NAT.noticeTest(); $('ntc-note').textContent = 'Enviei um exemplo. Puxe a barra de cima do celular para ver.'; };
+$('ntc-test').onclick = async () => { if (!await mayNotify()) return; const t = NAT.noticeTest(); $('ntc-note').textContent = t ? 'Enviei: “' + t + '” Puxe a barra de cima do celular para ver.' : 'Enviei um exemplo. Puxe a barra de cima do celular para ver.'; };
 // toque num aviso: abre a parte certa, depois do bloqueio
 function fromNotice() {
   const k = NAT && NAT.takeNotice ? NAT.takeNotice() : '';
@@ -2716,6 +2719,15 @@ function fromNotice() {
   };
   run();
 }
+// Xiaomi, Oppo, Vivo e Huawei só entregam avisos com o app fechado se o início automático estiver ligado
+function askAutoStart(again) {
+  const b = NAT && NAT.autoStart ? NAT.autoStart() : ''; if (!b || !ntc.on || !NAT.has('notif') || (!again && read('scooters-autostart'))) return false;
+  if (!$('gate').hidden || document.querySelector('dialog[open]') || speedNow > 1) { setTimeout(askAutoStart, 20000); return false; }
+  write('scooters-autostart', true);
+  if (confirm('Para os avisos da Charlote chegarem com o app fechado, ' + (b === 'Xiaomi' ? 'o Xiaomi' : b) + ' pede que o Início automático esteja ligado. Abrir essa tela agora? Procure Scooters List e ligue.')) NAT.openAutoStart();
+  return true;
+}
+setTimeout(askAutoStart, 25000);
 setTimeout(() => { sendNtc(); if (NAT) { natOn('notice', fromNotice); fromNotice(); } }, 1500);
 const delay = () => { const v = read('scooters-delay'); return typeof v === 'number' ? v : 30000; };
 $('lock-delay').onchange = () => write('scooters-delay', Number($('lock-delay').value));
@@ -2980,7 +2992,7 @@ const bars = (el, n) => { el.replaceChildren(...Array.from({ length: n }, () => 
 const paintBars = (el, list) => { const k = el.children, off = list.length - k.length; for (let i = 0; i < k.length; i++) k[i].style.height = Math.max(12, Math.min(100, list[off + i] || 0)) + '%'; };
 bars($('rec-w'), 28); bars($('lv-w'), 34);
 { const face = $('ai-face').querySelector('svg').cloneNode(true); face.innerHTML = face.innerHTML.replace(/id="(\w+)"/g, 'id="lv$1"').replace(/url\(#(\w+)\)/g, 'url(#lv$1)'); $('lv-orb').append(face); }
-let held = '', R = null, LV = null;
+let held = '', R = null, LV = null, quickTalk = null;
 // Pausa a música só enquanto o cliente fala e devolve depois
 function holdMusic() {
   if (held) return;
@@ -3073,7 +3085,7 @@ async function sendRec() {
 function liveState(k, t) { LV.state = k; $('lv-s').textContent = t; if (k !== 'hear') paintBars($('lv-w'), []); $('live').className = k; }
 $('ai-talk').onclick = async () => {
   if (LV || R || !await micReady()) return;
-  const me = LV = { at: Date.now(), lv: [], muted: false, state: '' };
+  const me = LV = { at: Date.now(), lv: [], muted: false, state: '', ...quickTalk }; quickTalk = null;
   holdMusic(); keepAwake();
   $('live').hidden = false; $('lv-c').textContent = L('Pode falar. Toque nela para interromper a resposta.', 'Go ahead. Tap her to interrupt.');
   $('lv-mute').setAttribute('aria-pressed', 'false');
@@ -3086,6 +3098,7 @@ $('ai-talk').onclick = async () => {
     const text = await hear(me, (p) => { if (p) $('lv-c').textContent = '“' + p + '”'; });
     if (LV !== me) return;
     if (me.fail) { endTalk(); aiMsg(MIC_NO()); return; }
+    if (me.quick && !text && !me.muted && !document.hidden) { endTalk(); if (me.shut) $('ai').close(); return; }
     if (!text || me.muted) { await nap(250); continue; }
     calm = Date.now(); $('lv-c').textContent = '“' + text + '”';
     if (/^\W*(tchau|encerr\w*|pode parar|goodbye|bye)\W*(charlot+e)?\W*$/i.test(text)) { liveState('talk', L('Até mais!', 'See you!')); await speak(L('Até mais! Pilote com cuidado.', 'See you! Ride safe.')); if (LV === me) endTalk(); return; }
@@ -3297,7 +3310,7 @@ const LAYER_OF = (k) => (k === 'sem' ? 'sem' : k === 'rad' ? 'rad' : 'avi');
 let layers = { sem: true, rad: true, avi: true, ...(read('scooters-layers') || {}) };
 
 // ---- serviços de mapa: 1 pedido por segundo e endereço que dá para trocar pelo site ----
-let SVC = { lugar: 'https://nominatim.openstreetmap.org/search', rota: 'https://valhalla1.openstreetmap.de/route', pontos: 'https://overpass-api.de/api/interpreter', pontos2: 'https://overpass.private.coffee/api/interpreter', lugar2: 'https://photon.komoot.io/api/', locais: 'https://raw.githubusercontent.com/vinyciusalves75-source/Charlote-/locais/v1/', ligado: true };
+let SVC = { lugar: 'https://nominatim.openstreetmap.org/search', rota: 'https://valhalla1.openstreetmap.de/route', pontos: 'https://overpass-api.de/api/interpreter', pontos2: 'https://overpass.private.coffee/api/interpreter', lugar2: 'https://photon.komoot.io/api/', locais: 'https://raw.githubusercontent.com/vinyciusalves75-source/Charlote-/locais/v1/', enderecos: 'https://raw.githubusercontent.com/vinyciusalves75-source/Charlote-/enderecos/v1/', ligado: true };
 fetch(API + 'mapas.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && typeof d.ligado === 'boolean') SVC = { ...SVC, ...d }; }).catch(() => {});
 const lastHit = {};
 async function polite(url, opt, ms = 15000) {
@@ -3344,27 +3357,131 @@ const byKm = (at, l) => l.map((x) => ({ ...x, km: kmBetween(at, x) })).sort((a, 
 // ---- base de locais do Brasil: quadros de 0,25 grau, guardados no celular para abrir na hora ----
 const tiles = new Map();
 let tileFail = 0;
-function tile(k) {
-  if (tiles.has(k)) return tiles.get(k);
+function stored(url, empty = '[]') {
+  if (tiles.has(url)) return tiles.get(url);
   const job = (async () => {
-    const url = SVC.locais + k + '.json'; let c = null, old = null;
+    let c = null, old = null;
     try { c = await caches.open('scooters-locais'); old = await c.match(url); } catch (e) {}
     if (old && Date.now() - +(old.headers.get('x-t') || 0) < 14 * 864e5) return old.json();
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
+      let r; try { r = await fetch(url, { signal: AbortSignal.timeout(15000) }); } catch (e) { if (old) throw e; await nap(700); r = await fetch(url, { signal: AbortSignal.timeout(20000) }); }
       if (!r.ok && r.status !== 404) throw new Error('locais ' + r.status);
-      const t = r.ok ? await r.text() : '[]';
+      const t = r.ok ? await r.text() : empty;
       if (c) c.put(url, new Response(t, { headers: { 'content-type': 'application/json', 'x-t': String(Date.now()) } })).catch(() => {});
       return JSON.parse(t);
     } catch (e) { if (old) return old.json(); throw e; }
   })();
-  tiles.set(k, job); job.catch(() => tiles.delete(k));
+  tiles.set(url, job); job.catch(() => tiles.delete(url));
+  if (tiles.size > 60) tiles.delete(tiles.keys().next().value);
   return job;
 }
-async function around25(at, km) {
+const tile = (k) => stored(SVC.locais + k + '.json');
+
+// ---- endereços do Brasil (IBGE): um arquivo por cidade ----
+const TYPES = { rua: 'rua', r: 'rua', avenida: 'avenida', av: 'avenida', aven: 'avenida', travessa: 'travessa', tv: 'travessa', trav: 'travessa', alameda: 'alameda', al: 'alameda', rodovia: 'rodovia', rod: 'rodovia', estrada: 'estrada', estr: 'estrada', praca: 'praca', pca: 'praca', pc: 'praca', viela: 'viela', beco: 'beco', largo: 'largo', ladeira: 'ladeira', quadra: 'quadra', qd: 'quadra', servidao: 'servidao', via: 'via', passagem: 'passagem', marginal: 'marginal' };
+const SHORT = { dr: 'doutor', dra: 'doutora', prof: 'professor', profa: 'professora', pres: 'presidente', gov: 'governador', ver: 'vereador', gal: 'general', gen: 'general', cel: 'coronel', cap: 'capitao', ten: 'tenente', sgt: 'sargento', mal: 'marechal', eng: 'engenheiro', pe: 'padre', sta: 'santa', sto: 'santo', ns: 'nossa senhora', nsa: 'nossa', sra: 'senhora', pref: 'prefeito', dep: 'deputado', sen: 'senador', des: 'desembargador', d: 'dom', jd: 'jardim', jdm: 'jardim', vl: 'vila', pq: 'parque', res: 'residencial', cj: 'conjunto', conj: 'conjunto', pion: 'pioneiro', pio: 'pioneiro', sao: 'sao', n: 'n' };
+const NUMW = { um: '1', primeiro: '1', dois: '2', tres: '3', quatro: '4', cinco: '5', seis: '6', sete: '7', oito: '8', nove: '9', dez: '10', onze: '11', doze: '12', treze: '13', quatorze: '14', catorze: '14', quinze: '15', dezesseis: '16', dezessete: '17', dezoito: '18', dezenove: '19', vinte: '20', trinta: '30', ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9', xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16', xx: '20', xxi: '21', xxiii: '23' };
+const GLUE = /^(de|da|do|das|dos|e|a|o|no|na|em|numero|num|nr|n|no|casa|apto?|apartamento|bloco|cep|bairro|uf)$/;
+const TITLE = /^(doutora?|professora?|presidente|governador|vereadora?|general|coronel|capitao|tenente|sargento|marechal|engenheir[oa]|padre|prefeito|deputado|senador|desembargador|dom|dona|pioneir[oa]|sao|santa|santo|frei|irma|duque|barao|visconde|princesa|princ|conego|maestro|cabo|soldado|major|almirante|brigadeiro|comendador)$/;
+const words = (t) => flat(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).flatMap((w) => (SHORT[w] || w).split(' ')).map((w) => NUMW[w] || w);
+// diferença pequena de digitação: uma letra, ou duas em palavra comprida
+function near1(a, b) {
+  if (a === b) return 1; if (/\d/.test(a + b)) return 0;
+  if (a.length > 2 && b.startsWith(a)) return 0.86;
+  const snd = (x) => x.replace(/ph/g, 'f').replace(/th/g, 't').replace(/y/g, 'i').replace(/w/g, 'v').replace(/z/g, 's').replace(/ç/g, 's').replace(/ch/g, 'x').replace(/sh/g, 'x').replace(/h/g, '').replace(/k|qu/g, 'c').replace(/(.)\1/g, '$1').replace(/n$/, 'm');
+  if (snd(a) === snd(b)) return 0.94;
+  const max = a.length > 7 ? 2 : a.length > 3 ? 1 : 0; if (!max || Math.abs(a.length - b.length) > max || a[0] !== b[0]) return 0;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const nx = [i]; for (let j = 1; j <= b.length; j++) nx[j] = Math.min(row[j] + 1, nx[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = nx; }
+  return row[b.length] <= max ? 0.8 - 0.06 * row[b.length] : 0;
+}
+let cityList = null;
+async function cities() { if (!cityList) cityList = (await stored(SVC.enderecos + 'indice.json')).map((x) => ({ id: x[0], name: x[1], uf: x[2], lat: x[3], lng: x[4], split: x[5], w: flat(x[1]).replace(/[^a-z0-9]+/g, ' ').trim() })); if (!cityList.length) { cityList = null; throw new Error('indice'); } return cityList; }
+// separa "avenida brasil 1200 centro maringa" em tipo, nome, número, CEP e cidade
+function parseAddr(q, list, at) {
+  const f = flat(q), cep = (f.match(/\b(\d{5})-?(\d{3})\b/) || []).slice(1).join(''); let t = f.replace(/\b\d{5}-?\d{3}\b/, ' '), uf = '';
+  const u = t.match(/[\s,\-/(]+(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\)?\s*$/); if (u) { uf = u[1].toUpperCase(); t = t.slice(0, u.index); }
+  t = t.replace(/[,\s-]+brasil\s*$/, (m) => (/^[,-]|,/.test(m) && t.trim().split(/\s+/).length > 3 ? ' ' : m));
+  let city = null, apart = false; const all = t.replace(/[^a-z0-9]+/g, ' ').trim().split(' ');
+  for (let n = Math.min(6, all.length); n > 0 && !city; n--) {
+    const tail = all.slice(-n).join(' '), head = all.slice(0, -n), c = list.filter((x) => x.w === tail && (!uf || x.uf === uf)); if (!c.length) continue;
+    const rest = head.filter((w) => !TYPES[w] && !GLUE.test(w)); if ((!rest.length || (head.length && TYPES[head.at(-1)])) && !cep) continue;
+    city = at ? c.sort((a, b) => kmBetween(at, a) - kmBetween(at, b))[0] : c[0]; apart = new RegExp('(,|-|\\bem)\\s*(cidade de )?' + tail.replace(/ /g, '[^a-z0-9]+') + '[^a-z0-9]*$').test(t) || !!uf; t = head.join(' ');
+  }
+  let ws = t.replace(/\b(n[º°o.]*|numero)\s*(?=\d)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean), type = '', nr = 0;
+  const k = ws.findIndex((w) => TYPES[w]); if (k >= 0 && k < 2) { type = TYPES[ws[k]]; ws.splice(k, 1); }
+  const nums = ws.map((w, i) => [/^\d{1,5}$/.test(w), i]).filter((x) => x[0]).map((x) => x[1]);
+  if (nums.length && ws.some((w, i) => i !== nums.at(-1) && !GLUE.test(w))) { const j = nums.find((i) => i > 0 && !/^(de|br|pr|rodovia|km)$/.test(ws[i - 1]) && ws[i + 1] !== 'de') ?? -1; if (j > 0) { nr = +ws[j]; ws.splice(j, 1); } }
+  ws = ws.filter((w, i) => !GLUE.test(w) || (w.length === 1 && i === ws.length - 1 && i > 0)).flatMap((w) => (SHORT[w] || w).split(' ')).map((w) => NUMW[w] || w);
+  return { cep, uf, city, apart, type, nr, ws };
+}
+function pointAt(flatPts, nr) {
+  let n = 0, a = 0, o = 0, p = null; const P = [];
+  for (let i = 0; i < flatPts.length; i += 3) { n += flatPts[i]; a += flatPts[i + 1]; o += flatPts[i + 2]; P.push([n, a, o]); }
+  if (!nr) { const m = P[P.length >> 1]; return { la: m[1] / 1e5, lo: m[2] / 1e5, gap: 0, n: 0 }; }
+  const L = P.filter((x) => x[0] > 0); if (!L.length) return { la: P[0][1] / 1e5, lo: P[0][2] / 1e5, gap: 9999, n: 0 };
+  let i = L.findIndex((x) => x[0] >= nr);
+  if (i === -1) { p = L.at(-1); return { la: p[1] / 1e5, lo: p[2] / 1e5, gap: nr - p[0], n: p[0] }; }
+  if (L[i][0] === nr || i === 0) { p = L[i]; return { la: p[1] / 1e5, lo: p[2] / 1e5, gap: p[0] - nr, n: p[0] }; }
+  const x = L[i - 1], y = L[i], g = (nr - x[0]) / (y[0] - x[0]); return { la: (x[1] + (y[1] - x[1]) * g) / 1e5, lo: (x[2] + (y[2] - x[2]) * g) / 1e5, gap: 0, n: nr };
+}
+async function streetsOf(c, ws) {
+  if (!c.split) return stored(SVC.enderecos + c.id + '.json');
+  const ls = [...new Set(ws.filter((w) => !TITLE.test(w)).map((w) => (/^[a-z]/.test(w) ? w[0] : '0')))].slice(0, 4), got = await Promise.all((ls.length ? ls : ['0']).map((l) => stored(SVC.enderecos + c.id + '-' + l + '.json'))), seen = new Set();
+  return got.flat().filter((x) => { const k = x[0] + x[1]; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+// devolve endereços achados: [{ name, addr, lat, lng, city, sure }]
+async function ibge(q, at) {
+  const list = await cities(), tries = [parseAddr(q, list, at)]; if (tries[0].city) { const alt = parseAddr(q, [], at); if (at) { if (tries[0].apart || kmBetween(at, tries[0].city) < 60) tries.push(alt); else tries.unshift(alt); } }
+  for (const a of tries) {
+    if (!a.ws.length && !a.cep) continue;
+    if (a.cep && !a.ws.length && a.cep.endsWith('000') && !a.city) { const near = at ? list.map((c) => [kmBetween(at, c), c]).filter((x) => x[0] < 45).sort((x, y) => x[0] - y[0]).slice(0, 7) : []; for (const [, c] of near) { if (c.split) continue; const L = await streetsOf(c, []); if (L.filter((x) => x[2].some((z) => z[1] === +a.cep)).length > 25) return [{ name: c.name, addr: 'CEP geral da cidade: digite também a rua e o número', city: c.name, lat: c.lat, lng: c.lng, phone: '', ic: '🏙️', sure: true, sc: 1 }]; } }
+    let where = a.city ? [a.city] : at ? list.map((c) => [kmBetween(at, c), c]).filter((x) => x[0] < 45 && (!a.uf || x[1].uf === a.uf)).sort((x, y) => x[0] - y[0]).slice(0, 7).map((x) => x[1]) : [];
+    if (!where.length) continue;
+    const got = await Promise.allSettled(where.map((c) => streetsOf(c, a.ws).then((l) => [c, l]))), out = [];
+    if (got.every((x) => x.status === 'rejected')) throw new Error('enderecos');
+    const strong = a.ws.filter((w) => !TITLE.test(w)), need = strong.length ? strong : a.ws;
+    for (const g of got) if (g.status === 'fulfilled') { const [c, L] = g.value; for (const [ty, nm, groups] of L) {
+      const nw = words(nm); let score = 0, used = 0, miss = [];
+      if (a.ws.length) {
+        for (const w of need) { let b = 0; for (const v of nw) { const z = near1(w, v); if (z > b) b = z; } if (b) { score += b; used++; } else miss.push(w); }
+        if (!used) continue;
+      }
+      for (const [loc, cep, pts] of groups) {
+        if (a.cep && cep !== +a.cep && !(a.cep.endsWith('000') && a.ws.length)) continue;
+        let sc = score, ok = true;
+        if (miss.length) { const lw = words(loc); for (const w of miss) { let b = 0; for (const v of lw) b = Math.max(b, near1(w, v)); if (b < 0.8) { ok = false; break; } sc += b * 0.9; } }
+        if (!ok) continue;
+        const total = need.length || 1; sc = a.ws.length ? sc / total : 1;
+        if (sc < 0.72) continue;
+        const extra = nw.filter((v) => !GLUE.test(v) && !TITLE.test(v)).length - used; sc -= Math.max(0, extra) * 0.07;
+        if (a.type) sc += flat(ty) === a.type ? 0.06 : -0.08;
+        const p = pointAt(pts, a.nr); if (a.nr) sc -= p.gap > 400 ? 0.14 : p.gap > 60 ? 0.06 : 0;
+        if (need !== a.ws) for (const w of a.ws) if (TITLE.test(w) && !nw.includes(w)) sc -= /^(sao|santa|santo|dom|frei|padre)$/.test(w) ? 0.16 : 0.03;
+        out.push({ sc, name: ty + ' ' + nm + (a.nr ? ', ' + a.nr : ''), loc, city: c.name, uf: c.uf, lat: p.la, lng: p.lo, gap: p.gap, n: p.n, key: ty + nm + c.id });
+      }
+    } }
+    // nome de bairro: junta os endereços dele e aponta o meio
+    if (!a.nr && !a.type && !a.cep && need.length && (!out.length || /^(jardim|vila|parque|conjunto|residencial|zona|nucleo|bairro|centro|loteamento)\b/.test(words(q).join(' ')))) {
+      const area = new Map(), all = a.ws;
+      for (const g of got) if (g.status === 'fulfilled') { const [c, L] = g.value; for (const x of L) for (const [loc, , pts] of x[2]) { const lw = words(loc); if (!lw.length || !all.every((w) => lw.some((v) => near1(w, v) >= 0.86)) || lw.length > all.length + 2) continue; const k = loc + c.id, o = area.get(k) || { loc, c, la: [], lo: [], ex: lw.length - all.length }; const m = pointAt(pts, 0); o.la.push(m.la); o.lo.push(m.lo); area.set(k, o); } }
+      const mid = (l) => l.sort((x, y) => x - y)[l.length >> 1], B = [...area.values()].map((o) => ({ name: o.loc, addr: 'Bairro · ' + o.c.name, city: o.c.name, lat: mid(o.la), lng: mid(o.lo), phone: '', ic: '🏘️', sure: o.ex <= 0, sc: 1 - 0.05 * Math.max(0, o.ex), asked: !!a.city }));
+      if (B.length) return B.sort((x, y) => y.sc - x.sc || (at ? kmBetween(at, x) - kmBetween(at, y) : 0)).slice(0, 8);
+    }
+    if (!out.length) continue;
+    const top = Math.max(...out.map((x) => x.sc)), best = new Map();
+    for (const x of out) { if (x.sc < top - 0.16) continue; const k = x.key + (a.nr && x.gap > 30 ? '' : x.loc), o = best.get(k); if (!o || (a.nr ? x.gap < o.gap || (x.gap === o.gap && x.sc > o.sc) : x.sc > o.sc)) best.set(k, x); }
+    // o mesmo endereço em dois bairros vizinhos aparece uma vez; longe um do outro, aparecem os dois
+    const pick = [...best.values()].sort((x, y) => x.gap - y.gap || y.sc - x.sc).filter((x, i, l) => !l.slice(0, i).some((y) => y.key === x.key && ((a.nr && y.gap <= 30 && x.gap > 30) || M([x.lat, x.lng], [y.lat, y.lng]) < (a.nr ? 250 : 900))));
+    return pick.sort((x, y) => (Math.abs(y.sc - x.sc) > 0.05 ? y.sc - x.sc : at ? kmBetween(at, x) - kmBetween(at, y) : y.sc - x.sc)).slice(0, 12).map((x) => ({ name: x.name, addr: [flat(x.loc) === flat(x.city) ? '' : x.loc, x.city + (at && kmBetween(at, x) > REGION ? ', ' + x.uf : ''), a.nr && x.gap > 30 ? (x.n ? 'perto do nº ' + x.n : 'número não encontrado') : ''].filter(Boolean).join(' · '), city: x.city, lat: x.lat, lng: x.lng, phone: '', ic: '🏠', sure: x.sc > 0.9 && (!a.nr || x.gap <= 30), sc: x.sc, asked: !!a.city }));
+  }
+  return [];
+}
+const looksAddr = (q) => /^\s*(rua|r\.?|avenida|av\.?|aven|travessa|tv\.?|alameda|al\.|rodovia|rod\.?|estrada|estr\.?|praca|pca\.?|praça|viela|beco|largo|ladeira|quadra|servidao)\s/i.test(flat(q)) || /[a-z].*\d/.test(flat(q)) || /\b\d{5}-?\d{3}\b/.test(q);
+async function around25(at, km, dir = '') {
   const dy = km / 111.2, dx = dy / Math.cos(at.lat * Math.PI / 180), ks = [];
   for (let a = Math.floor((at.lat - dy) * 4); a <= Math.floor((at.lat + dy) * 4); a++) for (let b = Math.floor((at.lng - dx) * 4); b <= Math.floor((at.lng + dx) * 4); b++) ks.push(a + '_' + b);
-  const got = await Promise.allSettled(ks.map(tile)), ok = got.filter((x) => x.status === 'fulfilled');
+  const got = await Promise.allSettled(ks.map((k) => tile(dir + k))), ok = got.filter((x) => x.status === 'fulfilled');
   tileFail = got.length - ok.length; if (!ok.length) throw new Error('locais');
   return byKm(at, ok.flatMap((x) => x.value).map((x) => ({ k: x[0], name: x[1], lat: x[2], lng: x[3], street: x[4], city: x[5], phone: x[6] ? (x[6].startsWith('55') && x[6].length > 11 ? '+' : '') + x[6] : '', conf: x[7], approx: !!x[8], addr: [x[4], x[5] && !flat(x[4]).includes(flat(x[5])) ? x[5] : ''].filter(Boolean).join(' · ') }))).filter((x) => x.km <= km);
 }
@@ -3374,17 +3491,17 @@ const CATS = [
   [/farmacias?|drogarias?/, 'Farmácia', '💊', 'f', ['["amenity"="pharmacy"]']],
   [/postos? de (gasolina|combustivel)|postos?$/, 'Posto', '⛽', 'g', ['["amenity"="fuel"]']],
   [/super ?mercados?|mercados?|mercearias?/, 'Mercado', '🛒', 's', ['["shop"~"^(supermarket|convenience)$"]']],
-  [/restaurantes?|lanchonetes?|almoc\w+|jantar|comida/, 'Restaurante', '🍽️', '', ['["amenity"~"^(restaurant|fast_food)$"]']],
-  [/pizzarias?/, 'Pizzaria', '🍕', '', ['["cuisine"~"pizza"]', '["amenity"="restaurant"]["name"~"pizza",i]']],
-  [/padarias?|panificadoras?/, 'Padaria', '🥖', '', ['["shop"="bakery"]']],
-  [/caixas? eletronicos?|bancos?|loteric\w+/, 'Banco', '🏦', '', ['["amenity"~"^(bank|atm)$"]']],
+  [/restaurantes?|lanchonetes?|almoc\w+|jantar|comida/, 'Restaurante', '🍽️', 'x/r', ['["amenity"~"^(restaurant|fast_food)$"]']],
+  [/pizzarias?/, 'Pizzaria', '🍕', 'x/z', ['["cuisine"~"pizza"]', '["amenity"="restaurant"]["name"~"pizza",i]']],
+  [/padarias?|panificadoras?/, 'Padaria', '🥖', 'x/d', ['["shop"="bakery"]']],
+  [/caixas? eletronicos?|bancos?|loteric\w+/, 'Banco', '🏦', 'x/k', ['["amenity"~"^(bank|atm)$"]']],
   [/estacionamentos?/, 'Estacionamento', '🅿️', '', ['["amenity"="parking"]["access"!="private"]']],
-  [/delegacias?|policia( militar| civil)?/, 'Polícia', '🚓', '', ['["amenity"="police"]']],
+  [/delegacias?|policia( militar| civil)?/, 'Polícia', '🚓', 'x/j', ['["amenity"="police"]']],
   [/escolas?|colegios?/, 'Escola', '🏫', '', ['["amenity"="school"]']],
   [/pracas?|parques?/, 'Praça ou parque', '🌳', '', ['["leisure"="park"]["name"]']],
-  [/shoppings?( center)?/, 'Shopping', '🛍️', '', ['["shop"="mall"]']],
+  [/shoppings?( center)?/, 'Shopping', '🛍️', 'x/w', ['["shop"="mall"]']],
   [/academias?/, 'Academia', '🏋️', '', ['["leisure"="fitness_centre"]']],
-  [/rodoviaria|terminal( urbano)?/, 'Terminal', '🚌', '', ['["amenity"="bus_station"]']],
+  [/rodoviaria|terminal( urbano)?/, 'Terminal', '🚌', 'x/t', ['["amenity"="bus_station"]']],
   [/igrejas?/, 'Igreja', '⛪', '', ['["amenity"="place_of_worship"]["religion"="christian"]["name"]']]
 ];
 const FILL = /\b(mais|perto|proxim[oa]s?|de mim|daqui|aqui|por|um|uma|uns|umas|algum|alguma|o|a|os|as|no|na|em|do|da|de|qual|onde|tem|ficam?|meu|minha|24 ?h(oras)?|abert[oa]s?|cidade|regiao|bairro)\b/g;
@@ -3392,7 +3509,7 @@ const LET = { h: '🏥', f: '💊', g: '⛽', s: '🛒', e: '⚡', m: '🔧', b:
 async function byKind(at, c, rest) {
   const words = rest.split(' ').filter((w) => w.length > 2), hit = (x) => { const t = flat(x.name + ' ' + (x.addr || '')); return words.every((w) => t.includes(w)); };
   let base = [], osm = [], bad = 0;
-  if (c[3]) try { base = (await around25(at, 40)).filter((x) => x.k === c[3]); } catch (e) { bad++; }
+  if (c[3]) try { const k = c[3].split('/').pop(); base = (await around25(at, k === c[3] ? 40 : 25, k === c[3] ? '' : 'x/')).filter((x) => x.k === k || (k === 'r' && x.k === 'z')); } catch (e) { bad++; }
   const take = () => { const all = byKm(at, merge(base, osm)).filter(hit); return all.filter((x) => x.km <= 15).length >= 5 ? all.filter((x) => x.km <= 25) : all; };
   if (take().length < 6) for (const km of [12, 40]) {
     try { osm = (await nearby(at, c[4], km)).filter((x) => x.name || !words.length).map((x) => ({ ...x, name: x.name || c[1], addr: x.addr || c[1] })); bad = 0; } catch (e) { bad++; break; }
@@ -3444,18 +3561,23 @@ async function findPlaces(q, at) {
   const key = flat(q) + (at ? at.lat.toFixed(2) + at.lng.toFixed(2) : '');
   if (cacheQ.has(key)) return cacheQ.get(key);
   const w = flat(q), words = w.split(/[^a-z0-9]+/).filter((x) => x.length > 1 && !/^(de|da|do|dos|das|em|no|na)$/.test(x)), whole = tidy(q);
-  if (!at) { const l = await geocode(q); return { list: l, far: [] }; }
-  let named = [], err = 0;
+  if (!at) { let l = []; try { l = await ibge(q, null); } catch (e) {} if (!l.length) l = await geocode(q); return { list: l, far: [] }; }
+  let named = [], err = 0, home = [];
+  try { home = await ibge(q, at); } catch (e) { err++; }
+  const isAddr = looksAddr(q);
+  if (isAddr && home.length && home[0].sure) { const out = { list: home, far: [] }; cacheQ.set(key, out); return out; }
+  if (!isAddr) home = home.filter((x) => { const have = flat(x.name + ' ' + x.addr).split(/[^a-z0-9]+/); return x.sc > 0.85 && words.every((y) => have.some((h) => near1(y, h) >= 0.8)); });
   if (whole.length > 2) try { named = (await around25(at, 40)).filter((x) => { const n = tidy(x.name), t = flat(x.name + ' ' + x.city); return n.includes(whole) || words.every((y) => t.includes(y)); }).slice(0, 15).map((x) => ({ ...x, ic: LET[x.k] })); } catch (e) {}
   let geo = [], far = [];
-  try { geo = await geocode(q, at, 16); if (!geo.length) geo = await geocode(q, at, REGION); } catch (e) { err++; }
+  try { geo = isAddr ? await geocode(q, at, 16) : []; if (!geo.length) geo = await geocode(q, at, REGION); } catch (e) { err++; }
   geo = byKm(at, geo).filter((x) => x.km <= REGION);
   if (!geo.length && !named.length) try { geo = byKm(at, await photon(q, at)).filter((x) => x.km <= REGION); } catch (e) { err++; }
+  if (home.length && isAddr) { const l = merge(home, geo.filter((g) => !g.road)); const out = { list: l, far: [] }; if (!err) cacheQ.set(key, out); return out; }
   // a pessoa escreveu o nome de outra cidade, ou nada existe por aqui: aí sim olha longe
   const cityHere = [...geo, ...named].some((x) => x.city && w.includes(flat(x.city)));
   if (!cityHere && (/,|\b(em|cidade)\b| - /.test(q) || (!geo.length && !named.length))) try { far = byKm(at, await geocode(q, at)).filter((x) => x.km > REGION); } catch (e) { err++; }
   const asked = far.filter((x) => x.city && new RegExp('\\b' + flat(x.city).replace(/[^a-z0-9 ]/g, '.') + '\\b').test(w));
-  const list = asked.length ? asked : byKm(at, merge(named, geo)).sort((a, b) => (tidy(b.name) === whole) - (tidy(a.name) === whole) || a.km - b.km);
+  const list = asked.length && !home.length ? asked : byKm(at, merge(named, geo, home.filter((x) => x.asked || kmBetween(at, x) < REGION))).sort((a, b) => (tidy(b.name) === whole) - (tidy(a.name) === whole) || a.km - b.km);
   if (!list.length && !far.length && err) throw new Error('busca');
   const out = { list, far: asked.length ? [] : far }; if (!err) cacheQ.set(key, out);
   return out;
@@ -3520,7 +3642,7 @@ async function getRoutes(from, to, o = {}) {
   if (!all.length) throw bad || new Error('mapa 400');
   // sem rodovia primeiro; tira caminhos repetidos
   const good = ok(all).sort((x, y) => x.s - y.s), road = all.filter((r) => r.hw).sort((x, y) => x.hw - y.hw).slice(0, 1);
-  return [...good.filter((r, i) => !good.slice(0, i).some((q) => Math.abs(q.m - r.m) < 40 && Math.abs(q.s - r.s) < 15)).slice(0, 3), ...road];
+  return [...good.filter((r, i) => !good.slice(0, i).some((q) => Math.abs(q.m - r.m) < 40 && [0.3, 0.5, 0.7].every((f) => onRoute(q, ...r.shape[Math.floor((r.shape.length - 1) * f)]).d < 25))).slice(0, 3), ...road];
 }
 function plan(t, cost) {
   const foot = cost === 'pedestrian', top = topSpeed() / 3.6;
@@ -3574,17 +3696,19 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const dest = document.createElement('dialog'); dest.id = 'dest'; dest.setAttribute('aria-label', 'Escolher destino'); document.body.append(dest);
 let destFor = null;
 const odCard = (to, o = {}) => '<div class="od"><span class="o"></span><span class="me">' + (o.rev ? esc(to) : 'Seu local') + '</span>' + (o.menu ? '<button type="button" data-a="menu" aria-label="Mais opções">' + DOTS + '</button>' : '<span></span>') + '<span class="dt"><u></u><u></u><u></u></span><hr><span></span>' + PIN.replace('<svg', '<svg style="width:24px;height:24px"')
-  + (o.input ? '<input id="dest-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Digite um endereço ou lugar" aria-label="Destino">' : '<span class="to ' + (to ? '' : 'e') + '">' + (o.rev ? 'Seu local' : esc(to || 'Para onde vamos?')) + '</span>') + (o.swap ? '<button type="button" data-a="swap" aria-label="Inverter ida e volta">' + SWAP + '</button>' : o.input ? '<button type="button" data-a="find" aria-label="Buscar">' + LUPA + '</button>' : '<span></span>') + '</div>';
+  + (o.input ? '<input id="dest-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Rua e número, CEP ou lugar" aria-label="Destino">' : '<span class="to ' + (to ? '' : 'e') + '">' + (o.rev ? 'Seu local' : esc(to || 'Para onde vamos?')) + '</span>') + (o.swap ? '<button type="button" data-a="swap" aria-label="Inverter ida e volta">' + SWAP + '</button>' : o.input ? '<button type="button" data-a="find" aria-label="Buscar">' + LUPA + '</button>' : '<span></span>') + '</div>';
 const saved = () => read('scooters-places') || {}, recents = () => read('scooters-recents') || [];
 let results = [];
 function rowsOf(list, ic) { results = list; return list.map((x, i) => '<button type="button" class="li" data-i="' + i + '"><em>' + (x.ic || ic) + '</em><span><b>' + esc(x.name) + '</b><small>' + esc(x.addr || '') + '</small></span><u>' + (x.km === undefined ? '' : num(x.km, 1) + ' km') + '</u></button>').join(''); }
+const QUICK = [['🛒', 'Mercado', 'mercado'], ['💊', 'Farmácia', 'farmácia'], ['⛽', 'Posto', 'posto de gasolina'], ['🏥', 'Saúde', 'pronto socorro'], ['🍽️', 'Comida', 'restaurante'], ['🥖', 'Padaria', 'padaria'], ['🏦', 'Banco', 'banco'], ['🔧', 'Oficina', 'oficina']];
 function openDest(q, forWhat) {
+  dest.classList.remove('res');
   destFor = forWhat || null; const s = saved();
   dest.innerHTML = '<div class="in"><div class="hh"><h2>' + (destFor ? 'Onde fica ' + (destFor === 'casa' ? 'a sua casa?' : 'o seu trabalho?') : 'Para onde vamos?') + '</h2><button type="button" data-a="x" aria-label="Fechar">✕</button></div>' + odCard('', { input: true, menu: !destFor }) + '<button type="button" class="goo" data-a="find">Buscar no mapa</button>'
-    + (destFor ? '' : '<div class="q3"><button type="button" data-a="casa"><em>🏠</em>Casa<small>' + (s.casa ? 'Salva' : 'Salvar') + '</small></button><button type="button" data-a="trabalho"><em>💼</em>Trabalho<small>' + (s.trabalho ? 'Salvo' : 'Salvar') + '</small></button><button type="button" data-a="carregar"><em>🔌</em>Carregar<small>Perto de mim</small></button></div>')
-    + '<div id="dest-l" role="status"></div><p class="note">Busca e rotas com dados do OpenStreetMap (Nominatim, Photon, FOSSGIS e Valhalla) e locais da <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. O que você digita e a sua posição vão para esses serviços. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div>';
+    + (destFor ? '' : '<div class="q3"><button type="button" data-a="casa"><em>🏠</em>Casa<small>' + (s.casa ? 'Salva' : 'Salvar') + '</small></button><button type="button" data-a="trabalho"><em>💼</em>Trabalho<small>' + (s.trabalho ? 'Salvo' : 'Salvar') + '</small></button><button type="button" data-a="carregar"><em>🔌</em>Carregar<small>Perto de mim</small></button></div><div class="q4">' + QUICK.map((x) => '<button type="button" data-q="' + x[2] + '"><em>' + x[0] + '</em>' + x[1] + '</button>').join('') + '</div>')
+    + '<div id="dest-l" role="status"></div><p class="note">Busca e rotas com dados do OpenStreetMap (Nominatim, Photon, FOSSGIS e Valhalla), endereços do IBGE (CNEFE, Censo 2022) e locais da <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. O que você digita e a sua posição vão para esses serviços. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div>';
   const l = $('dest-l'), r = recents(), at = prev;
-  if (!destFor && r.length) l.innerHTML = '<div class="st">RECENTES</div>' + rowsOf(r.map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), '🕘');
+  if (!destFor && r.length) l.innerHTML = '<div class="st ln"><span>RECENTES</span><button type="button" data-a="limpa">🧹 Limpar</button></div>' + rowsOf(r.map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), '🕘');
   if (!dest.open) dest.showModal();
   if (q) { $('dest-q').value = q; return search(); }
   if (!r.length || destFor) $('dest-q').focus();
@@ -3592,24 +3716,24 @@ function openDest(q, forWhat) {
 async function search() {
   const q = $('dest-q').value.trim(), l = $('dest-l');
   if (q.length < 2) { $('dest-q').focus(); return []; }
-  $('dest-q').blur(); l.innerHTML = '<p class="note">Procurando no mapa...</p>';
+  $('dest-q').blur(); dest.classList.add('res'); l.innerHTML = '<p class="note">Procurando no mapa...</p>';
   const at = await regionNow(), w = flat(q), me = search.n = (search.n || 0) + 1;
   try {
     let list = [], far = [], tag = 'PERTO DE VOCÊ';
-    const c = CATS.find((x) => x[0].test(w)); if (c) c.w = w; const rest = c ? w.replace(new RegExp(c[0].source, 'g'), ' ').replace(FILL, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() : '';
-    const ct = (c || REPAIR.test(w)) && cityIn(w), place = ct ? await cityAt(ct).catch(() => null) : null;
+    const c = looksAddr(q) ? null : CATS.find((x) => x[0].test(w)); if (c) c.w = w; const rest = c ? w.replace(new RegExp(c[0].source, 'g'), ' ').replace(FILL, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    const ct = (c || (REPAIR.test(w) && !looksAddr(q))) && cityIn(w), place = ct ? await cityAt(ct).catch(() => null) : null;
     if (place) { list = REPAIR.test(w) ? filterRepairs(await repairs(place), w).slice(0, 40) : (await byKind(place, c, '')).slice(0, 25); tag = 'EM ' + (place.name + (place.uf ? ' · ' + place.uf : '')).toUpperCase(); }
-    else if (at && REPAIR.test(w)) list = filterRepairs(await repairs(at), w).slice(0, 40);
+    else if (at && !looksAddr(q) && REPAIR.test(w)) list = filterRepairs(await repairs(at), w).slice(0, 40);
     else if (at && c) list = (await byKind(at, c, rest)).slice(0, 25);
     if (!list.length) { const f = await findPlaces(q, at); list = f.list; far = f.far; tag = 'RESULTADOS'; if (list.length && at && kmBetween(at, list[0]) > REGION) tag = 'EM OUTRA CIDADE'; }
     if (!dest.open || me !== search.n) return list;
     const km = (l) => l.map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), warnGps = !at ? '<p class="note">⚠️ Sem GPS não sei a sua cidade. Ligue o GPS para ver só o que está perto.</p>' : at.old ? '<p class="note">Usei a sua última posição conhecida.</p>' : '';
-    l.innerHTML = warnGps + (list.length ? '<div class="st">' + tag + '</div>' + rowsOf(km(list).map((x) => (place && x.km > 80 ? { ...x, addr: x.addr + (x.phone ? ' · ' + x.phone : '') } : x)), '📍') : '<p class="note">Não achei “' + esc(q) + '” na sua região. Tente com a rua, o número e a cidade.</p>' + (far.length ? '<button type="button" class="goo" data-a="longe">Ver em outras cidades</button>' : ''));
+    l.innerHTML = warnGps + (list.length ? '<div class="st">' + tag + '</div>' + rowsOf(km(list).map((x) => (place && x.km > 80 ? { ...x, addr: x.addr + (x.phone ? ' · ' + x.phone : '') } : x)), '📍') : '<p class="note">Não achei “' + esc(q) + '” na sua região. Confira a escrita ou tente com a cidade, por exemplo: Rua Tal, 120, Marialva.</p>' + (far.length ? '<button type="button" class="goo" data-a="longe">Ver em outras cidades</button>' : ''));
     farList = km(far).slice(0, 8);
     return list;
   } catch (e) { if (dest.open && me === search.n) l.innerHTML = '<p class="note">' + (navigator.onLine ? 'A busca não respondeu agora. Tente de novo em instantes.' : 'Sem internet. Conecte para buscar o destino.') + '</p>'; return []; }
 }
-let farList = [];
+let farList = [], undoList = [];
 function choose(x) {
   if (destFor) { write('scooters-places', { ...saved(), [destFor]: { name: destFor === 'casa' ? 'Casa' : 'Trabalho', addr: [x.name, x.addr].filter(Boolean).join(' · '), lat: x.lat, lng: x.lng } }); openDest(); return; }
   dest.close(); goPlace({ ...x, name: x.name || 'Destino', addr: x.addr || '', phone: x.phone || '' });
@@ -3617,10 +3741,13 @@ function choose(x) {
 dest.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'dest-q') { e.preventDefault(); search(); } });
 dest.onclick = async (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.q) { $('dest-q').value = b.dataset.q; return search(); }
   if (b.dataset.i) return choose(results[+b.dataset.i]);
   const a = b.dataset.a, l = $('dest-l');
   if (a === 'x') { if (destFor) openDest(); else dest.close(); }
   else if (a === 'find') search();
+  else if (a === 'limpa') { undoList = recents(); write('scooters-recents', []); results = []; l.innerHTML = '<div class="st ln"><span>LOCAIS APAGADOS</span><button type="button" data-a="desfaz">↩ Desfazer</button></div>'; }
+  else if (a === 'desfaz') { write('scooters-recents', undoList); openDest(); }
   else if (a === 'longe') l.innerHTML = '<div class="st">EM OUTRAS CIDADES</div>' + rowsOf(farList, '📍');
   else if (a === 'casa' || a === 'trabalho') { const s = saved()[a]; if (s) choose(s); else openDest('', a); }
   else if (a === 'menu') { l.innerHTML = '<div class="st">OPÇÕES</div>' + [['m-casa', '🏠', 'Trocar endereço de casa'], ['m-trabalho', '💼', 'Trocar endereço do trabalho'], ['m-limpar', '🧹', 'Limpar recentes'], ['m-voz', navMute ? '🔇' : '🔊', navMute ? 'Ligar voz da rota' : 'Desligar voz da rota']].map((o) => '<button type="button" class="li" data-a="' + o[0] + '"><em>' + o[1] + '</em><span><b>' + o[2] + '</b></span></button>').join(''); }
@@ -3631,7 +3758,7 @@ dest.onclick = async (e) => {
 };
 async function charging() {
   if (!dest.open) openDest();
-  const l = $('dest-l'); l.innerHTML = '<p class="note">Procurando pontos de recarga...</p>';
+  dest.classList.add('res'); const l = $('dest-l'); l.innerHTML = '<p class="note">Procurando pontos de recarga...</p>';
   try {
     const at = await regionNow(); if (!at) throw new Error('GPS');
     const [o1, b1] = await Promise.allSettled([nearby(at, ['["amenity"="charging_station"]'], 30), around25(at, 30).then((l) => l.filter((x) => x.k === 'c'))]);
@@ -3646,7 +3773,7 @@ const isFull = () => $('map-box').classList.contains('full');
 const fullMap = (on) => { if (on && !$('t-home').classList.contains('active')) go('home'); if (on !== isFull()) $('map-full').onclick(); };
 { const f = go; go = (tab, id) => { if (tab !== 'home' && isFull()) $('map-full').onclick(); f(tab, id); }; }
 async function startRoute(to, o = {}) {
-  endNav(true); sheet = '';
+  endNav(true); sheet = ''; frame2 = '';
   N = { to, mode: o.mode, on: false, list: [], k: 0, pos: 0, seg: 0, off: 0, said: new Set(), state: 'busca' };
   const me = N;
   fullMap(true); paintNav();
@@ -3665,7 +3792,7 @@ function beginNav() {
   if (!N || !N.r) return;
   Object.assign(N, { on: true, b0: batNow(), t0: Date.now(), d0: T.d, pos: 0, seg: 0, off: 0, said: new Set(), done: false });
   if (NAT && NAT.nav) NAT.nav(true);
-  keepAwake(); freeTo = 0;
+  keepAwake(); freeTo = 0; frame2 = '';
   const f = nextMan(0), t = N.r.m > 950 ? (farS(N.r.m)[0] === '1' && / quilômetro$/.test(farS(N.r.m)) ? 'É ' : 'São ') + farS(N.r.m) + ' até ' + N.to.name + '. ' : 'Vamos até ' + N.to.name + '. ';
   if (N.r.hw) bubbleSay('Este caminho passa por rodovia.');
   navSay(t + (N.r.hw ? 'Atenção: este caminho passa por rodovia. ' : '') + (f && f.at < 60 ? cap(f.pt) + '.' : 'Siga em frente' + (f ? ' por ' + farS(f.at) : '') + '.')); if (f && f.at < 330) N.said.add(f.at + ':m');
@@ -3832,6 +3959,7 @@ function navView(force) {
   const [t, b, h] = freeArea();
   if (!N.on || N.alt) { const k = h + '|' + b + isFull(); if (force || N.fit !== k) { N.fit = k; map.fitBounds([...(N.alt ? N.alt.r.shape : []), ...N.r.shape.slice(N.on ? N.seg : 0)], isFull() ? { paddingTopLeft: [46, t + (N.alt ? 60 : 30)], paddingBottomRight: [46, b + 26], animate: false } : { padding: [28, 40], animate: false }); } return true; }
   if (Date.now() < freeTo || !prev) return true;
+  if (frame2 === 'rota' && isFull()) { if (Date.now() - (N.wide || 0) > 8000) { N.wide = Date.now(); seeRoute(); } return true; }
   const z = isFull() ? (speedNow > 11 ? 16 : 17) : 16, at = map.project([prev.lat, prev.lng], z), mid = t + (h - b - t) * (isFull() ? 0.66 : 0.6);
   map.setView(map.unproject(at.add([0, h / 2 - mid]), z), z, { animate: false });
   return true;
@@ -3839,6 +3967,23 @@ function navView(force) {
 const nv = document.createElement('div'); nv.id = 'nv'; const pill = document.createElement('button'); pill.type = 'button'; pill.id = 'go-pill';
 $('map-box').append(pill, nv);
 pill.onclick = () => { if (N) fullMap(true); else openDest(); };
+// enquadramento: '' segue a scooter, 'rota' mostra o caminho inteiro
+let frame2 = '';
+const EYE = SV('<circle cx="32" cy="32" r="16"/><path d="M32 5v11M32 48v11M5 32h11M48 32h11"/><circle cx="32" cy="32" r="5" fill="#fff" stroke="none"/>', '#fff', 5.5), WHOLE = SV('<circle cx="15" cy="49" r="7"/><circle cx="49" cy="15" r="7"/><path d="M22 49h15q9 0 9-9 0-8-9-8H27q-9 0-9-8.500 0-8.500 9-8.500h15"/>', '#fff', 5.5);
+const hasLine = () => !!(N && N.r) || T.pts.length > 1;
+function seeRoute() {
+  const pts = N && N.r ? N.r.shape.slice(N.on ? N.seg : 0) : T.pts.map((p) => [p[0], p[1]]); if (pts.length < 2 || !map) return;
+  frame2 = 'rota'; freeTo = 0; const [t, b] = freeArea(), me = prev && N && N.on ? [[prev.lat, prev.lng]] : [];
+  map.fitBounds([...me, ...pts], { paddingTopLeft: [84, t + 34], paddingBottomRight: [84, b + 30], maxZoom: 17, animate: false }); paintNav();
+}
+async function seeMe() {
+  frame2 = ''; freeTo = 0;
+  if (!prev) { bubbleSay('Procurando a sua posição no GPS...'); paintNav(); try { const a = await hereNow(); if (!prev) prev = lastFix = { ...a, t: Date.now(), v: 0 }; drawRoute(); } catch (e) { bubbleSay('Ligue o GPS para eu achar a scooter.'); paintNav(); return; } }
+  if (view === 'br') { view = 'me'; $('map-me').classList.add('on'); $('map-br').classList.remove('on'); }
+  if (N && N.on && !N.done) navView(true);
+  else { const [t, b, h] = freeArea(), z = 17, at = map.project([prev.lat, prev.lng], z), low = b > h * 0.75 ? 0 : b; map.setView(map.unproject(at.add([0, h / 2 - (t + (h - low - t) / 2)]), z), z, { animate: false }); }
+  paintNav();
+}
 let nvHtml = '';
 function paintNav() {
   const box = $('map-box'), nav2 = !!N;
@@ -3848,7 +3993,8 @@ function paintNav() {
   let h = '';
   const speedo = '<div class="sp"><b>' + Math.round((speedNow > 0.5 ? speedNow : 0) * 3.6) + '</b><small>km/h</small></div>', warnB = '<button type="button" class="al" data-a="avisar" aria-label="Avisar um perigo">' + WARN + '</button>';
   const talk = note2 ? '<div class="say" role="status"><img src="charlote-pin.png" alt=""><div>' + esc(note2) + '</div></div>' : '<span></span>';
-  const mid = (al = true) => '<div class="mid">' + talk + '<div class="rt">' + (al ? warnB : '') + speedo + '</div></div>', p = batNow();
+  const eyes = [hasLine() ? '<button type="button" class="ey" data-a="rota" aria-label="Ver a rota inteira" aria-pressed="' + (frame2 === 'rota') + '">' + WHOLE + '</button>' : '', '<button type="button" class="ey" data-a="eu" aria-label="Voltar para onde a scooter está" aria-pressed="' + (frame2 === '' && !!N && N.on) + '">' + EYE + '</button>'];
+  const mid = (al = true) => '<div class="mid"><div class="lt">' + (al ? warnB : '') + speedo + '</div>' + talk + '<div class="rt">' + eyes.join('') + '</div></div>', p = batNow();
   if (sheet === 'avisar') h = '<div class="low"><div class="sh"><div class="rw" style="padding:12px 0 0"><div><b>O que você viu?</b><small>Toque uma vez, de preferência parado</small></div><button type="button" class="btn g" style="flex:none;width:52px" data-a="fecha" aria-label="Fechar">✕</button></div><div class="rep">' + REPORTS.map((k) => '<button type="button" data-r="' + k + '"><i style="background:' + KINDS[k][0] + '">' + KINDS[k][1] + '</i>' + KINDS[k][2] + '</button>').join('') + '</div><div class="wa gd" style="margin:0"><img src="charlote-pin.png" alt=""><span>Marca o lugar onde você está. Sem confirmação, o aviso some sozinho.</span></div></div></div>';
   else if (!N) h = '<div class="chips">' + [['sem', 'sem', 'Semáforos'], ['rad', 'rad', 'Radares'], ['avi', 'fechada', 'Interdições e perigos']].map((c) => '<button type="button" data-l="' + c[0] + '" aria-pressed="' + layers[c[0]] + '">' + KINDS[c[1]][1] + c[2] + '</button>').join('') + '</div><div class="low">' + mid() + '<div data-a="destino">' + odCard('') + '</div></div>';
   else if (N.state === 'busca') h = '<div class="low"><div class="sh">' + odCard(N.to.name) + '<div class="wa gd"><img src="charlote-pin.png" alt=""><span>Traçando o melhor caminho para a sua scooter...</span></div><button type="button" class="btn g" style="width:100%" data-a="sair">Cancelar</button></div></div>';
@@ -3864,7 +4010,7 @@ function paintNav() {
       const bx = N.mode ? '' : p === null ? '<div class="wa">🔋 <span>Diga quanto a scooter marca, para eu calcular se a bateria dá. Esse caminho usa cerca de ' + R0(need) + '%.</span></div>'
         : '<div class="bx"><div class="hd"><span>🔋 Bateria neste percurso</span><b>' + (empty ? R0(p) + '% agora' : R0(p) + '% → ' + R0(arr) + '%') + '</b></div>' + bar + '<div class="g3">' + (empty ? g('~' + R0(need) + '%', 'bad', 'precisa') + g(R0(p) + '%', '', 'você tem') + g('~' + Math.max(1, R0(need - p)) + '%', 'bad', 'falta') : g('~' + Math.max(1, R0(need)) + '%', 'am', 'vai gastar') + g('~' + R0(arr) + '%', col, 'na chegada') + g(back >= 1 ? '~' + R0(back) + '%' : 'não dá', back >= 8 ? '' : 'bad', 'se voltar')) + '</div></div>'
         + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr < 12 ? '<div class="wa">⚠️ <span>Chega com pouca bateria. Subida e peso podem gastar mais.</span></div>' : back >= 12 ? '<div class="wa gd">✅ <span>Dá para ir e voltar com folga.</span></div>' : '<div class="wa">🔌 <span>Dá para ir, mas planeje carregar antes de voltar.</span></div>');
-      h = '<div class="low"><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div>' + (N.list.length > 1 ? '<button type="button" class="alt" data-a="outra" aria-label="Ver outro caminho">' : '<div style="text-align:right">') + '<b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? (r.hw ? '⇄ pela rodovia' : '⇄ caminho ' + (N.k + 1) + ' de ' + N.list.length) : esc((N.to.addr || '').slice(0, 40))) + '</small>' + (N.list.length > 1 ? '</button>' : '</div>') + '</div>'
+      h = '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div>' + (N.list.length > 1 ? '<button type="button" class="alt" data-a="outra" aria-label="Ver outro caminho">' : '<div style="text-align:right">') + '<b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? (r.hw ? '⇄ pela rodovia' : '⇄ caminho ' + (N.k + 1) + ' de ' + N.list.length) : esc((N.to.addr || '').slice(0, 40))) + '</small>' + (N.list.length > 1 ? '</button>' : '</div>') + '</div>'
         + (r.hw ? '<div class="wa">🛣️ <span>' + (N.list.some((x) => !x.hw) ? 'Só em caso de urgência: ' : 'Não achei caminho sem rodovia. ') + num(r.hw / 1000, 1) + ' km ' + (N.list.some((x) => !x.hw) ? 'pela rodovia' : 'são nela') + '. Confira se a sua scooter pode circular.' + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>' + (N.k ? 'Outro caminho' : 'Melhor caminho') + ' sem rodovia. Pode ter trecho de estrada antiga: confira o piso.</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
         + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar">' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : '▶ Iniciar') + '</button>')
         + '</div><p class="cr">Confira a sinalização: ela vale mais que o mapa. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div></div>';
@@ -3887,7 +4033,7 @@ nv.onclick = async (e) => {
   if (b.dataset.l) { layers[b.dataset.l] = !layers[b.dataset.l]; write('scooters-layers', layers); if (layers[b.dataset.l]) aroundStep(true); markKey = ''; paintNav(); drawNav(); return; }
   if (b.dataset.r) return report(b.dataset.r);
   const a = b.dataset.a;
-  if (a === 'destino') openDest(); else if (a === 'avisar') sheet = 'avisar'; else if (a === 'fecha') sheet = '';
+  if (a === 'destino') openDest(); else if (a === 'rota') return seeRoute(); else if (a === 'eu') return seeMe(); else if (a === 'avisar') sheet = 'avisar'; else if (a === 'fecha') sheet = '';
   else if (a === 'sair') { endNav(); return; } else if (a === 'iniciar') { beginNav(); return; } else if (a === 'denovo') { startRoute(N.to, { mode: N.mode }); return; }
   else if (a === 'outra') { N.k = (N.k + 1) % N.list.length; N.r = N.list[N.k]; if (!N.r.pts) putAlerts(N.r); drawNav(true); }
   else if (a === 'swap') { const me = N; if (!me.rev) { me.ida = [me.list, me.r, me.k]; me.state = 'busca'; paintNav(); try { me.volta = me.volta || await getRoutes(me.to, me.from, { one: true, cost: me.r.cost }); if (N !== me) return; Object.assign(me, { list: me.volta, r: me.volta[0], k: 0, rev: true }); } catch (x) {} me.state = 'pronta'; } else { Object.assign(me, { list: me.ida[0], r: me.ida[1], k: me.ida[2], rev: false }); } drawNav(true); }
@@ -3899,9 +4045,9 @@ nv.onclick = async (e) => {
 };
 $('batt').addEventListener('close', () => paintNav());
 // liga tudo ao que já existia
-{ const f = drawRoute; drawRoute = () => { if (N && N.r) fitted = view + T.pts.length + (prev ? 'p' : '') + $('route').clientHeight; f(); drawNav(); navView(); }; }
+{ const f = drawRoute; drawRoute = () => { if (N && N.r) fitted = view + T.pts.length + (prev ? 'p' : '') + $('route').clientHeight; else if (isFull() && view === 'me' && fitted && (frame2 === 'rota' || Date.now() < freeTo)) fitted = view + T.pts.length + (prev ? 'p' : '') + $('route').clientHeight; f(); drawNav(); navView(); }; }
 { const f = onPos; onPos = (p) => { const was = prev; f(p); if (!bulk && prev && prev !== was) navStep(speedNow); else if (!bulk && isFull()) paintNav(); }; if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; startGps(); } }
-{ const f = $('map-full').onclick; $('map-full').onclick = (e) => { if (isFull() && sheet) sheet = ''; f(e); if (N) N.fit = ''; paintNav(); drawNav(!!N); if (isFull()) aroundStep(); if (map && !map.navDrag) { map.navDrag = 1; map.on('dragstart', () => { freeTo = Date.now() + 9000; }); map.on('zoomend', () => drawNav()); } }; }
+{ const f = $('map-full').onclick; $('map-full').onclick = (e) => { if (isFull() && sheet) sheet = ''; frame2 = ''; freeTo = 0; f(e); if (N) N.fit = ''; paintNav(); drawNav(!!N); if (isFull()) aroundStep(); if (map && !map.navDrag) { map.navDrag = 1; map.on('dragstart', () => { freeTo = Date.now() + 9000; }); map.on('zoomend', () => drawNav()); } }; }
 { const f = window.nativeBack; window.nativeBack = () => { if (!$('gate').hidden || document.querySelector('dialog[open]') || !isFull()) return f(); if (sheet) { sheet = ''; paintNav(); return true; } if (N && !N.on) { endNav(); return true; } return f(); }; }
 $('park-walk').onclick = () => { if (!track.park) return; const [lat, lng] = track.park.q.split(',').map(Number); startRoute({ name: 'Sua scooter', addr: 'Local salvo', lat, lng, ic: '🛵' }, { mode: 'pedestrian' }); };
 SCREENS.navegar = ['a escolha de destino', () => openDest()];
@@ -3975,6 +4121,7 @@ function shopAsk(n) {
   return cityAt(c).then((p) => (p ? showRepairPlaces(n, p).then(() => 'Veja os locais na tela.') : 'Não achei a cidade “' + c[0] + '”. Escreva o nome completo, com o estado se puder.'), () => 'Não consegui consultar a cidade agora. Tente de novo em instantes.');
 }
 function navCommand(text) {
+  { const h = foneHelp(flat(text)); if (h) return h; }
   { const s = shopAsk(flat(text).trim()); if (s) return s; }
   const n = flat(text).trim(), m = n.match(/^\W*(?:charlot+e?\W+)?(?:me lev[ae]|lev[ae]-me|navegar|navega|tracar rota|traca (?:a |uma )?rota|rota|como (?:eu )?chego|quero ir|vamos|me gui[ae]|gui[ae]-me|take me|navigate)\s+(?:ate|para|pra|pro|ao|to)\s+(.{2,80})$/);
   if (m && !/\b(tela|graficos?|checklist|configurac\w*|historico|parte|aba|aplicativo)\b/.test(m[1])) { const raw = text.trim().slice(-m[1].length).replace(/[?.!]+$/, ''); setTimeout(() => goTo(raw), 900); return L('Procurando ' + raw + ' no mapa.', 'Looking for ' + raw + ' on the map.'); }
@@ -3992,6 +4139,51 @@ function navCommand(text) {
 { const f = doAction; doAction = (name, x = {}) => { if (name === 'navegar' && x.destino) { setTimeout(() => goTo(String(x.destino).slice(0, 80)), 900); return 'Procurando ' + String(x.destino).slice(0, 80) + ' no mapa.'; } return f(name, x); }; }
 { const f = aiContext; aiContext = () => { const d = f(); if (N && N.on && !N.done && N.r) { const p = batNow(), e = left2(N.r, N.pos, 'e'), m = nextMan(N.pos); d.navegacao = { destino: N.to.name, faltam_km: +((N.r.m - N.pos) / 1000).toFixed(1), faltam_min: Math.round(left2(N.r, N.pos, 's') / 60), proxima: m ? farT(m.at - N.pos) + ': ' + m.pt : 'chegada', bateria_na_chegada_pct: p === null ? null : Math.max(0, Math.round(p - useOf(e, p))) }; } return d; }; }
 paintNav(); if (map) drawNav();
+
+// ===== Fones de ouvido (qualquer marca): microfone do fone e botão que chama a Charlote =====
+let foneLive = false, foneTry = false, foneWait = false;
+const foneMic = () => !!(NAT && NAT.foneMic && NAT.foneMic());
+async function foneOn() {
+  if (!foneMic()) return false;
+  if (foneLive) return true;
+  foneTry = true; const p = natOnce('foneOk', 3200); NAT.foneOpen(); foneLive = !!(await p); return foneLive;
+}
+async function foneOff() {
+  if (!NAT || !NAT.foneClose || !(foneLive || foneTry)) return;
+  foneLive = foneTry = false; NAT.foneClose();
+  for (let i = 0; i < 16 && NAT.foneBusy(); i++) await nap(100); // o fone volta ao som normal antes de ela falar
+}
+{ const f = micReady; micReady = async () => { const y = await f(); if (y && foneMic()) await foneOn(); return y; }; }
+{ const f = hear; hear = async (o, part) => { if (foneMic() && !foneLive) { await foneOn(); if (o !== LV && o !== R) return ''; } return f(o, part); }; }
+{ const f = speakNow; speakNow = async (t) => { if (foneLive || foneTry) { hush(); const id = sayId; await foneOff(); if (id !== sayId) return; } return f(t); }; }
+{ const f = phoneSpeak; phoneSpeak = async (t) => { if (foneLive || foneTry) { const id = sayId; await foneOff(); if (id !== sayId) return; } return f(t); }; }
+{ const f = endTalk; endTalk = () => { f(); foneOff(); }; $('lv-end').onclick = () => endTalk(); }
+{ const f = endRec; endRec = () => { const m = f(); setTimeout(() => { if (!R && !LV) foneOff(); }, 900); return m; }; }
+// "Charlote..." também é ouvido pelo fone, menos com música tocando
+{ const f = listen; let going = false; listen = () => { if (going) return; if (voice && !busy && !rec && !document.hidden && $('gate').hidden && !foneLive && foneMic() && !musicOn()) { going = true; foneOn().finally(() => { going = false; f(); }); } else f(); }; }
+function foneCall() {
+  if (NAT.takeCall) NAT.takeCall();
+  if (!$('gate').hidden) { foneWait = true; return; }
+  foneWait = false;
+  if (LV) { if (LV.state === 'talk') hush(); else endTalk(); return; }
+  if (R) { sendRec(); return; }
+  const shut = !$('ai').open; if (dest.open) dest.close();
+  if (shut) $('ai').showModal();
+  quickTalk = { quick: true, shut }; $('ai-talk').onclick().finally(() => { quickTalk = null; });
+}
+if (NAT && NAT.fone) {
+  natOn('call', foneCall); natOn('fone', () => { if (!foneMic()) foneLive = foneTry = false; else if (voice && !LV && !R && rec) rec.abort(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) foneLive = foneTry = false; });
+  setInterval(() => { if (foneWait && $('gate').hidden) foneCall(); if (foneLive && !LV && !R && !busy && (musicOn() || !voice)) { if (rec) rec.abort(); foneOff(); } }, 1500);
+  setTimeout(() => { if (NAT.takeCall()) foneCall(); }, 900);
+  { const f = aiContext; aiContext = () => { const d = f(); d.fone_de_ouvido = NAT.fone() || 'nenhum ligado'; return d; }; }
+}
+function foneHelp(n) {
+  if (!NAT || !NAT.fone || !/\bfones?\b/.test(n) || !/configur|funcion|respond|ouve|ouvir|escut|botao|como (eu )?(uso|usar|chamo)|ligad|conectad/.test(n)) return null;
+  const f = NAT.fone(), set = /configur/.test(n); if (set) setTimeout(() => NAT.openVoice(), 7000);
+  return (f ? 'O fone “' + f + '” está ligado' + (foneMic() || /fio/.test(f) ? ' e eu ouço por ele. ' : ', mas o Android não liberou o microfone dele. Confira se a opção de chamadas está ligada no Bluetooth. ') : 'Não achei fone ligado. Conecte o fone no Bluetooth do celular. ')
+    + 'Com o app aberto, aperte o botão do fone uma vez para falar comigo. Se tiver música tocando, segure o botão.' + (set ? ' Vou abrir a tela do Android: em assistente digital, escolha Scooters List. Assim o botão me chama mesmo com o celular no bolso.' : ' Se segurar o botão e abrir outro assistente, me peça: configurar fone.');
+}
 </script>
 </body>
 </html>

@@ -85,7 +85,7 @@ public class TrackService extends Service implements LocationListener {
     Sink s = sink;
     if ((visible || nav) && s != null) { lastMove = Math.max(lastMove, now - IDLE_MS + 60_000); s.onLoc(last); }
     else {
-      append(this, last);
+      append(this, last); Avisos.late(this);
       if (now - lastMove > IDLE_MS) stopSelf();
     }
   }
