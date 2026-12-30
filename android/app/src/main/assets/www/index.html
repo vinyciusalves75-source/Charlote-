@@ -3322,8 +3322,17 @@ async function hereNow() {
 async function regionNow() { const f = prev || lastFix; if (f && Date.now() - f.t < 6e5) return { lat: f.lat, lng: f.lng }; try { return await hereNow(); } catch (e) { const o = prev || lastFix || read('scooters-here'); return o && typeof o.lat === 'number' ? { lat: o.lat, lng: o.lng, old: true } : null; } }
 const REGION = 60; // km: a busca mostra só o que está na região do piloto
 const cacheQ = new Map(), tidy = (t) => flat(t).replace(/[^a-z0-9]/g, '');
-const same = (a, b) => { const x = tidy(a.name), y = tidy(b.name), d = M([a.lat, a.lng], [b.lat, b.lng]); return (d < 300 && x && y && (x === y || (x.length > 6 && y.length > 6 && (x.includes(y) || y.includes(x))))) || (d < 300 && a.phone && b.phone && telOf(a.phone).slice(-8) === telOf(b.phone).slice(-8)); };
-const merge = (...lists) => { const out = []; for (const x of lists.flat()) { const o = out.find((y) => same(x, y)); if (!o) out.push({ ...x }); else if (!o.phone && x.phone) o.phone = x.phone; } return out; };
+// junta as listas sem repetir: mesmo nome ou mesmo telefone a menos de 300 m
+function merge(...lists) {
+  const out = [], grid = new Map();
+  for (const x of lists.flat()) {
+    const t = tidy(x.name), p = x.phone ? telOf(x.phone).slice(-8) : '', a = Math.floor(x.lat * 300), b = Math.floor(x.lng * 300); let hit = null;
+    for (let i = -1; i < 2 && !hit; i++) for (let j = -1; j < 2 && !hit; j++) for (const y of grid.get((a + i) + '_' + (b + j)) || []) if (((p && p === y.p) || (t && y.t && (t === y.t || (t.length > 6 && y.t.length > 6 && (t.includes(y.t) || y.t.includes(t)))))) && M([x.lat, x.lng], [y.o.lat, y.o.lng]) < 300) { hit = y; break; }
+    if (hit) { if (!hit.o.phone && x.phone) hit.o.phone = x.phone; continue; }
+    const o = { ...x }, k = a + '_' + b; out.push(o); if (!grid.has(k)) grid.set(k, []); grid.get(k).push({ o, t, p });
+  }
+  return out;
+}
 // local com posição aproximada na base: antes de traçar, procura a posição pelo endereço
 async function goPlace(x) {
   let to = { name: x.name, addr: x.addr, lat: x.lat, lng: x.lng, phone: x.phone, ic: x.ic };
@@ -3488,12 +3497,12 @@ function moveOf(m) {
 const topSpeed = () => { const v = routes.slice(-12).map((r) => (r.max || 0) * 3.6).filter((x) => x > 12).sort((a, b) => a - b); return v.length ? Math.round(Math.min(70, Math.max(25, v[v.length >> 1]))) : 45; };
 // 1º caminho de scooter. Quando a única ligação entre as cidades é rodovia, ele não existe:
 // aí o app busca um caminho por estradas sem rodovia e outro pela rodovia, e diz qual é qual
-const COSTS = { motor_scooter: () => ({ top_speed: topSpeed() }), bicycle: () => ({ bicycle_type: 'Hybrid', use_roads: 1, use_hills: 0.5, avoid_bad_surfaces: 0.8, cycling_speed: 25 }), motorcycle: () => ({ use_highways: 0, use_trails: 0, top_speed: Math.max(45, topSpeed()) }), pedestrian: null };
+const COSTS = { motor_scooter: () => ({ top_speed: topSpeed(), use_primary: 0.25 }), bicycle: () => ({ bicycle_type: 'Hybrid', use_roads: 1, use_hills: 0.5, avoid_bad_surfaces: 0.8, cycling_speed: 25 }), motorcycle: () => ({ use_highways: 0, use_trails: 0, top_speed: Math.max(45, topSpeed()) }), pedestrian: null };
 const noWay = (e) => /mapa 400/.test(e && e.message);
 async function routeBy(cost, from, to, o) {
   const start = { lat: from.lat, lon: from.lng }, end = { lat: to.lat, lon: to.lng };
   if (o.heading !== undefined) Object.assign(start, { heading: Math.round(o.heading), heading_tolerance: 60 });
-  const body = { locations: [start, end], costing: cost, units: 'kilometers', language: 'pt-BR', alternates: o.one || cost !== 'motor_scooter' ? 0 : 2 };
+  const body = { locations: [start, end], costing: cost, units: 'kilometers', language: 'pt-BR', alternates: o.one || cost === 'pedestrian' || cost === 'motorcycle' ? 0 : 2 };
   if (COSTS[cost]) body.costing_options = { [cost]: COSTS[cost]() };
   if (o.avoid && o.avoid.length) body.exclude_locations = o.avoid.slice(0, 20).map((a) => ({ lat: a.la, lon: a.lo }));
   const d = await polite(SVC.rota + '?json=' + encodeURIComponent(JSON.stringify(body)), {}, 20000);
@@ -3501,14 +3510,17 @@ async function routeBy(cost, from, to, o) {
 }
 async function getRoutes(from, to, o = {}) {
   if (o.mode === 'pedestrian') return routeBy('pedestrian', from, to, o);
-  if (o.cost && o.cost !== 'motor_scooter') try { return await routeBy(o.cost, from, to, o); } catch (e) { if (!noWay(e)) throw e; }
-  try { const l = await routeBy('motor_scooter', from, to, o); if (l.length) return l; } catch (e) { if (!noWay(e)) throw e; }
-  let calm = [], fast = [], bad = null;
-  try { calm = await routeBy('bicycle', from, to, o); } catch (e) { bad = e; }
-  if (!(o.one && calm.length)) try { fast = await routeBy('motorcycle', from, to, o); } catch (e) { bad = e; }
-  if (!calm.length && !fast.length) throw bad || new Error('mapa 400');
-  if (calm.length && fast.length && Math.abs(calm[0].m - fast[0].m) < 60 && !fast[0].hw) return calm;
-  return calm.length && fast.length && calm[0].m > fast[0].m * 1.7 + 1500 ? [...fast, ...calm] : [...calm, ...fast];
+  const attempt = async (cost) => { try { return await routeBy(cost, from, to, o); } catch (e) { if (!noWay(e)) throw e; bad = e; return []; } }, ok = (l) => l.filter((r) => !r.hw);
+  let bad = null, all = [];
+  // rodovia só entra se a pessoa escolheu esse caminho ou se não existe outro
+  if (o.cost === 'motorcycle') { all = await attempt('motorcycle'); if (all.length) return all; }
+  if (o.cost !== 'bicycle') all = await attempt('motor_scooter');
+  if (!ok(all).length) { try { all = [...await attempt('bicycle'), ...all]; } catch (e) { if (!all.length) throw e; } if (!all.length && o.cost === 'bicycle') all = await attempt('motor_scooter'); }
+  if (!all.length || (!o.one && !all.some((r) => r.cost === 'motor_scooter'))) try { all = [...all, ...await attempt('motorcycle')]; } catch (e) { if (!all.length) throw e; }
+  if (!all.length) throw bad || new Error('mapa 400');
+  // sem rodovia primeiro; tira caminhos repetidos
+  const good = ok(all).sort((x, y) => x.s - y.s), road = all.filter((r) => r.hw).sort((x, y) => x.hw - y.hw).slice(0, 1);
+  return [...good.filter((r, i) => !good.slice(0, i).some((q) => Math.abs(q.m - r.m) < 40 && Math.abs(q.s - r.s) < 15)).slice(0, 3), ...road];
 }
 function plan(t, cost) {
   const foot = cost === 'pedestrian', top = topSpeed() / 3.6;
@@ -3516,18 +3528,19 @@ function plan(t, cost) {
   for (let i = 1; i < shape.length; i++) cum.push(cum[i - 1] + M(shape[i - 1], shape[i]));
   const total2 = cum.at(-1), man = [], legs = [];
   let eq = 0;
-  let secs = 0;
+  let secs = 0, roadM = 0;
   for (const m of leg.maneuvers) {
     const len = cum[m.end_shape_index] - cum[m.begin_shape_index];
     // o tempo do servidor é de bicicleta ou de moto: refaz com a velocidade da scooter
     if (cost === 'bicycle') m.time = Math.max(m.time / 3, len / (top * (len > 900 ? 0.85 : 0.62))); else if (cost === 'motorcycle') m.time = Math.max(m.time, len / (top * 0.95));
     secs += m.time;
+    if (m.highway || ((m.street_names || []).length && m.street_names.every((x) => /^(rodovia\b|br-?\s?\d|[a-z]{2}-\d{3})/i.test(x)) && cost !== 'bicycle' && len > 250)) roadM += len;
     const v = m.time > 0 ? Math.min(20, len / m.time) : 6;
     eq += len * (22 + 0.42 * v * v) / 45; legs.push({ a: cum[m.begin_shape_index], b: cum[m.end_shape_index], s: m.time, e: len * (22 + 0.42 * v * v) / 45 });
     const w = moveOf(m); if (w) man.push({ at: cum[m.begin_shape_index], ...w });
   }
   const last = leg.maneuvers.at(-1);
-  return { shape, cum, m: total2, s: cost === 'bicycle' || cost === 'motorcycle' ? secs : t.summary.time, cost, hw: cost === 'motorcycle' && !!(t.summary.has_highway || leg.maneuvers.some((m) => m.highway)), eq, legs, man, foot, side: last.type === 5 ? 'direita' : last.type === 6 ? 'esquerda' : '', alerts: [] };
+  return { shape, cum, m: total2, s: cost === 'bicycle' || cost === 'motorcycle' ? secs : t.summary.time, cost, hw: roadM > 250 ? roadM : 0, eq, legs, man, foot, side: last.type === 5 ? 'direita' : last.type === 6 ? 'esquerda' : '', alerts: [] };
 }
 const left2 = (r, pos, k) => r.legs.reduce((a, l) => a + (pos <= l.a ? l[k] : pos >= l.b ? 0 : l[k] * (l.b - pos) / (l.b - l.a || 1)), 0);
 // ponto da rota mais perto de uma posição
@@ -3584,12 +3597,14 @@ async function search() {
   try {
     let list = [], far = [], tag = 'PERTO DE VOCÊ';
     const c = CATS.find((x) => x[0].test(w)); if (c) c.w = w; const rest = c ? w.replace(new RegExp(c[0].source, 'g'), ' ').replace(FILL, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() : '';
-    if (at && REPAIR.test(w)) list = filterRepairs(await repairs(at), w).slice(0, 40);
+    const ct = (c || REPAIR.test(w)) && cityIn(w), place = ct ? await cityAt(ct).catch(() => null) : null;
+    if (place) { list = REPAIR.test(w) ? filterRepairs(await repairs(place), w).slice(0, 40) : (await byKind(place, c, '')).slice(0, 25); tag = 'EM ' + (place.name + (place.uf ? ' · ' + place.uf : '')).toUpperCase(); }
+    else if (at && REPAIR.test(w)) list = filterRepairs(await repairs(at), w).slice(0, 40);
     else if (at && c) list = (await byKind(at, c, rest)).slice(0, 25);
     if (!list.length) { const f = await findPlaces(q, at); list = f.list; far = f.far; tag = 'RESULTADOS'; if (list.length && at && kmBetween(at, list[0]) > REGION) tag = 'EM OUTRA CIDADE'; }
     if (!dest.open || me !== search.n) return list;
     const km = (l) => l.map((x) => ({ ...x, km: at ? kmBetween(at, x) : undefined })), warnGps = !at ? '<p class="note">⚠️ Sem GPS não sei a sua cidade. Ligue o GPS para ver só o que está perto.</p>' : at.old ? '<p class="note">Usei a sua última posição conhecida.</p>' : '';
-    l.innerHTML = warnGps + (list.length ? '<div class="st">' + tag + '</div>' + rowsOf(km(list), '📍') : '<p class="note">Não achei “' + esc(q) + '” na sua região. Tente com a rua, o número e a cidade.</p>' + (far.length ? '<button type="button" class="goo" data-a="longe">Ver em outras cidades</button>' : ''));
+    l.innerHTML = warnGps + (list.length ? '<div class="st">' + tag + '</div>' + rowsOf(km(list).map((x) => (place && x.km > 80 ? { ...x, addr: x.addr + (x.phone ? ' · ' + x.phone : '') } : x)), '📍') : '<p class="note">Não achei “' + esc(q) + '” na sua região. Tente com a rua, o número e a cidade.</p>' + (far.length ? '<button type="button" class="goo" data-a="longe">Ver em outras cidades</button>' : ''));
     farList = km(far).slice(0, 8);
     return list;
   } catch (e) { if (dest.open && me === search.n) l.innerHTML = '<p class="note">' + (navigator.onLine ? 'A busca não respondeu agora. Tente de novo em instantes.' : 'Sem internet. Conecte para buscar o destino.') + '</p>'; return []; }
@@ -3849,9 +3864,9 @@ function paintNav() {
       const bx = N.mode ? '' : p === null ? '<div class="wa">🔋 <span>Diga quanto a scooter marca, para eu calcular se a bateria dá. Esse caminho usa cerca de ' + R0(need) + '%.</span></div>'
         : '<div class="bx"><div class="hd"><span>🔋 Bateria neste percurso</span><b>' + (empty ? R0(p) + '% agora' : R0(p) + '% → ' + R0(arr) + '%') + '</b></div>' + bar + '<div class="g3">' + (empty ? g('~' + R0(need) + '%', 'bad', 'precisa') + g(R0(p) + '%', '', 'você tem') + g('~' + Math.max(1, R0(need - p)) + '%', 'bad', 'falta') : g('~' + Math.max(1, R0(need)) + '%', 'am', 'vai gastar') + g('~' + R0(arr) + '%', col, 'na chegada') + g(back >= 1 ? '~' + R0(back) + '%' : 'não dá', back >= 8 ? '' : 'bad', 'se voltar')) + '</div></div>'
         + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr < 12 ? '<div class="wa">⚠️ <span>Chega com pouca bateria. Subida e peso podem gastar mais.</span></div>' : back >= 12 ? '<div class="wa gd">✅ <span>Dá para ir e voltar com folga.</span></div>' : '<div class="wa">🔌 <span>Dá para ir, mas planeje carregar antes de voltar.</span></div>');
-      h = '<div class="low"><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div>' + (N.list.length > 1 ? '<button type="button" class="alt" data-a="outra" aria-label="Ver outro caminho">' : '<div style="text-align:right">') + '<b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? '⇄ caminho ' + (N.k + 1) + ' de ' + N.list.length : esc((N.to.addr || '').slice(0, 40))) + '</small>' + (N.list.length > 1 ? '</button>' : '</div>') + '</div>'
-        + (r.hw ? '<div class="wa">🛣️ <span>Passa por rodovia. Confira se a sua scooter pode circular nela.' + (N.list.some((x) => x.cost === 'bicycle') ? ' Toque em ⇄ para ver o caminho sem rodovia.' : '') + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>Caminho sem rodovia. Pode ter trecho de estrada antiga: confira o piso.</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
-        + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar">' + (empty ? 'Ir assim mesmo' : '▶ Iniciar') + '</button>')
+      h = '<div class="low"><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div>' + (N.list.length > 1 ? '<button type="button" class="alt" data-a="outra" aria-label="Ver outro caminho">' : '<div style="text-align:right">') + '<b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? (r.hw ? '⇄ pela rodovia' : '⇄ caminho ' + (N.k + 1) + ' de ' + N.list.length) : esc((N.to.addr || '').slice(0, 40))) + '</small>' + (N.list.length > 1 ? '</button>' : '</div>') + '</div>'
+        + (r.hw ? '<div class="wa">🛣️ <span>' + (N.list.some((x) => !x.hw) ? 'Só em caso de urgência: ' : 'Não achei caminho sem rodovia. ') + num(r.hw / 1000, 1) + ' km ' + (N.list.some((x) => !x.hw) ? 'pela rodovia' : 'são nela') + '. Confira se a sua scooter pode circular.' + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>' + (N.k ? 'Outro caminho' : 'Melhor caminho') + ' sem rodovia. Pode ter trecho de estrada antiga: confira o piso.</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
+        + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar">' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : '▶ Iniciar') + '</button>')
         + '</div><p class="cr">Confira a sinalização: ela vale mais que o mapa. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div></div>';
     } else {
       const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)]), big = al && al.k !== 'sem' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
@@ -3892,6 +3907,17 @@ $('park-walk').onclick = () => { if (!track.park) return; const [lat, lng] = tra
 SCREENS.navegar = ['a escolha de destino', () => openDest()];
 
 // ---- conversa: “me leva para...”, “tem um buraco aqui” e oficinas ----
+// "em Curitiba", "na cidade de Recife - PE": acha o centro da cidade e procura lá
+const UF = 'acre alagoas amapa amazonas bahia ceara distrito federal espirito santo goias maranhao mato grosso|mato grosso do sul minas gerais para paraiba parana pernambuco piaui rio grande do norte|rio grande do sul rondonia roraima santa catarina sergipe tocantins';
+const isUF = (t) => (' ' + UF.replace(/\|/g, ' ') + ' ').includes(' ' + t + ' ');
+const cityIn = (w) => { const m = w.replace(/[?.!]+$/, '').trim().match(/.*\b(?:em|cidade de|la em|no|na)\s+([a-z][a-z' -]{2,38}?)(?:\s*[-,/(]\s*([a-z]{2})\)?)?$/); return m && !/\b(mim|casa|aqui|perto|minha?|meu|mapa|scooters?|motos?|bikes?|bicicletas?|cidade|regiao|bairro|centro|rua|avenida|brasil|pais|estado|proxim\w*|eletric\w*|geral|hoje|agora)\b/.test(m[1]) ? [m[1].trim(), m[2] || ''] : null; };
+const cityMemo = new Map();
+async function cityAt(c) {
+  const key = c.join(); if (cityMemo.has(key)) return cityMemo.get(key);
+  const p = new URLSearchParams({ city: c[0], country: 'Brasil', format: 'jsonv2', limit: '5', addressdetails: '1', 'accept-language': 'pt-BR' }); if (c[1]) p.set('state', c[1].toUpperCase());
+  const l = (await polite(SVC.lugar + '?' + p)).filter((x) => { const a = x.address || {}; return [a.city, a.town, a.village, a.municipality, x.name].some((n) => n && tidy(n) === tidy(c[0])); }), x = l[0], out = x ? { lat: +x.lat, lng: +x.lon, name: x.name || c[0], uf: ((x.address || {})['ISO3166-2-lvl4'] || '').slice(-2) } : null;
+  cityMemo.set(key, out); return out;
+}
 const REPAIR = /oficinas?|consert\w+|borrach\w+|mecanic\w+|bicicletari\w+|auto ?eletric\w+|assistencia( tecnica)?|(loja|venda|revenda)s? de (scooter|patinete|moto|bicicleta|bike)|^(scooters?|patinetes?|e-?bikes?)$|(scooters?|motos?|bicicletas?|bikes?|patinetes?) eletric\w+|baterias?/;
 const RK = { e: ['Scooters e elétricas', '⚡'], m: ['Motos', '🏍️'], b: ['Bicicletas', '🚲'], a: ['Autoelétrica e baterias', '🔋'], p: ['Pneus', '🛞'], x: ['Conserto de eletrônicos', '🔌'] };
 async function repairs(at) {
@@ -3906,18 +3932,18 @@ async function repairs(at) {
   return all.map((x) => ({ ...x, kind: RK[x.k][0], ic: RK[x.k][1], addr: x.addr || RK[x.k][0] })).sort((a, b) => (b.k === 'e') - (a.k === 'e') || a.km - b.km);
 }
 const filterRepairs = (l, w) => { const k = /borrach|pneu/.test(w) ? 'p' : /bicicletari|bicicletas?$|bikes?$/.test(w) && !/eletric/.test(w) ? 'b' : /bateria|auto ?eletric/.test(w) ? 'a' : ''; const f = k ? l.filter((x) => x.k === k || (k === 'a' && x.k === 'e')) : l; return f.length ? f : l; };
-showRepairPlaces = async function (q) {
-  const card = node('div', '', 'card places'), title = node('p', L('Procurando oficinas perto de você...', 'Looking for repair shops near you...')); card.append(title); $('ai-msgs').append(card); card.scrollIntoView({ block: 'nearest' });
-  const at = await regionNow(); let list = [], fail = false;
+showRepairPlaces = async function (q, place) {
+  const card = node('div', '', 'card places'), title = node('p', place ? L('Procurando em ' + place.name + '...', 'Looking in ' + place.name + '...') : L('Procurando oficinas perto de você...', 'Looking for repair shops near you...')); card.append(title); $('ai-msgs').append(card); card.scrollIntoView({ block: 'nearest' });
+  const me = await regionNow(), at = place || me, away = !!place && (!me || kmBetween(me, place) > 80), where = place ? 'em ' + place.name + (place.uf ? ', ' + place.uf : '') + ' e região' : 'na sua região'; let list = [], fail = false;
   if (at) try { list = await repairs(at); } catch (e) { fail = true; }
   const el = list.filter((x) => x.k === 'e').length;
-  title.textContent = !at ? L('Não consegui sua localização. Ative o GPS e permita o acesso.', 'I could not get your location. Turn on GPS.') : list.length ? L('Achei ' + list.length + ' locais na sua região' + (el ? ', ' + el + (el === 1 ? ' deles de scooter ou veículo elétrico' : ' deles de scooters e veículos elétricos') : '') + '. Ligue antes para confirmar se atendem a sua scooter.', 'I found ' + list.length + ' places in your area. Call first to check they service your scooter.') : fail ? L('Não consegui consultar a lista agora. Tente de novo em instantes.', 'I could not load the list right now.') : L('Não achei oficinas cadastradas na sua região.', 'No listed places in your area.');
+  title.textContent = !at ? L('Não consegui sua localização. Ative o GPS e permita o acesso.', 'I could not get your location. Turn on GPS.') : list.length ? L('Achei ' + list.length + ' locais ' + where + (el ? ', ' + el + (el === 1 ? ' deles de scooter ou veículo elétrico' : ' deles de scooters e veículos elétricos') : '') + '. Ligue antes para confirmar se atendem a sua scooter.', 'I found ' + list.length + ' places in your area. Call first to check they service your scooter.') : fail ? L('Não consegui consultar a lista agora. Tente de novo em instantes.', 'I could not load the list right now.') : L('Não achei oficinas cadastradas ' + where + '.', 'No listed places in your area.');
   const p = batNow(), box = node('div', ''), tabs = node('div', '', 'ptabs'); let k = '', n = 6;
   const draw = () => {
     const l = k ? list.filter((x) => x.k === k) : list; box.textContent = '';
     for (const x of l.slice(0, n)) {
-      const c = node('div', '', 'pl'); c.innerHTML = '<div class="a"><em>' + x.ic + '</em><div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.addr) + '</small></div><span>' + num(x.km, 1) + ' km<small>🔋 ~' + Math.max(1, Math.round(useOf(x.km * 1300, p))) + '%</small></span></div><div class="c"><button type="button" class="g">🧭 ' + L('Ir com a Charlote', 'Go with Charlote') + '</button>' + (telOf(x.phone) ? '<a href="tel:' + telOf(x.phone) + '">📞 ' + L('Ligar', 'Call') + '</a>' : '') + '</div>';
-      c.querySelector('button').onclick = () => { $('ai').close(); goPlace(x); }; box.append(c);
+      const c = node('div', '', 'pl'); c.innerHTML = '<div class="a"><em>' + x.ic + '</em><div><b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.addr) + '</small></div><span>' + num(place && !away && me ? kmBetween(me, x) : x.km, 1) + ' km<small>' + (away ? 'do centro' : '🔋 ~' + Math.max(1, Math.round(useOf((place && me ? kmBetween(me, x) : x.km) * 1300, p))) + '%') + '</small></span></div><div class="c"><button type="button" class="g">' + (away ? '📋 ' + L('Copiar endereço', 'Copy address') : '🧭 ' + L('Ir com a Charlote', 'Go with Charlote')) + '</button>' + (telOf(x.phone) ? '<a href="tel:' + telOf(x.phone) + '">📞 ' + L('Ligar', 'Call') + '</a>' : '') + '</div>';
+      c.querySelector('button').onclick = (e) => { if (away) { navigator.clipboard.writeText(x.name + ' · ' + x.addr + (x.phone ? ' · ' + x.phone : '')).catch(() => {}); e.target.textContent = '✓ ' + L('Copiado', 'Copied'); return; } $('ai').close(); goPlace(x); }; box.append(c);
     }
     if (l.length > n) { const m = node('div', '', 'pl'); m.innerHTML = '<div class="c" style="margin:0"><button type="button">' + L('Mostrar mais ' + Math.min(10, l.length - n) + ' de ' + (l.length - n), 'Show more') + '</button></div>'; m.querySelector('button').onclick = () => { n += 10; draw(); }; box.append(m); }
     for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === k);
@@ -3940,10 +3966,19 @@ function goTo(where) {
   if (/carreg|recarga/.test(w)) { openDest(); charging(); return; }
   openDest(where);
 }
+// lojas e oficinas em qualquer cidade do país
+function shopAsk(n) {
+  if (!(/oficina|assistencia|borrachari|bicicletari|revend|concessionaria|mecanic|\blojas?\b|consert\w*|arrum\w*|repar\w*/.test(n) && /scooter|moto|bike|bicicleta|patinete|eletric|pneu|bateria|oficina|borrachari|bicicletari|mecanic|assistencia/.test(n))) return null;
+  const c = cityIn(n);
+  if ((c && isUF(c[0]) && !/^(sao paulo|rio de janeiro)$/.test(c[0])) || (!c && /\b(brasil|pais|estado)\b/.test(n))) return 'Tenho oficinas, bicicletarias e lojas de scooter do Brasil inteiro na minha lista. Me diga a cidade, por exemplo: oficina de scooter em Curitiba.';
+  if (!c) return /\blojas?\b|revend|concessionaria/.test(n) && /perto|aqui|proxim|regiao|cidade|onde|tem\b/.test(n) ? showRepairPlaces(n).then(() => 'Veja os locais na tela.') : null;
+  return cityAt(c).then((p) => (p ? showRepairPlaces(n, p).then(() => 'Veja os locais na tela.') : 'Não achei a cidade “' + c[0] + '”. Escreva o nome completo, com o estado se puder.'), () => 'Não consegui consultar a cidade agora. Tente de novo em instantes.');
+}
 function navCommand(text) {
+  { const s = shopAsk(flat(text).trim()); if (s) return s; }
   const n = flat(text).trim(), m = n.match(/^\W*(?:charlot+e?\W+)?(?:me lev[ae]|lev[ae]-me|navegar|navega|tracar rota|traca (?:a |uma )?rota|rota|como (?:eu )?chego|quero ir|vamos|me gui[ae]|gui[ae]-me|take me|navigate)\s+(?:ate|para|pra|pro|ao|to)\s+(.{2,80})$/);
   if (m && !/\b(tela|graficos?|checklist|configurac\w*|historico|parte|aba|aplicativo)\b/.test(m[1])) { const raw = text.trim().slice(-m[1].length).replace(/[?.!]+$/, ''); setTimeout(() => goTo(raw), 900); return L('Procurando ' + raw + ' no mapa.', 'Looking for ' + raw + ' on the map.'); }
-  if (n.split(/\s+/).length <= 10 && /perto|proxim|onde (tem|fica|ha)|\bnear/.test(n) && !/pesso|estacionei|scooter/.test(n) && CATS.some((c) => c[0].test(n.replace(/[?.!]+$/, '')))) { const c = CATS.find((x) => x[0].test(n.replace(/[?.!]+$/, ''))); setTimeout(() => { $('ai').close(); openDest(n.replace(/[?.!]+$/, '').match(c[0])[0]); }, 900); return 'Procurando ' + c[1].toLowerCase() + ' perto de você.'; }
+  if (n.split(/\s+/).length <= 10 && (/perto|proxim|onde (tem|fica|ha)|\bnear/.test(n) || cityIn(n)) && !/pesso|estacionei|scooter/.test(n) && CATS.some((c) => c[0].test(n.replace(/[?.!]+$/, '')))) { const c = CATS.find((x) => x[0].test(n.replace(/[?.!]+$/, ''))); setTimeout(() => { $('ai').close(); openDest(n.replace(/[?.!]+$/, '').match(c[0])[0] + (cityIn(n) ? ' em ' + cityIn(n).filter(Boolean).join(' - ') : '')); }, 900); return 'Procurando ' + c[1].toLowerCase() + (cityIn(n) ? ' em ' + cityIn(n)[0].replace(/(^| )[a-z]/g, (t) => t.toUpperCase()) + '.' : ' perto de você.'); }
   if (/onde (eu )?(posso |consigo |da para |da pra )?(carreg|recarreg)|ponto de recarga|carregador (perto|proximo)/.test(n)) { setTimeout(() => goTo('recarga'), 900); return 'Procurando pontos de recarga perto de você.'; }
   if (/^\W*(encerr\w+|cancel\w+|par[ae]\w*|sair d[ae]) (a )?(navegacao|rota)/.test(n) && N) { endNav(); return L('Navegação encerrada.', 'Navigation ended.'); }
   if (N && N.on && !N.done && /\b(quanto falta|falta muito|que horas (eu )?chego|quando (eu )?chego|vai dar a bateria|bateria (da|chega))\b/.test(n)) { const s = left2(N.r, N.pos, 's'), p = batNow(), a = p === null ? null : p - useOf(left2(N.r, N.pos, 'e'), p); return 'Faltam ' + num((N.r.m - N.pos) / 1000, 1) + ' km, uns ' + Math.max(1, Math.round(s / 60)) + ' min. A chegada é às ' + hm(Date.now() + s * 1000) + (a === null ? '.' : a < 1 ? ', mas a bateria pode não dar.' : ', com cerca de ' + Math.round(a) + '% de bateria.'); }
