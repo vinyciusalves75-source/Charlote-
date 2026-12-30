@@ -1,2 +1,0 @@
-mkdir -p saida; B=https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/UF
-{ df -h / | tail -1; time curl -sS -m 600 -o /tmp/pr.zip $B/41_PR.zip; ls -la /tmp/pr.zip; unzip -l /tmp/pr.zip; mkdir -p /tmp/pr; unzip -q -o /tmp/pr.zip -d /tmp/pr; F=$(ls /tmp/pr/*.csv | head -1); ls -la $F; head -3 $F; grep ';4114807;' $F | wc -l; grep ';4114807;' $F | shuf -n 25 --random-source=<(yes); grep -E ';4114807;.*CRISTOVAO COLOMBO' $F | shuf -n 12 --random-source=<(yes); } > saida/cnefe.txt 2>&1

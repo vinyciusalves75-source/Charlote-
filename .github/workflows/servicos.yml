@@ -10,7 +10,7 @@ concurrency:
 jobs:
   conferir:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +24,12 @@ jobs:
           mkdir -p /tmp/locais && mv saida/v1 /tmp/locais/v1 && cp saida/LEIA.md /tmp/locais/README.md && cd /tmp/locais && git init -q -b locais && git add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Locais do Brasil"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" locais
+      - name: Publicar os endereços
+        run: |
+          [ -s saida/e1/indice.json ] || exit 0
+          mkdir -p /tmp/end && mv saida/e1 /tmp/end/v1 && cp saida/LEIA-e.md /tmp/end/README.md && cd /tmp/end && git init -q -b enderecos && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Endereços do Brasil (IBGE, CNEFE 2022)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" enderecos
       - name: Guardar o resultado
         if: always()
         run: |
