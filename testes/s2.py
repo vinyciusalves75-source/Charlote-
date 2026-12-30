@@ -9,6 +9,7 @@ def go(v,atraso,label,ans=False,al=True):
     if not g.evaluate("!!(N&&N.on)"): g.evaluate("beginNav()"); g.w(1)
     if ans: g.evaluate("setTimeout(()=>speak('Claro! A capital da França é Paris, uma cidade com mais de dois milhões de habitantes. Ela fica às margens do rio Sena. É famosa pela Torre Eiffel, pelos museus e pela comida. Quer saber mais alguma coisa sobre ela?'),15000)")
     drive(g,ZZ,v=v); g.w(8); R=g.evaluate("[__T,N?N.r.man.map(m=>[m.at,m.pt]):[]]"); T,mans=R; bad2=[]
+    for x in T: x['t']=x['t'].replace('direita, na','direita na').replace('esquerda, na','esquerda na')
     for at,pt in mans:
         c=[x for x in T if x['t'].lower().startswith(pt.lower()) and not x['cut'] and x['p0']>at-140 and x['p1']<at+12]
         pre=[x for x in T if (', logo depois, '+pt) in x['t'] and not x['cut'] and at-250<x['p1']<at+5]

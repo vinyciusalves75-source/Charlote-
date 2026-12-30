@@ -7,7 +7,7 @@ function earSync() { if (!NAT || !NAT.ouvir) return; const w = earWant(); ear.on
 { const f = listen; listen = () => { if (earOk()) { if (rec) { try { rec.abort(); } catch (e) {} } earSync(); return; } return f(); }; }
 const paintEar = () => { $('ai-open').classList.toggle('listening', voice); };
 setInterval(() => { if (NAT && NAT.ouvir) { earSync(); if (ear.on && (other27 || cur27)) NAT.ouvirMudo(1600); } }, 700);
-let lifts = 0, toldMute = 0; const lift27 = (on) => { if (!NAT || !NAT.firme) return; lifts = Math.max(0, lifts + (on ? 1 : -1)); if (on) { NAT.firme(Math.round(C27.alto)); if (N && N.on && NAT.somAgora && NAT.somAgora() === 0 && Date.now() - toldMute > 12e4) { toldMute = Date.now(); bubbleSay('O som do celular está no mudo. Aumente para me ouvir.'); } } else if (!lifts) NAT.firme(0); };
+let lifts = 0, toldMute = 0; const lift27 = (on) => { if (!NAT || !NAT.firme) return; lifts = Math.max(0, lifts + (on ? 1 : -1)); if (on) { NAT.firme(Math.round(C27.alto) || (N && N.on ? 3 : 0)); if (N && N.on && window.som27) setTimeout(() => som27(false), 500); if (N && N.on && NAT.somAgora && NAT.somAgora() === 0 && Date.now() - toldMute > 12e4) { toldMute = Date.now(); bubbleSay('O som do celular está no mudo. Aumente para me ouvir.'); } } else if (!lifts) NAT.firme(0); };
 // enquanto ela fala, não escuta a própria voz
 { const f = out27; out27 = async (x, t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(x, t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
 { const f = speakNow; speakNow = async (t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }

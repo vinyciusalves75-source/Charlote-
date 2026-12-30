@@ -71,7 +71,29 @@ rep("Toque uma vez, de preferência parado","📸 Parado, a câmera abre para co
 rep("Marca o lugar onde você está. Sem confirmação, o aviso some sozinho.","Se estiver andando, só marco o lugar. Com foto, o aviso vale mais e dura mais.")
 rep("<div><b>O que você viu?</b><small>📸 Parado, a câmera abre para confirmar</small></div><button type=\"button\" class=\"btn g\" style=\"flex:none;width:52px\" data-a=\"fecha\"","' + head27() + '<button type=\"button\" class=\"btn g\" style=\"flex:none;width:52px\" data-a=\"fecha\"")
 rep("<span>Se estiver andando, só marco o lugar. Com foto, o aviso vale mais e dura mais.</span>","<span>' + foot27() + '</span>")
-js=''.join(open(f'/tmp/n27{k}.js').read() for k in 'abcdefgh')
+
+# 2.7.1: a voz começa na hora
+_a=s.index("navSay((N.safe && N.r === N.safe"); _b=s.index("preCue(f); paintNav(); drawNav(true);",_a)
+s=s[:_a]+"start27(f, (N.safe && N.r === N.safe ? 'Escolhi o caminho mais seguro. ' : N.blind ? 'Não consegui conferir todas as ruas. Vá com calma e siga as placas. ' : '') + t);\n  "+s[_b:]
+rep("layers[LAYER_OF(a.k)]), big = al &&","layers[LAYER_OF(a.k)]), still0 = m && (speedNow || 0) < 1, big = al && !still0 &&")
+rep(": al && (al.k === 'sem' || al.k === 'lom') ? '<span>'",": al && (al.k === 'sem' || al.k === 'lom' || still0) ? '<span>'")
+rep("+ (window.earPill ? earPill() : '');","+ (window.earPill ? earPill() : '') + (window.somPill ? somPill() : '');")
+rep("if (warnText27 && REPORTS.includes(a.k)) return warnText27(a, d);","if (warnText27 && (REPORTS.includes(a.k) || a.k === 'lom' || a.k === 'trem' || a.k === 'rad')) return warnText27(a, d);")
+rep("const clean = (t) => spell(t).replace(","const clean = (t) => spell(window.dizer27 ? dizer27(t) : t).replace(")
+rep("actx.destination, Math.round(Math.min(2, cfg27.alto)));","actx.destination, Math.round(Math.min(2, cfg27.alto)), !!(au && au.outs && au.outs.length));")
+rep("async function voiceOf(text) {","async function voiceOf(text, rota) {")
+rep("body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000)","body: JSON.stringify(rota ? { text, rota: 1 } : { text }), signal: AbortSignal.timeout(12000)")
+rep("voiceOf = (t) => { const w = warm.get(t); if (w) { warm.delete(t); return w; } return real(t); };","voiceOf = (t, a) => { const w = warm.get(t); if (w) { warm.delete(t); return w; } return real(t, a); };")
+# a voz indicada é a natural
+rep("fish, '', !fishOk),","fish, fishOk ? L('INDICADA', 'BEST') : '', !fishOk),")
+rep("!fish && cur === v, i || !v.sure ? '' : L('INDICADA', 'BEST'))","!fish && cur === v, i || !v.sure || fishOk ? '' : L('INDICADA', 'BEST'))")
+rep("async function voiceOf(text, rota) {","async function voiceOf(text, rota) {\n  if (window.nina27 && nina27.on() && lang !== 'en') try { return await nina27.say(text, rota); } catch (e) { if (nina27.st() === 'pronta' || !navigator.onLine) throw e; }")
+rep("  try { if (!navigator.onLine || musicOn()) {","  try { if ((!navigator.onLine && !nina27.on()) || musicOn()) {")
+rep("fishOk = !!(d && d.ready); fillVoices();\n    if (fishOk)","fishOk = !!(d && d.ready) || (window.nina27 && nina27.st() === 'pronta'); fillVoices();\n    if (fishOk && !(window.nina27 && nina27.on()))")
+rep("L('Charlote natural', 'Natural Charlote'), fishOk ? L('Voz própria, usa internet', 'Own voice, uses internet') : L('Falta ativar no site', 'Not activated yet')","L('Voz da Charlote', 'Charlote voice'), window.nina27 && nina27.on() && lang !== 'en' ? (nina27.st() === 'pronta' ? 'Mora no celular, funciona sem internet' : 'Preparando a voz...') : fishOk ? L('Voz própria, usa internet', 'Own voice, uses internet') : L('Falta ativar no site', 'Not activated yet')")
+rep("if (window.ScootersNative) setTimeout(() => ScootersNative.measureVoices(L('pt-BR', 'en-US')), 5000);","""// espera a voz da Charlote carregar: com o celular ocupado, a conferência das vozes e do ouvido pode falhar
+if (window.ScootersNative) { const t0 = Date.now(), f = () => { if (window.nina27 && nina27.st() === 'vindo' && Date.now() - t0 < 45000) return setTimeout(f, 1500); ScootersNative.measureVoices(L('pt-BR', 'en-US')); setTimeout(() => { let n = 0; try { n = +localStorage.getItem('scooters-ouvtent') || 0; if (NAT.recDeNovo && NAT.recOk() === 'nao' && NAT.has('mic') && n < 4) { localStorage.setItem('scooters-ouvtent', n + 1); NAT.recDeNovo(); } } catch (e) {} }, 60000); }; setTimeout(f, 6000); }""")
+js=''.join(open(f'/tmp/n27{k}.js').read() for k in 'ajbicdefgh')
 i=s.index('Object.assign(ROT, { pk: () => PK'); i=s.index('\n',i)+1; s=s[:i]+js+s[i:]
 i=s.index('</style>'); s=s[:i]+open('/tmp/n27.css').read()+s[i:]
 open('/tmp/v4/index.html','w').write(s)

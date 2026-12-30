@@ -29,3 +29,9 @@ Para continuar o app de onde parou.
 - Decisões do dono: marcar com câmera ou manual (opção 2, dois botões ao lado do ✕); volta à scooter com bolinhas vermelhas no nosso mapa; achou a scooter só por voz; botão de conversa rosa com riscos; caminho mais seguro sempre em primeiro; contramão desligada de fábrica.
 - Nomes: branch `nomes`, 16.987.970 lugares; prova com 98 lugares sorteados no país: 96 em primeiro.
 - A fazer: atualizar `nomes` todo mês; texto de privacidade para câmera e voz; licenças comerciais; loja.
+
+## 2.8.2 entregue em 30/12/2026 (commit fb38141, versionCode 282)
+- Voz da Charlote = Nina (Supertonic 3, voz 3), no celular, por Nina.java (ONNX Runtime). Modelos baixados na montagem (android/voz.sha256). Licença OpenRAIL-M: ler as restrições antes de vender.
+- Parado perto da curva ela fala na hora (start27); com outra música tocando ainda usa a voz do celular (Clara.java deixa nítida).
+- Foto de acidente: só veículos batidos; pessoas ignoradas. Pronúncia das ruas em Mapas.
+- A fazer: Nina também com música tocando; nomes todo mês; texto de privacidade; licenças; loja.

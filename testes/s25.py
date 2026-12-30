@@ -1,0 +1,10 @@
+exec(open('/tmp/s2.py').read().split("def go(")[0])
+g=new(); n=[]; H={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
+def voz(r):
+    if r.request.method=='POST': n.append(r.request.post_data[:90]); r.fulfill(status=200,body=open('/tmp/v28/x.mp3','rb').read(),content_type='audio/mpeg',headers=H)
+    else: r.fulfill(status=200 if r.request.method=='GET' else 204,body='{"ready":true}',headers=H)
+g.route('**/api/voz',voz); g.evaluate("()=>{fishOk=true;localStorage.removeItem('scooters-voz-pt');window.__cel=[];const f=phoneSpeak;phoneSpeak=t=>{__cel.push(t);return f(t)};const O=AudioContext.prototype.createOscillator;window.__osc=0;AudioContext.prototype.createOscillator=function(){__osc++;return O.call(this)};const R=AudioContext.prototype.resume,S=AudioContext.prototype.suspend;window.__st=[];AudioContext.prototype.resume=function(){window.__c=this;__st.push('resume');return R.call(this)};AudioContext.prototype.suspend=function(){__st.push('suspend');return S.call(this)};const M=AudioContext.prototype.createMediaElementSource;window.__src=[];AudioContext.prototype.createMediaElementSource=function(e){window.__c=this;const s=M.call(this,e),a=this.createAnalyser();s.connect(a);__src.push(a);return s}}")
+g.evaluate("t=>{getRoutes=async()=>[plan(t,'motor_scooter')]}",trip(ZZ,NM)); g.evaluate("startRoute({name:'Fim',addr:'x',lat:%f,lng:%f},{auto:true})"%P(1200,1600)); g.w(20); g.evaluate("ROT.log27.length=0"); g.clock.resume()
+g.evaluate("beginNav()"); pk=0
+for _ in range(60): g.wait_for_timeout(200); pk=max(pk,g.evaluate("(()=>{let m=0;for(const a of __src){const b=new Float32Array(a.fftSize);a.getFloatTimeDomainData(b);for(const v of b)m=Math.max(m,Math.abs(v))}return m})()"))
+print('pedidos',n[:4]); print(g.evaluate("[ROT.log27.map(l=>[l[1],l[2],l[3]]),__cel,__osc,__src.length,__c&&__c.state]"),'pico',round(pk,3)); g.wait_for_timeout(9000); print('descansa',g.evaluate('[__c.state,__st]')); g.evaluate("beginNav()"); g.wait_for_timeout(5000); print('volta',g.evaluate("[__c.state,ROT.log27.at(-1),__cel]"),len(n),g.errs)

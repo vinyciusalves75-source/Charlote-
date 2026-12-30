@@ -1,0 +1,26 @@
+// ---- a voz da Charlote mora no celular: funciona sem internet e sem custo por frase ----
+{
+const UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'], DZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], CT = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+const ext = (n, f) => { const g = (w) => (f ? w.replace(/^um$/, 'uma').replace(/^dois$/, 'duas').replace(/ e um$/, ' e uma').replace(/ e dois$/, ' e duas').replace(/entos/g, 'entas') : w); if (n < 20) return g(UN[n]); if (n < 100) return g(DZ[Math.floor(n / 10)] + (n % 10 ? ' e ' + UN[n % 10] : '')); if (n === 100) return 'cem'; if (n < 1000) return g(CT[Math.floor(n / 100)] + (n % 100 ? ' e ' + ext(n % 100) : '')); if (n < 1e6) { const m = Math.floor(n / 1000), r = n % 1000; return (m === 1 ? 'mil' : ext(m, f) + ' mil') + (r ? (r < 100 || r % 100 === 0 ? ' e ' : ' ') + ext(r, f) : ''); } return [...String(n)].map((c) => UN[+c]).join(' '); };
+const FEM = /^(?:\s*)(horas?|ruas?|curvas?|pessoas?|vezes|scooters?|quadras?|semanas?|lojas?|farm[aá]cias?|oficinas?|pizzarias?|padarias?|op[cç][õo]es|avenidas?|entradas?|noites?|tomadas?|esta[cç][õo]es|recargas?)\b/i;
+// escreve os números por extenso, para ela não tropeçar
+const words27 = (t) => String(t).replace(/R\$ ?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?/g, (x, a, c) => { const n = +a.replace(/\./g, ''); return ext(n) + (n === 1 ? ' real' : ' reais') + (c && +c ? ' e ' + ext(+c) + ' centavos' : ''); })
+  .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (x, h, m) => ext(+h, true) + (+m ? ' e ' + ext(+m) : ' horas')).replace(/\b(\d{4,5})-(\d{4})\b/g, (x, a, b) => [...(a + b)].map((c) => UN[+c]).join(' '))
+  .replace(/\b(\d{1,3}(?:\.\d{3})+)\b/g, (x) => x.replace(/\./g, '')).replace(/(\d+),(\d+)/g, (x, a, b) => ext(+a) + ' vírgula ' + (b[0] === '0' ? [...b].map((c) => UN[+c]).join(' ') : ext(+b)))
+  .replace(/(\d+)[º°]/g, (x, n) => ext(+n)).replace(/(\d{1,12})/g, (x, n, i, all) => (n.length > 6 || (n.length > 1 && n[0] === '0') ? [...n].map((c) => UN[+c]).join(' ') : ext(+n, FEM.test(all.slice(i + x.length))))).replace(/ ?%/g, ' por cento').replace(/\bkm\b/g, 'quilômetros').replace(/\bkg\b/g, 'quilos').replace(/\bWh\b/g, 'uótis hora').replace(/&/g, ' e ').replace(/\+/g, ' mais ').replace(/=/g, ' igual a ');
+const NV = { st: '', id: 0, q: new Map(), up: null, low: new Set() };
+const wants = () => { try { const v = localStorage.getItem('scooters-voz-pt'); return v === null || v === '__fish'; } catch (e) { return true; } };
+if (NAT && NAT.ninaSay) natOn('nina', (d) => { const j = NV.q.get(d.id); NV.q.delete(d.id); if (!j) return; if (d.erro) return j.no(new Error(d.erro)); NV.last = d.ms; const b = atob(d.wav), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); j.ok(URL.createObjectURL(new Blob([u], { type: 'audio/wav' }))); });
+const start = () => NV.up || (NV.up = (async () => {
+  if (!NAT || !NAT.ninaSay || lang === 'en') throw new Error('sem voz'); NV.st = 'vindo';
+  // se o celular não aguentou carregar a voz duas vezes seguidas, usa a voz simples e não insiste
+  const tries = +read('scooters-ninafalha') || 0; if (tries >= 2) throw new Error('memória'); write('scooters-ninafalha', tries + 1);
+  await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('tempo')), 90000); natOn('ninaOk', (ms) => { clearTimeout(t); NV.ms = ms; ok(); }); natOn('ninaNao', (e) => { clearTimeout(t); no(new Error(e)); }); NAT.ninaStart(); });
+  NV.st = 'pronta'; write('scooters-ninafalha', 0); fishOk = true; clips.clear(); aheadNo = 0; fillVoices(); $('voice-note').textContent = 'A voz da Charlote funciona no próprio celular, mesmo sem internet. Voz: Supertonic, da Supertone.';
+})().catch((e) => { NV.st = 'nao'; NV.err = String(e && e.message || e); if (NV.err !== 'memória') write('scooters-ninafalha', 0); checkFish(); throw e; }));
+window.nina27 = { st: () => NV.st, busy: () => NV.q.size > 0, on: () => NV.st === 'pronta' || NV.st === 'vindo', info: () => [NV.st, NV.ms, NV.last, NV.err], words: words27, start: () => start().catch(() => {}), later: (t) => NV.low.add(t), say: async (t, road) => { await start(); return new Promise((ok, no) => { const id = ++NV.id, low = NV.low.delete(t); NV.q.set(id, { ok, no }); NAT.ninaSay(id, words27(t), 1, NV.last > 2500 ? 5 : 8, low); setTimeout(() => { if (NV.q.delete(id)) no(new Error('tempo')); }, 60000); }); } };
+// a pessoa escolheu esta voz para a Charlote: quem estava na voz simples passa para ela uma vez; depois vale o que cada um escolher
+if (NAT && NAT.ninaSay && read('scooters-27nina') !== 1) { write('scooters-27nina', 1); write('scooters-ninafalha', 0); try { localStorage.setItem('scooters-voz-pt', '__fish'); } catch (e) {} setTimeout(() => { fillVoices(); nina27.start(); }, 1200); }
+else if (NAT && NAT.ninaSay && wants()) setTimeout(() => { if (lang !== 'en') nina27.start(); }, 1200);
+{ const f = fillVoices; fillVoices = () => { f(); if (NV.st !== 'nao' && wants() && NAT && NAT.ninaSay && NV.up === null && read('scooters-27nina') === 1 && lang !== 'en') nina27.start(); }; }
+}
