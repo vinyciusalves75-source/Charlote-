@@ -9,7 +9,7 @@ import org.json.*;
 
 /** Avisos da Charlote: um por vez, só no horário escolhido, em silêncio durante o passeio. */
 public class Avisos extends BroadcastReceiver {
-  static final String TOCAR = "br.scooterslist.app.AVISO", FECHAR = "br.scooterslist.app.FECHAR";
+  static final String TOCAR = "br.scooterslist.app.AVISO", FECHAR = "br.scooterslist.app.FECHAR", CERTO = "br.scooterslist.app.CERTO";
   private static final int ID = 7;
   // título, texto, tela que abre, botão
   static final String[][] P = {
@@ -41,6 +41,7 @@ public class Avisos extends BroadcastReceiver {
     boolean same = p.contains("on") && p.getBoolean("on", false) == on && p.getInt("every", 0) == every && p.getInt("from", -1) == from && p.getInt("to", -1) == to;
     p.edit().putBoolean("on", on).putInt("every", every).putInt("from", from).putInt("to", to).putBoolean("ride", j.optBoolean("ride", true)).apply();
     // abrir o app não pode recomeçar a contagem: só uma escolha nova recomeça
+    planSmart(c);
     if (same) ensure(c); else plan(c, p.contains("at") && on ? 0 : Math.min(every, 20));
   }
 
@@ -66,7 +67,7 @@ public class Avisos extends BroadcastReceiver {
   }
   /** Garante o alarme sem mexer no horário já marcado. Se o horário passou com o celular desligado, avisa logo. */
   static void ensure(Context c) {
-    SharedPreferences p = pref(c); if (!p.getBoolean("on", false)) { set(c, 0); return; }
+    planSmart(c); SharedPreferences p = pref(c); if (!p.getBoolean("on", false)) { set(c, 0); return; }
     long at = p.getLong("at", 0), now = System.currentTimeMillis();
     if (at > now && at <= next(now, p.getInt("every", 180), p.getInt("from", 8), p.getInt("to", 21)) + 1000) set(c, at); else plan(c, at > 0 ? 2 : Math.min(20, p.getInt("every", 180)));
   }
@@ -79,7 +80,50 @@ public class Avisos extends BroadcastReceiver {
     plan(c, 0);
   }
   /** Chamado pelo GPS em segundo plano: se o Android atrasou o alarme, avisa mesmo assim. */
-  static void late(Context c) { long at = pref(c).getLong("at", 0); if (at > 0 && System.currentTimeMillis() - at > 90_000) fire(c); }
+  static void late(Context c) { long s = pref(c).getLong("smartAt", 0); if (s > 0 && System.currentTimeMillis() - s > 90_000) fireSmart(c); long at = pref(c).getLong("at", 0); if (at > 0 && System.currentTimeMillis() - at > 90_000) fire(c); }
+
+  // ---- avisos com hora certa (carga, chuva, manutenção, resumo): o app calcula, o Android entrega ----
+  static void smart(Context c, String json) { pref(c).edit().putString("smart", json).apply(); planSmart(c); }
+  private static JSONArray smartList(Context c) { try { return new JSONArray(pref(c).getString("smart", "[]")); } catch (JSONException e) { return new JSONArray(); } }
+  private static boolean told(Context c, String key) { return Arrays.asList(pref(c).getString("told", "").split("\n")).contains(key); }
+  private static void setSmart(Context c, long at) {
+    AlarmManager a = c.getSystemService(AlarmManager.class);
+    PendingIntent i = PendingIntent.getBroadcast(c, 5, new Intent(c, Avisos.class).setAction(CERTO), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    a.cancel(i); pref(c).edit().putLong("smartAt", at).apply();
+    if (at > 0) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, i);
+  }
+  static void planSmart(Context c) { planSmart(c, 0); }
+  private static void planSmart(Context c, long notBefore) {
+    long best = 0, now = System.currentTimeMillis(); JSONArray l = smartList(c);
+    if (pref(c).getBoolean("on", false)) for (int i = 0; i < l.length(); i++) {
+      JSONObject o = l.optJSONObject(i); if (o == null || o.optLong("until") <= now || told(c, o.optString("key"))) continue;
+      long at = Math.max(o.optLong("at"), Math.max(notBefore, now + 1000)); if (at < o.optLong("until") && (best == 0 || at < best)) best = at;
+    }
+    setSmart(c, best);
+  }
+  /** Um aviso por vez. Com o app aberto ou a scooter andando, espera dez minutos. */
+  static void fireSmart(Context c) {
+    long now = System.currentTimeMillis(); SharedPreferences p = pref(c); if (!p.getBoolean("on", false)) { setSmart(c, 0); return; }
+    if (open || p.getBoolean("ride", true) && moving()) { planSmart(c, now + 600_000); return; }
+    JSONArray l = smartList(c);
+    for (int i = 0; i < l.length(); i++) {
+      JSONObject o = l.optJSONObject(i); if (o == null || o.optLong("at") > now + 2000 || o.optLong("until") <= now || told(c, o.optString("key"))) continue;
+      List<String> t = new ArrayList<>(Arrays.asList(p.getString("told", "").split("\n"))); t.add(o.optString("key")); while (t.size() > 40) t.remove(0);
+      p.edit().putString("told", String.join("\n", t)).apply();
+      post(c, 40 + i, o.optString("title"), o.optString("text"), o.optString("screen"), "Ver");
+      break;
+    }
+    planSmart(c, now + 600_000);
+  }
+  private static void channel(Context c) { c.getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("charlote", "Avisos da Charlote", NotificationManager.IMPORTANCE_DEFAULT)); }
+  private static void post(Context c, int id, String title, String text, String screen, String button) {
+    channel(c);
+    PendingIntent open = PendingIntent.getActivity(c, 100 + id, new Intent(c, MainActivity.class).putExtra("aviso", screen), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    c.getSystemService(NotificationManager.class).notify(id, new Notification.Builder(c, "charlote").setSmallIcon(R.drawable.ic_note).setColor(0xFFFF2D8A)
+        .setLargeIcon(BitmapFactory.decodeResource(c.getResources(), R.drawable.charlote)).setContentTitle(title).setContentText(text)
+        .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).setShowWhen(true)
+        .addAction(new Notification.Action.Builder(null, button, open).build()).build());
+  }
 
   /** Sorteia sem repetir até usar todas. */
   private static int pick(Context c) {
@@ -114,6 +158,7 @@ public class Avisos extends BroadcastReceiver {
     String a = String.valueOf(i.getAction());
     if (a.equals(FECHAR)) { clear(c); return; }
     if (a.equals(TOCAR)) { fire(c); return; }
+    if (a.equals(CERTO)) { fireSmart(c); return; }
     ensure(c); // depois de reiniciar o celular ou atualizar o app
   }
 }

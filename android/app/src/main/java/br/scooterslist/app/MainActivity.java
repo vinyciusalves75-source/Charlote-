@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
       if (n.equals("txtProbe")) getSharedPreferences("vozes", 0).edit().putBoolean("texto13", ((JSONObject) (d instanceof JSONObject ? d : new JSONObject())).optString("text").length() > 5).apply();
       event(n, d);
     });
+    setVolumeControlStream(AudioManager.STREAM_MUSIC); // os botões de volume mexem na voz e na música
     focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
     web = new WebView(this);
@@ -54,7 +55,7 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
-    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.4.4");
+    s.setUserAgentString(s.getUserAgentString() + " ScootersList/2.5");
     WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
@@ -108,7 +109,7 @@ public class MainActivity extends Activity {
 
   private void external(Uri u) {
     String k = u.getScheme();
-    if (!Arrays.asList("https", "http", "tel", "geo", "market", "mailto").contains(k)) return;
+    if (!Arrays.asList("https", "http", "tel", "geo", "market", "mailto", "sms").contains(k)) return;
     try { startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException ignored) {}
   }
   private boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
@@ -120,7 +121,7 @@ public class MainActivity extends Activity {
     TrackService.sink = null; TrackService.visible = false; Avisos.open = false; TrackService.nav = false;
     ble.scan(false); ble.close(); audio.close(); voz.close(); fone.shut();
     if (sr != null) sr.destroy();
-    fala.post(() -> { if (tts != null) tts.shutdown(); falaT.quitSafely(); });
+    fala.post(() -> { if (tts != null) tts.shutdown(); try { if (boost != null) boost.release(); } catch (RuntimeException ignored) {} falaT.quitSafely(); });
     WebView w = web; web = null; w.destroy();
     super.onDestroy();
   }
@@ -197,11 +198,22 @@ public class MainActivity extends Activity {
     } catch (Exception ignored) {}
     event("voices", a);
   }
+  /** Muitas vozes do celular saem baixas mesmo com o volume no máximo: aqui elas ganham um reforço, sem estourar. */
+  private int voiceSession; private android.media.audiofx.LoudnessEnhancer boost;
+  private Bundle loud() {
+    Bundle b = new Bundle(); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+    try {
+      if (voiceSession == 0) { voiceSession = getSystemService(AudioManager.class).generateAudioSessionId(); boost = new android.media.audiofx.LoudnessEnhancer(voiceSession); boost.setTargetGain(900); boost.setEnabled(true); }
+      if (boost != null) b.putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, voiceSession);
+    } catch (RuntimeException e) { boost = null; }
+    return b;
+  }
+  boolean boosted() { try { return boost != null && boost.getEnabled(); } catch (RuntimeException e) { return false; } }
   private void speechEnd(String id) { getSystemService(AudioManager.class).abandonAudioFocusRequest(focus); event("tts", JSONObject.quote(id)); }
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.4.4"; }
+    @JavascriptInterface public String version() { return "2.5"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -294,7 +306,7 @@ public class MainActivity extends Activity {
         try { for (Voice v : tts.getVoices()) if (v.getName().equals(want)) tts.setVoice(v); } catch (Exception ignored) {}
         tts.setPitch(pitch); tts.setSpeechRate(rate);
         getSystemService(AudioManager.class).requestAudioFocus(focus);
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) speechEnd(id);
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) speechEnd(id);
       });
     }
     @JavascriptInterface public void notices(String json) { try { Avisos.save(MainActivity.this, json); } catch (JSONException ignored) {} }
@@ -311,9 +323,12 @@ public class MainActivity extends Activity {
       if (b.contains("huawei") || b.contains("honor")) return new String[] {"seu celular", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"};
       return null;
     }
+    @JavascriptInterface public void smart(String json) { if (json != null && json.length() < 20000) Avisos.smart(MainActivity.this, json); }
+    @JavascriptInterface public long smartAt() { return Avisos.pref(MainActivity.this).getLong("smartAt", 0); }
     @JavascriptInterface public long noticeAt() { return Avisos.pref(MainActivity.this).getLong("at", 0); }
     @JavascriptInterface public String noticeTest() { return Avisos.show(MainActivity.this); }
     @JavascriptInterface public String takeNotice() { String k = notice; notice = ""; return k; }
+    @JavascriptInterface public boolean boosted() { return MainActivity.this.boosted(); }
     @JavascriptInterface public void hush() { fala.post(() -> { if (tts != null) tts.stop(); }); }
     @JavascriptInterface public void save(String name, String text) {
       runOnUiThread(() -> { toSave = text; try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE); } catch (ActivityNotFoundException e) { event("saved", false); } });
