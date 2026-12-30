@@ -1,0 +1,29 @@
+name: Nomes de lugares
+on:
+  push:
+    branches: [nomes-build]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: nomes-montar
+  cancel-in-progress: true
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'rf-*', path: rf, merge-multiple: true, run-id: 52768741907, github-token: "${{ github.token }}" }
+      - run: ls -la rf && df -h / && pip install -q duckdb && python3 nomes.py todos
+      - name: Publicar
+        run: |
+          [ -s saida/v1/indice.json ] || exit 1
+          cd saida && du -sh . && git init -q -b nomes && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Nomes de lugares do Brasil"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nomes
+      - name: Guardar o resumo
+        if: always()
+        run: |
+          mkdir -p r && cp saida/resumo.txt r/ && cd r && git init -q -b nomes-resumo && git add -A && git -c user.name=github-actions -c user.email=actions@github.com commit -qm resumo && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nomes-resumo
