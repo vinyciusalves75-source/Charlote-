@@ -31,3 +31,5 @@
 @media(prefers-reduced-motion:reduce){.fl27a,.fl27b{animation:none}}
 .hd27t{flex:1;min-width:0}#nv .cb27{flex:none;width:52px;min-height:52px;margin:0;padding:0;border-radius:17px;border:1.5px solid #ffffff2b;background:#ffffff14;box-shadow:none;color:#aab4c8;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:700}#nv .cb27.on{background:#e3155f;border-color:#ff4f8b;color:#fff}#nv .cb27.w{width:auto;padding:0 13px}.cb27 svg,.sg27 svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #nv .sg27{flex:none;display:flex;gap:3px;padding:4px;border-radius:18px;background:#ffffff12}#nv .sg27 button{width:46px;min-height:44px;margin:0;padding:0;border-radius:14px;border:0;background:none;box-shadow:none;color:#aab4c8;display:grid;place-items:center}#nv .sg27 [aria-checked=true]{background:#e3155f;color:#fff}
+
+#sos .okm{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#0f3d26;color:#8ff0b8;font-weight:700}#sos .to2{display:block;margin-bottom:8px;color:#aab4c8}

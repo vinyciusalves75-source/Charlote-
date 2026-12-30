@@ -35,3 +35,10 @@ Para continuar o app de onde parou.
 - Parado perto da curva ela fala na hora (start27); com outra música tocando ainda usa a voz do celular (Clara.java deixa nítida).
 - Foto de acidente: só veículos batidos; pessoas ignoradas. Pronúncia das ruas em Mapas.
 - A fazer: Nina também com música tocando; nomes todo mês; texto de privacidade; licenças; loja.
+
+## 2.8.3 (30/12/2026, versionCode 283)
+- Voz escolhida pela pessoa: **Mel** (opção 3 de 3 brasileiras). Modelo Kokoro-82M v1.0 (Apache 2.0, pode vender). mel.bin = 62% pf_dora (42) + 38% jf_alpha (37); tocada a 25680 Hz (7% mais jovem); velocidade .98. A Nina foi retirada: sotaque de Portugal e repetia palavras.
+- Nina.java agora roda o Kokoro. O texto vira sons no JS (n27j.js: words27 -> sons27, dicionário `voz/pronuncia.txt` com 234 mil palavras, regra27 para o resto). `voz/lex2.py` e `lex3.py` montam o dicionário (precisa de espeak-ng só na oficina, não vai no app).
+- `android/voz.py` converte os pesos para 8 bits guardados e 32 bits em uso: 83 MB e 3 vezes mais rápido que o int8 original (ConvInteger é lento).
+- Ouvido: ganho automático, microfone voltado para quem fala, texto saindo enquanto a pessoa fala (Voz.Live), toque na hora do nome, "Deixa eu ver." se a resposta demorar mais de 1,5 s.
+- Emergência: a linha das Configurações abre direto na mensagem do WhatsApp; confere se o celular tem DDD + 9 números; confirma "Contato salvo".

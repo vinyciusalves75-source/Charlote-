@@ -2,7 +2,7 @@
 // ---- 3. ouvir o tempo todo: o Android separa voz de barulho e só a voz vira texto ----
 const NAME27 = /\b(?:oi|ola|ei|e ai|o|hey|hi|ok)?\s*(?:ch|x|sh|j)?(?:[xs]?h?arl[oe]t+[aei]?|carlot+[aei]|chalot[ei]|charlo|charlie|sharlot+[aei]?)\b[\s,.!?:]*/;
 const ear = { on: false, till: 0, heard: 0, busy: false, last: '' }, earOk = () => !!(NAT && NAT.ouvir && NAT.recOk() === 'sim');
-const earWant = () => voice && earOk() && $('gate').hidden && !R && !LV && (!document.hidden || !!(N && N.on && !N.done));
+const earWant = () => earOk() && $('gate').hidden && !R && (LV ? !!live27.cb && !LV.muted : voice) && (!document.hidden || !!(N && N.on && !N.done));
 function earSync() { if (!NAT || !NAT.ouvir) return; const w = earWant(); ear.on = NAT.ouvindo(); if (w !== ear.on) { ear.on = w ? NAT.ouvir(true) : (NAT.ouvir(false), false); paintEar(); } }
 { const f = listen; listen = () => { if (earOk()) { if (rec) { try { rec.abort(); } catch (e) {} } earSync(); return; } return f(); }; }
 const paintEar = () => { $('ai-open').classList.toggle('listening', voice); };
@@ -11,18 +11,35 @@ let lifts = 0, toldMute = 0; const lift27 = (on) => { if (!NAT || !NAT.firme) re
 // enquanto ela fala, não escuta a própria voz
 { const f = out27; out27 = async (x, t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(x, t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
 { const f = speakNow; speakNow = async (t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
+// frases curtas dela, já prontas para sair na hora
+const SHORT27 = { oi: ['Oi! Pode falar.', 'Oi! Estou aqui.', 'Oi! Me diga.'], pensa: ['Deixa eu ver.', 'Só um instante.', 'Já vou te dizer.'] }; let sh27 = 0; const short27 = (k) => SHORT27[k][sh27++ % SHORT27[k].length];
+const warm27 = () => { if (nina27.st() === 'pronta') for (const k in SHORT27) for (const t of SHORT27[k]) { nina27.later(clean(t)); clipOf(t); } };
+// responde; se a resposta demorar, avisa que ouviu, para a pessoa não achar que ela está muda
+async function reply27(q) {
+  let filler = null; const t = setTimeout(() => { if (!(N && N.on && !N.done && dueIn() < 6)) filler = speak(short27('pensa')).catch(() => {}); }, 1500);
+  let a = ''; try { a = await ask(q); } finally { clearTimeout(t); } if (filler) await filler; return a;
+}
+window.aquece27 = warm27; window.reply27 = reply27; let calls27 = 0;
 async function heard27(text) {
   text = String(text || '').trim(); if (!text || ear.busy || !$('gate').hidden || R || LV) return false;
   const n = flat(text), m = n.match(NAME27), open = Date.now() < ear.till; ear.last = text; paintEarPage();
   if (!m && C27.nome && !open) return false; if (!m && !C27.nome && !open && n.split(' ').length < 2) return false;
-  const q = m ? text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length) : text, clean27 = q.replace(/^[\s,.!?:]+/, '').trim(); ear.busy = true; ear.heard = Date.now(); paintNav();
+  const q = m ? text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length) : text, clean27 = q.replace(/^[\s,.!?:]+/, '').trim(); ear.heard = Date.now(); const me = ++calls27;
+  if (!clean27) { // só o nome: toquinho na hora e continua ouvindo; se a pessoa não emendar o pedido, ela pergunta
+    ear.till = Date.now() + 10000; ear.voz = 0; dingAt = 0; mineAt = 0; ding27(); if (navigator.vibrate) navigator.vibrate(40); paintNav();
+    setTimeout(async () => { if (me !== calls27 || ear.busy || LV || R || ear.voz) return; ear.busy = true; try { await speak(short27('oi')); } finally { ear.busy = false; ear.till = Date.now() + 10000; paintNav(); } }, 1100); return true;
+  }
+  ear.busy = true; paintNav();
   try {
-    if (!clean27) { ear.till = Date.now() + 9000; await speak('Oi! Pode falar.'); ear.till = Date.now() + 9000; return true; }
     const riding2 = N && N.on && !N.done && isFull(); if (!riding2 && !$('ai').open && !document.hidden) $('ai').showModal();
-    const a = await ask(clean27); if (a) await speak(a); ear.till = Date.now() + (/\?\s*$/.test(a || '') ? 9000 : 5000); return true;
+    const a = await reply27(clean27); if (a) await speak(a); ear.till = Date.now() + (/\?\s*$/.test(a || '') ? 10000 : 6000); return true;
   } finally { ear.busy = false; paintNav(); }
 }
-if (NAT && NAT.ouvir) { natOn('ouv', (d) => { if (d && d.text) heard27(d.text); }); natOn('ouvVoz', () => { ear.heard = Date.now(); if (N && N.on) { paintNav(); setTimeout(paintNav, 2600); } }); natOn('ouvFim', () => { ear.on = false; }); natOn('ouvLvl', (d) => earLvl(d)); }
+// na conversa pelo botão, o mesmo ouvido: com ganho automático e o texto saindo enquanto a pessoa fala
+const live27 = { cb: null, part: null };
+if (NAT && NAT.ouvir) { natOn('ouv', (d) => { if (d) ear.ms = d.ms; if (live27.cb) { if (d && d.text) live27.cb(d.text); return; } if (d && d.text) heard27(d.text); });
+  natOn('ouvParte', (t) => { ear.heard = Date.now(); if (live27.part) return live27.part(t); if (!ear.busy && Date.now() > (ear.saw || 0) && NAME27.test(flat(t))) { ear.saw = Date.now() + 4000; if (navigator.vibrate) navigator.vibrate(30); paintNav(); setTimeout(paintNav, 2600); } });
+  natOn('ouvVoz', () => { ear.voz = Date.now(); ear.heard = Date.now(); if (N && N.on) { paintNav(); setTimeout(paintNav, 2600); } }); natOn('ouvFim', () => { ear.on = false; }); natOn('ouvLvl', (d) => { if (live27.cb) return level2(Math.min(100, d.v * 1.4)); earLvl(d); }); }
 // quem já deu o microfone passa a ser ouvido sempre; a escolha continua nas configurações
 if (read('scooters-27ouvir') !== 1) { write('scooters-27ouvir', 1); if (NAT && NAT.ouvir && NAT.has('mic') && !voice) setTimeout(() => { voice = true; voiceLabel(); try { localStorage.setItem('scooters-voice', '1'); } catch (e) {} earSync(); }, 2500); }
 
