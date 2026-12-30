@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.7.2"; }
+    @JavascriptInterface public String version() { return "2.7.3"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -340,7 +340,7 @@ public class MainActivity extends Activity {
       if (started || !id.equals(saying)) return;
       try {
         byte[] w = java.nio.file.Files.readAllBytes(raw().toPath()); int[] h = Clara.head(w); if (h == null || h[3] < h[0] / 4) { plain(id); return; }
-        short[] s = Clara.make(Clara.pcm(w, h), h[0], gain >= 2400 ? 2 : gain >= 1700 ? 1 : 0); java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(s.length * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN); for (short v : s) b.putShort(v);
+        short[] s = Clara.make(Clara.pcm(w, h), h[0], gain >= 2400 ? 2 : gain >= 1700 ? 1 : 0, audio.bt()); java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(s.length * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN); for (short v : s) b.putShort(v);
         File f = new File(getCacheDir(), "clara.wav"); java.nio.file.Files.write(f.toPath(), Voz.wav(b.array(), h[0]));
         quiet(); MediaPlayer m = clip = new MediaPlayer(); m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
         m.setOnCompletionListener(x -> fala.post(() -> { if (clip == x) { quiet(); speechEnd(id); } }));

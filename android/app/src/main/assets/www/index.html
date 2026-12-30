@@ -575,6 +575,7 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 .ph27{height:min(30vh,230px);border-radius:20px;overflow:hidden;border:1.5px solid #ffffff26}.ph27 img{width:100%;height:100%;object-fit:cover;display:block}.ck27{display:flex;gap:12px;align-items:center;padding:10px 4px;font-size:15.3px;border-bottom:1px solid #ffffff14}.ck27 i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#04220f;font-weight:900;flex:none;box-sizing:border-box}.ck27.n i{background:#f59e0b}.ck27.w i{background:none;border:3px solid #60a5fa;border-top-color:#0000;animation:gira27 1s linear infinite}@keyframes gira27{to{transform:rotate(360deg)}}.ck27 small{display:block;color:#9fb0cb;font-size:12.8px}
 .ok27{display:flex;gap:12px;align-items:center;border-radius:20px;padding:13px;margin-top:12px;background:#14532d66;border:1.5px solid #22c55e88}.ok27.r{background:#7f1d1d55;border-color:#f8717199}.ok27.b{background:#1e3a8a55;border-color:#60a5fa88}.ok27 em{font-style:normal;font-size:27px}.ok27 b{display:block;font-size:16.5px}.ok27 small{font-size:13.3px;color:#dbe4f3;line-height:1.4;display:block;margin-top:2px}
 .som27{position:absolute;left:50%;top:calc(172px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100% - 28px);padding:9px 15px;border-radius:99px;background:#0b1220ee;border:1px solid #ff4f8b66;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px #0008;z-index:4;pointer-events:none}.som27.no{background:#b91c1c;border-color:#fecaca}
+.pr27{flex:none;width:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:#ff4f8b26;border:1px solid #ff4f8b80;color:#fff;box-shadow:none;font-size:15px}.pr27.e{background:#ffffff12;border-color:#ffffff26}.fm27{display:flex;gap:8px;width:100%;margin-top:10px}.fm27 input{flex:1;min-width:0;margin:0;min-height:48px;border-radius:14px;font-size:16px}.fm27 button{flex:none;width:auto;margin:0;min-height:48px;padding:0 18px;border-radius:14px}
 @media(max-width:345px){.p27 .set .row{padding:9px 10px;gap:9px}.b27>*{font-size:13.5px}.t27,.q27{font-size:13px;padding:9px 11px}.cmp27 button{padding:10px;font-size:12px}}
 .rs27{display:block;border-radius:50%;background:url(charlote-rosto.webp) 0 0/500% 100%;animation:rosto 5.2s steps(1) infinite}
 #ai #ai-bar #ai-talk{position:relative;width:68px;height:68px;min-height:68px;margin:-8px 0 0;background:linear-gradient(160deg,#ff4f8b,#e3155f);border:0;box-shadow:none}#ai #ai-talk .bz{height:32px;gap:4px}#ai #ai-talk .bz i{width:4.2px;border-radius:3px}#ai-talk .rs27,#live .rs27{display:none}
@@ -1388,10 +1389,10 @@ function hush() {
 const scooterWords = (t) => (lang === 'en' ? t : t.replace(/\b([Mm])oto(s?)\b(?! a (?:gasolina|combust))/g, (_, m, p) => (m === 'M' ? 'Scooter' : 'scooter') + p));
 // tira abreviações que a voz lê errado: "te ver." virava "te vereador"
 const spell = (t) => (lang === 'en' ? t : t.replace(/(\d) h (\d+)(?: min)?\b/g, '$1 h e $2 min').replace(/\b1 h\b/g, '1 hora').replace(/(\d) h\b/g, '$1 horas').replace(/(\d) min\b/g, '$1 minutos').replace(/ ?°C/g, ' graus').replace(/\b(ver|art|cap|pag|seg|km|obs|tel|max|sec)\.(?=\s|$)/gi, '$1;'));
-const clean = (t) => spell(t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/km\/h/g, L('quilômetros por hora', 'kilometers per hour')).trim();
+const clean = (t) => spell(window.dizer27 ? dizer27(t) : t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/km\/h/g, L('quilômetros por hora', 'kilometers per hour')).trim();
 async function speak(text) { duck(true); try { await speakNow(text); } finally { duck(false); } }
-async function voiceOf(text) {
-  const res = await fetch(API + 'api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12000) });
+async function voiceOf(text, rota) {
+  const res = await fetch(API + 'api/voz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rota ? { text, rota: 1 } : { text }), signal: AbortSignal.timeout(12000) });
   if (!res.ok) throw new Error(res.status);
   return URL.createObjectURL(await res.blob());
 }
@@ -3776,7 +3777,7 @@ const batNow = () => { const c = charge(); return c.left === null ? null : c.lef
 const useOf = (eq, p) => { const u = usage(), k = eq / 1000; return p === null ? 100 - drain(100, k, u) : p - drain(p, k, u) + Math.max(0, k - reach(p, u)) * u.per; };
 function bubbleSay(t, ms = 9000) { note2 = t; clearTimeout(noteT); noteT = setTimeout(() => { note2 = ''; paintNav(); }, ms); }
 const warm = new Map();
-{ const real = voiceOf; voiceOf = (t) => { const w = warm.get(t); if (w) { warm.delete(t); return w; } return real(t); }; window.preVoice = (t) => { t = clean(t); if (!fishOk || !wantsFish() || musicOn() || warm.has(t) || warm.size > 4) return; const p = real(t); p.catch(() => warm.delete(t)); warm.set(t, p); }; }
+{ const real = voiceOf; voiceOf = (t, a) => { const w = warm.get(t); if (w) { warm.delete(t); return w; } return real(t, a); }; window.preVoice = (t) => { t = clean(t); if (!fishOk || !wantsFish() || musicOn() || warm.has(t) || warm.size > 4) return; const p = real(t); p.catch(() => warm.delete(t)); warm.set(t, p); }; }
 let navMute = !!read('scooters-navmute'), lastSaid = 0;
 var navSay = async function (t) {
   bubbleSay(t); lastSaid = Date.now(); paintNav();
@@ -5091,7 +5092,14 @@ Object.assign(ROT, { memo, openMem, wentTo, povo, fromEn, isEn, showEl, learnCit
 // ---- volume da voz: reforça a voz natural e solta o microfone antes de falar ----
 let actx = null;
 // voz forte e clara: corta o grave que some no vento, realça a fala, nivela e segura o pico para não chiar
-const voiceChain = (ctx, src, out, lv) => {
+// caixa de som da scooter: sem exagerar no agudo nem espremer o som, que é o que dava chiado
+const chainBt = (ctx, src, out, lv) => {
+  const f = (t, hz, q, g) => { const b = ctx.createBiquadFilter(); b.type = t; b.frequency.value = hz; if (q) b.Q.value = q; if (g) b.gain.value = g; return b; }, comp = (th, k, r, a, rel) => { const c = ctx.createDynamicsCompressor(); c.threshold.value = th; c.knee.value = k; c.ratio.value = r; c.attack.value = a; c.release.value = rel; return c; }, gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  const mk = [1, 1.35, 1.65][lv], hi = [2.5, 4, 5][lv];
+  const L = [f('highpass', 190, 0.7), f('peaking', 340, 0.9, -2.5), f('peaking', 2500, 0.8, hi), f('lowpass', 7000, 0.6), f('peaking', 7800, 1.2, -4), comp(-24, 18, 3, 0.006, 0.2), gain(mk), comp(-3, 1, 20, 0.002, 0.12), gain(0.92)]; let p = src; for (const x of L) { p.connect(x); p = x; } p.connect(out);
+};
+const voiceChain = (ctx, src, out, lv, bt) => {
+  if (bt) return chainBt(ctx, src, out, lv);
   const f = (t, hz, q, g) => { const b = ctx.createBiquadFilter(); b.type = t; b.frequency.value = hz; if (q) b.Q.value = q; if (g) b.gain.value = g; return b; }, comp = (th, k, r, a, rel) => { const c = ctx.createDynamicsCompressor(); c.threshold.value = th; c.knee.value = k; c.ratio.value = r; c.attack.value = a; c.release.value = rel; return c; }, gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const [pre, mk, hi] = [[1, 1.5, 3], [1.5, 2.2, 5], [2.2, 2.9, 6]][lv];
   const sh = ctx.createWaveShaper(), n = 2049, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / 1024 - 1, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.37 * Math.tanh((a - 0.6) / 0.37)); } sh.curve = cv;
@@ -5101,7 +5109,7 @@ const louder = async (el) => {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') await Promise.race([actx.resume(), nap(400)]);
     if (actx.state !== 'running') return; // sem o reforço, toca normal
-    voiceChain(actx, actx.createMediaElementSource(el), actx.destination, Math.round(Math.min(2, cfg27.alto)));
+    voiceChain(actx, actx.createMediaElementSource(el), actx.destination, Math.round(Math.min(2, cfg27.alto)), !!(au && au.outs && au.outs.length));
   } catch (e) {}
 };
 window.louder = louder;
@@ -5352,10 +5360,10 @@ let ext27 = false; musicOn = () => { if (!mp.paused) return true; if (!NAT) retu
 // com nada para tocar, o som do app descansa
 const rest27 = () => { clearTimeout(rest27.t); rest27.t = setTimeout(() => { if (actx && actx.state === 'running' && !player && !cur27) actx.suspend().catch(() => {}); }, 9000); };
 // guarda no celular as frases que ela já falou: na próxima vez saem na hora, até sem internet
-const VC = 'scooters-fala', vkey = (t) => 'https://fala.local/' + encodeURIComponent(t).slice(0, 600); let vN = 0;
+const VC = 'scooters-fala2', vkey = (t) => 'https://fala.local/' + encodeURIComponent(t).slice(0, 600); let vN = 0; try { caches.delete('scooters-fala'); } catch (e) {}
 const vGet = async (t) => { try { const c = await caches.open(VC), r = await c.match(vkey(t)); return r ? URL.createObjectURL(await r.blob()) : null; } catch (e) { return null; } };
 const vPut = async (t, b) => { try { const c = await caches.open(VC); await c.put(vkey(t), new Response(b, { headers: { 'content-type': 'audio/mpeg' } })); if (++vN % 25 === 1) { const k = await c.keys(); for (const x of k.slice(0, Math.max(0, k.length - 400))) await c.delete(x); } } catch (e) {} };
-{ const f = voiceOf; voiceOf = async (t) => { const road = t.length < 130 && /\b(vire|siga|entre|metros|rotat|retorno|direita|esquerda|chegamos|recalculando|buraco|lombada|sem[aá]foro|vamos l[aá])/i.test(t), had = road && await vGet(t); if (had) return had; if (!navigator.onLine) throw new Error('sem internet'); const u = await f(t); if (road) fetch(u).then((r) => r.blob()).then((b) => { if (b.size > 2000) vPut(t, b); }).catch(() => {}); return u; }; }
+{ const f = voiceOf; voiceOf = async (t) => { const road = t.length < 130 && /\b(vire|siga|entre|metros|rotat|retorno|direita|esquerda|chegamos|recalculando|buraco|lombada|sem[aá]foro|vamos l[aá])/i.test(t), had = road && await vGet(t); if (had) return had; if (!navigator.onLine) throw new Error('sem internet'); const u = await f(t, road); if (road) fetch(u).then((r) => r.blob()).then((b) => { if (b.size > 2000) vPut(t, b); }).catch(() => {}); return u; }; }
 // deixa prontas as próximas falas do caminho antes de precisar delas
 let ahead27b = 0, aheadNo = 0;
 window.ready27 = async () => {
@@ -5400,7 +5408,7 @@ async function pump27() {
       // um aviso só começa se der para terminar antes da próxima curva
       if (x.p >= HAZ && dueIn() < lenOf27(t) + 0.6 && dueIn() < 30) { await nap(300); if (x.p === HAZ && x.hot && x.hot()) { /* perigo colado: não espera */ } else continue; }
       if (other27 && x.p !== NOW && Date.now() - x.at < (x.p === SOON ? 5000 : 9000)) { await nap(200); continue; }
-      line27.shift(); cur27 = x; lastSaid = Date.now(); bubbleSay(t); if (x.p <= SOON) lastCue = t; paintNav();
+      line27.shift(); cur27 = x; lastSaid = Date.now(); bubbleSay(t); if (x.p <= SOON) lastCue = t; if (x.st && window.rua27) rua27(x.st); paintNav();
       if (navMute && !x.force) { if (x.done) x.done(true); cur27 = null; continue; }
       const held = !busy; if (held) { busy = true; if (rec) rec.abort(); } const lv = LV, hot2 = lv && lv.state === 'hear'; if (hot2 && lv.stop) { lv.muted = true; lv.stop(); }
       const whole = await out27(x, t); log27.push([Date.now(), x.p, whole, t]); if (log27.length > 80) log27.shift();
@@ -5428,7 +5436,7 @@ window.turnCue = (m, v, r) => {
   // ficou parada depois do aviso (semáforo, demorou para sair): quando anda de novo, ouve a curva outra vez
   const T27 = me.when27 = me.when27 || new Map(), said = () => { T27.set(k, Date.now()); me.par27 = (speedNow || 0) < 1 ? k : ''; }, v0 = speedNow || 0; if (v0 < 1) me.stop27 = Date.now();
   if (had('m') && T27.has(k) && Date.now() - T27.get(k) > 8000 && v0 > 1.4 && d > 9 && d < 330 && (me.stop27 > T27.get(k) || me.par27 === k)) { said(); mark(d <= z.near ? 'n' : 'm'); navSay(() => (m.at - N.pos <= z.near ? full() : cue(m, m.at - N.pos > 330 ? m.at - N.pos : soft27(m.at - N.pos))), { p: NOW, key: k + 'v' + Math.round(Date.now() / 1000), ttl: 9000, ok: () => live() && m.at - N.pos > -14 }); return; }
-  if (d <= z.near) { if (!had('n')) said(); else return; if (!had('n')) { mark('n'); mark('m'); mark('l'); navSay(full, { p: NOW, key: k + 'n', ttl: 9000, ok: () => live() && m.at - N.pos > -14, done: (w) => { if (w) (me.told = me.told || new Set()).add(k); } }); if (x) preCue(x); } return; }
+  if (d <= z.near) { if (!had('n')) said(); else return; if (!had('n')) { mark('n'); mark('m'); mark('l'); navSay(full, { p: NOW, st: m.st, key: k + 'n', ttl: 9000, ok: () => live() && m.at - N.pos > -14, done: (w) => { if (w) (me.told = me.told || new Set()).add(k); } }); if (x) preCue(x); } return; }
   if (d <= z.mid) { if (!had('m') && d > z.near + v * 4.5) { said(); mark('m'); mark('l'); clipOf(full()); navSay(() => cue(m, soft27(m.at - N.pos)), { p: SOON, key: k + 'm', ttl: 12000, ok: () => live() && m.at - N.pos > z.near + v * 2 }); } return; }
   if (!had('l') && d > z.mid + v * 9 && N.pos > 12) { mark('l'); navSay(() => 'Siga em frente por ' + farS(m.at - N.pos) + '.', { p: INFO, key: k + 'l', ttl: 9000, ok: live }); }
 };
@@ -5585,6 +5593,41 @@ function earLvl(d) { const v = d.p > 50; lvV.push(v ? 20 + d.v * 0.8 : 4); lvN.p
 earP.addEventListener('click', async (e) => { const s = e.target.closest('[data-s]')?.dataset.s; if (!s) return; if (s === 'on') { $('ai-voice').onclick(); await nap(300); } else { C27[s] = !C27[s]; save27(); if (s === 'sco' && !C27.sco) foneOff(); } earSync(); paintEarPage(true); });
 // o microfone do fone só entra na escuta contínua se a pessoa quiser: ele piora o som da voz dela
 setInterval(() => { if (ear.on && C27.sco && foneMic() && !foneLive && !foneTry && !busy && !cur27 && !other27 && !musicOn()) foneOn(); }, 4000);
+// ---- pronúncia: como ela deve dizer o nome das ruas ----
+{
+const PK = 'scooters-dizer', mine = () => read(PK) || {}, esc2 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const AB = [[/\bAv\.?(?=\s)/g, 'Avenida'], [/\bR\.(?=\s)/g, 'Rua'], [/\b(?:Trav|Tv)\.(?=\s)/g, 'Travessa'], [/\bRod\.(?=\s)/g, 'Rodovia'], [/\bEstr\.(?=\s)/g, 'Estrada'], [/\bP[çc]a?\.(?=\s)/g, 'Praça'], [/\bAl\.(?=\s)/g, 'Alameda'], [/\bJd\.?(?=\s)/g, 'Jardim'], [/\bPq\.?(?=\s)/g, 'Parque'], [/\bDra\.?(?=\s)/g, 'Doutora'], [/\bDr\.?(?=\s)/g, 'Doutor'], [/\bProf(?:a\.|ª\.?|\.ª)(?=\s)/g, 'Professora'], [/\bProf\.?(?=\s)/g, 'Professor'], [/\bPref\.?(?=\s)/g, 'Prefeito'], [/\bGov\.?(?=\s)/g, 'Governador'], [/\bPres\.?(?=\s)/g, 'Presidente'], [/\bSen\.(?=\s)/g, 'Senador'], [/\bDep\.(?=\s)/g, 'Deputado'], [/\bVer\.(?=\s)/g, 'Vereador'], [/\bCel\.?(?=\s)/g, 'Coronel'], [/\bCap\.(?=\s)/g, 'Capitão'], [/\bGen\.(?=\s)/g, 'General'], [/\bMal\.(?=\s)/g, 'Marechal'], [/\bBrig\.(?=\s)/g, 'Brigadeiro'], [/\bSgto?\.(?=\s)/g, 'Sargento'], [/\bTen\.(?=\s)/g, 'Tenente'], [/\bEng\.?(?=\s)/g, 'Engenheiro'], [/\bPe\.(?=\s)/g, 'Padre'], [/\bFrei\.(?=\s)/g, 'Frei'], [/\bN\. ?Sra?\.(?=\s)/g, 'Nossa Senhora'], [/\bSto\.?(?=\s)/g, 'Santo'], [/\bSta\.?(?=\s)/g, 'Santa'], [/\bCons\.(?=\s)/g, 'Conselheiro'], [/\bDes\.(?=\s)/g, 'Desembargador'], [/\bVisc\.(?=\s)/g, 'Visconde'], [/\b1[º°o]\.? de\b/g, 'Primeiro de']];
+const DIG = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'meia', 'sete', 'oito', 'nove'], LET = { BR: 'bê erre', PR: 'pê erre', SP: 'esse pê', SC: 'esse cê', RS: 'erre esse', MG: 'eme gê', RJ: 'erre jota', MS: 'eme esse', MT: 'eme tê', GO: 'gê ó', BA: 'bê á', ES: 'é esse', DF: 'dê efe', CE: 'cê é', PE: 'pê é', AM: 'á eme', PA: 'pê á', MA: 'eme á', AL: 'á ele', SE: 'esse é', RN: 'erre ene', PB: 'pê bê', PI: 'pê i', TO: 'tê ó', RO: 'erre ó', AC: 'á cê', RR: 'erre erre', AP: 'á pê' };
+const ORD = ['', 'primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono', 'décimo'], CARD = { 11: 'onze', 12: 'doze', 13: 'treze', 14: 'quatorze', 15: 'quinze', 16: 'dezesseis', 17: 'dezessete', 18: 'dezoito', 19: 'dezenove', 20: 'vinte', 21: 'vinte e um', 22: 'vinte e dois', 23: 'vinte e três', 24: 'vinte e quatro', 25: 'vinte e cinco' };
+const rom = (r) => { const V = { I: 1, V: 5, X: 10 }; let n = 0; for (let i = 0; i < r.length; i++) n += V[r[i]] < (V[r[i + 1]] || 0) ? -V[r[i]] : V[r[i]]; return n; };
+const LONE = { 1: 'um', 2: 'dois', 3: 'três', 4: 'quatro', 5: 'cinco', 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove', 10: 'dez' };
+// nomes japoneses: escreve do jeito que se fala em português
+const JAP = /^(?=.*([Ss]h|tsu|ii$|[Yy]o|[Yy]u|[Yy]a|kk|ssuo$|suo$))[A-Z][a-z]+$/, notJap = /^(Goyaz|Araguaya|Yara|Chico|Chile|China|Chopins?|Chaves|Chagas|Maya|Raya|Yolanda|Shopping|Show)$/i;
+const jap = (w) => (JAP.test(w) && !notJap.test(w) && /[aeiou]$/.test(w) && !/[lvxç]|qu|nh|ão/i.test(w) ? w.replace(/shii$/, 'xí').replace(/sh/g, 'x').replace(/Sh/g, 'X').replace(/ii$/, 'í').replace(/ssuo$|suo$/, 'ssúo').replace(/^Y/, 'I').replace(/([aeiou])y/g, '$1i').replace(/([bcdfghjkmnprst])y([aou])/g, '$1i$2') : w);
+window.dizer27 = (t) => {
+  if (lang === 'en' || !t) return t; let s = String(t); const m = mine();
+  for (const k of Object.keys(m).sort((a, b) => b.length - a.length)) if (m[k]) s = s.replace(new RegExp(esc2(k), 'gi'), m[k]);
+  for (const [a, b] of AB) s = s.replace(a, b);
+  s = s.replace(/\b([A-Z]{2})[- ]?(\d{3})\b/g, (x, u, d) => (LET[u] ? LET[u] + ' ' + [...d].map((c) => DIG[c]).join(' ') : x));
+  s = s.replace(/\b([IVX]{1,6})\b(?= de [A-Z])/g, (x) => CARD[rom(x)] || LONE[rom(x)] || x).replace(/(\b[A-ZÀ-Ú][a-zà-ú]+ )([IVX]{1,6})(?![\wÀ-ú])(?!\. [A-ZÀ-Ú])/g, (x, a, r) => { const n = rom(r); return r === 'V' || r === 'X' || r === 'I' ? (/(Pedro|Paulo|João|Pio|Henrique|Dom|Bento|Afonso|Carlos|Luís) $/.test(a) ? a + ORD[n] : x) : a + (n <= 10 ? ORD[n] : CARD[n] || r); });
+  s = s.replace(/\b(Rua|Avenida|Travessa|Alameda|Praça|Rodovia|Estrada|Viaduto) ((?:[A-ZÀ-Ú][\wà-ú]*|d[aeo]s?|e)(?: (?:[A-ZÀ-Ú][\wà-ú]*|d[aeo]s?|e))*)/g, (x, a, b) => a + ' ' + b.split(' ').map(jap).join(' '));
+  return s.replace(/(à direita|à esquerda|em frente|o retorno|a rotatória) (na|no|em|pela|pelo) (?=[A-ZÀ-Ú\d])/g, '$1, $2 ');
+};
+// lista das ruas faladas, para a pessoa ouvir e corrigir
+const RK = 'scooters-ruasfaladas';
+window.rua27 = (st) => { if (!st || st.length > 70) return; const l = (read(RK) || []).filter((x) => x !== st); l.unshift(st); write(RK, l.slice(0, 14)); };
+const pr = pg27('dizer27', 'Pronúncia das ruas'); let openI = -1; const TY = /^(Rua|Avenida|Av\.?|R\.|Travessa|Alameda|Praça|Rodovia|Estrada|Viaduto|Largo|Via|Marginal|Contorno) /i, tyOf = (x) => (x.match(TY) || [''])[0], bare = (x) => x.replace(TY, '');
+function paintP() {
+  const l = [...new Set([...(read(RK) || []), ...Object.keys(mine())])], m = mine();
+  pr.querySelector('.bd').innerHTML = '<p class="note" style="margin:0 0 12px">Ouça como eu falo. Se estiver errado, escreva do jeito que se fala. Exemplo: “Massúo Ioxí”.</p>' + (l.length ? '<div class="set">' + l.map((x, i) => '<div class="row" style="flex-wrap:wrap"><button type="button" class="pr27" data-h="' + i + '" aria-label="Ouvir ' + esc(x) + '">▶</button><span class="grow"><b>' + esc(x) + '</b>' + (m[x] ? '<small>Eu falo: ' + esc(m[x]) + '</small>' : '') + '</span><button type="button" class="pr27 e" data-e="' + i + '" aria-label="Corrigir ' + esc(x) + '">✏️</button>' + (openI === i ? '<form class="fm27" data-f="' + i + '"><input type="text" maxlength="80" value="' + esc(bare(m[x] || x)) + '" aria-label="Como se fala"><button type="submit">Salvar</button></form>' : '') + '</div>').join('') + '</div>' : '<div class="ok27 b"><em>🛵</em><span><b>Ainda não falei nenhuma rua</b><small>Faça um caminho comigo, e os nomes aparecem aqui.</small></span></div>') + '<p class="note" style="margin-top:12px">A correção fica só neste celular.</p>';
+}
+const namesP = () => [...new Set([...(read(RK) || []), ...Object.keys(mine())])], testP = (x) => (window.tryVoice || speak)('Vire à direita ' + naRua(x) + '.');
+pr.addEventListener('click', (e) => { const h = e.target.closest('[data-h]'), d = e.target.closest('[data-e]'); if (h) testP(namesP()[+h.dataset.h]); else if (d) { openI = openI === +d.dataset.e ? -1 : +d.dataset.e; paintP(); pr.querySelector('.fm27 input')?.focus(); } });
+pr.addEventListener('submit', (e) => { e.preventDefault(); const x = namesP()[+e.target.dataset.f], v = e.target.querySelector('input').value.trim().replace(/[<>]/g, ''), m = mine(); if (v && v !== bare(x) && v !== x) m[x] = TY.test(v) ? v : tyOf(x) + v; else delete m[x]; write(PK, m); clips.clear(); openI = -1; paintP(); testP(x); });
+window.openDizer = () => { openI = -1; paintP(); if (!pr.open) pr.showModal(); }; Object.assign(ROT, { openDizer });
+{ const f = paintMaps; paintMaps = () => { f(); const s = maps.querySelector('.set'); if (s) s.insertAdjacentHTML('beforeend', '<button type="button" class="row" data-p="1"><em>🗣️</em><span class="grow"><b>Pronúncia das ruas</b><small>Ouça e corrija os nomes</small></span><span>›</span></button>'); }; }
+maps.addEventListener('click', (e) => { if (e.target.closest('[data-p]')) { e.stopPropagation(); window.openDizer(); } }, true);
+}
 
 // ---- 6. marcações: tempo, recados, bolha no mapa e foto conferida ----
 const born = (a) => +a.t0 || +a.t || Date.now(), ago27 = (a) => { const m = Math.max(0, Math.round((Date.now() - born(a)) / 6e4)), h = Math.round(m / 60), d = Math.round(h / 24); return m < 8 ? 'agora há pouco' : m < 60 ? 'há ' + Math.round(m / 5) * 5 + ' minutos' : h === 1 ? 'há 1 hora' : h < 24 ? 'há ' + h + ' horas' : d === 1 ? 'há 1 dia' : 'há ' + d + ' dias'; };

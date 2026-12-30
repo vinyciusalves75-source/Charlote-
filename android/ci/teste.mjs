@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.7.2');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.7.3');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));

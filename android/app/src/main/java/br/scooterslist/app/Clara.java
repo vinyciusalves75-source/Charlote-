@@ -15,14 +15,14 @@ final class Clara {
   private static void pass(double[] x, double[] f) { double x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (int i = 0; i < x.length; i++) { double v = x[i], y = f[0] * v + f[1] * x1 + f[2] * x2 - f[3] * y1 - f[4] * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; } }
   private static double top(double[] x) { double m = 1e-9; for (double v : x) m = Math.max(m, Math.abs(v)); return m; }
 
-  /** Recebe o som de 16 bits e devolve do mesmo tamanho. nivel: 0 normal, 1 alto, 2 máximo. */
-  static short[] make(short[] in, int rate, int level) {
+  /** Recebe o som de 16 bits e devolve do mesmo tamanho. nivel: 0 normal, 1 alto, 2 máximo. bt: caixa Bluetooth, com menos agudo para não chiar. */
+  static short[] make(short[] in, int rate, int level, boolean bt) {
     double[] x = new double[in.length]; for (int i = 0; i < x.length; i++) x[i] = in[i] / 32768d; if (top(x) < 0.001) return in;
-    double[][] f = {filter('h', 260, .707, 0, rate), filter('h', 260, .707, 0, rate), filter('p', 420, .9, -7, rate), filter('p', 2900, .7, 11.5, rate), filter('s', 4200, .7, 10.5, rate)};
+    double[][] f = {filter('h', 260, .707, 0, rate), filter('h', 260, .707, 0, rate), filter('p', 420, .9, -7, rate), filter('p', 2700, .7, bt ? 8.5 : 11.5, rate), filter('s', bt ? 3800 : 4200, .7, bt ? 5.5 : 10.5, rate), filter('s', 7000, .7, bt ? -9 : 0, rate)};
     for (double[] g : f) pass(x, g);
     double k = .7 / top(x), e = 0, g1 = 1, ca = Math.exp(-1 / (.004 * rate)), cr = Math.exp(-1 / (.09 * rate));
     for (int i = 0; i < x.length; i++) { double v = x[i] * k, a = Math.abs(v), c = a > e ? ca : cr; e = c * e + (1 - c) * a; if ((i & 15) == 0) { double d = 20 * Math.log10(e + 1e-9) + 24; g1 = d > 0 ? Math.pow(10, -d * (1 - 1 / 3.5) / 20) : 1; } x[i] = v * g1; }
-    double push = (level >= 2 ? 1.6 : level == 1 ? 1.25 : 1) / top(x); short[] out = new short[x.length];
+    double push = (level >= 2 ? (bt ? 1.15 : 1.6) : level == 1 ? (bt ? 1 : 1.25) : .9) / top(x); short[] out = new short[x.length];
     for (int i = 0; i < x.length; i++) out[i] = (short) Math.round(Math.tanh(x[i] * push) * .97 * 32767);
     return out;
   }

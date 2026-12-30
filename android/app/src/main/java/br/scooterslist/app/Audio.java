@@ -221,6 +221,7 @@ class Audio {
       return o.put("vol", now()).put("saida", out).put("calado", quiet || f == android.app.NotificationManager.INTERRUPTION_FILTER_NONE).put("nao", f > 1).toString();
     } catch (JSONException | RuntimeException e) { return "{}"; }
   }
+  boolean bt() { for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) if (isBt(d.getType())) return true; return false; }
   int now() { return Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)); }
   void volume(int pct) {
     was = -1;
