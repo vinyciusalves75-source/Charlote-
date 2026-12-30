@@ -1,0 +1,74 @@
+# Monta a base de locais do Brasil: oficinas, bicicletarias, saúde de emergência, farmácias, postos, mercados e pontos de recarga.
+# Fonte: Overture Maps Foundation (overturemaps.org), licenças CDLA-Permissive-2.0 e Apache-2.0.
+import duckdb,time,os,json,re,math,unicodedata,collections
+os.makedirs('saida/v1',exist_ok=True); t0=time.time(); lg=open('saida/resumo.txt','w')
+def log(*a): s=' '.join(str(x) for x in a); print(s,flush=True); lg.write(s+'\n'); lg.flush()
+REL='2026-12-16.0'
+c=duckdb.connect(); c.execute("install httpfs; load httpfs; set s3_region='us-west-2'; set http_retries=8; set http_timeout=120; set preserve_insertion_order=false;")
+S=f"read_parquet('s3://overturemaps-us-west-2/release/{REL}/theme=places/type=place/*')"
+c.execute(f"""create table r as select names.primary nome, coalesce(taxonomy.primary,'') cat, array_to_string(coalesce(taxonomy.hierarchy,[]),'/') hie, confidence conf, phones[1] fone,
+ addresses[1].freeform rua, addresses[1].locality cid, coalesce(addresses[1].region,'') uf, round((bbox.ymin+bbox.ymax)/2,5) la, round((bbox.xmin+bbox.xmax)/2,5) lo
+ from {S} where bbox.xmin between -74.2 and -32 and bbox.ymin between -34 and 5.4 and addresses[1].country='BR' and coalesce(operating_status,'open') not like '%closed%' and names.primary is not null""")
+log('lugares no Brasil',c.sql('select count(*) from r').fetchall()[0][0],round(time.time()-t0),'s')
+def plain(t): return ''.join(x for x in unicodedata.normalize('NFD',(t or '').lower()) if not unicodedata.combining(x))
+R=re.compile
+SCO=R(r"scooter|patinete|\be-?bikes?\b|(moto|bike|bicicleta|ciclomotor|triciclo|autopropelido)\w*\W+(\w+\W+)?eletric|eletric\w*\W+(\w+\W+)?(moto|bike|bicicleta|triciclo)s?\b|\bev\b\W*\w+|mobilidade eletrica|\bvoltz\b|\bwatts\b.*(moto|mobil)|veloster")
+SCOBAD=R(r"motorhome|motores|motor\b|aluguel de patinete|paisagis|imove|even|energia solar|cooter")
+NOVEH=R(r"home_service|real_estate|clinic|medical|health|restaurant|eatery|bar\b|beauty|school|worship|hotel|lodging|attorney|event|apparel|pet_|government|sport_or_fitness|landscap|rental|software|marketing|media")
+UPA=R(r"\bupas?\b|pronto[ -]?socorro|pronto[ -]?atendimento|\bsamu\b|\bubs\b|posto de saude|unidade basica|unidade de saude|\bhospital\b|santa casa|\bupa\d")
+HBAD=R(r"veterin|\bpets?\b|\bdog|\bcat\b|felin|animal|celular|dente|odonto|olhos|visao|plano|roupa|hospitalar|boneca|brinquedo|computador|notebook|banco de sangue|eletro|moveis|calcado|cabelo|capilar|lente|estofad|informatica|bicicleta|\bbike|relogio|veicul|\bauto|celulares|games?|\btv\b|tenis|bolsas|empresa|igreja|farmacia|laborat|faculdade|curso")
+def kind(n,cat,h,cf):
+    q=plain(n)
+    veh=not NOVEH.search(h)
+    if SCO.search(q) and not (SCOBAD.search(q) and 'scooter' not in q) and veh and cf>=.15: return 'e'
+    if cf<.4: return None
+    if cat in('motorcycle_repair',): return 'm'
+    if cat=='bike_repair_maintenance': return 'b'
+    if cat=='bike_store' or (re.search(r'bicicletaria|bike ?shop|consert\w* de bic',q) and veh): return 'b'
+    if cat=='motorcycle_dealer' or (cat in('automotive_repair','vehicle_parts_store','automotive_service') and re.search(r'\bmotos?\b|moto ?pec|motociclet',q)): return 'm'
+    if cat=='battery_store' or (veh and re.search(r'auto ?eletric|\bbaterias?\b',q) and re.search('automotive|vehicle|electronics|battery',h)): return 'a'
+    if re.search(r'borrachari|borracheir',q) and veh: return 'p'
+    if cat=='tire_dealer_and_repair' and cf>=.6: return 'p'
+    if UPA.search(q) and not HBAD.search(q) and re.search('health|hospital|clinic|medical|care|government|^$',h): return 'h' if cf>=.5 else None
+    if cat in('hospital','emergency_room','urgent_care_clinic') and cf>=.6 and not HBAD.search(q): return 'h'
+    if re.search('ev_charging|electric_vehicle_charging',cat): return 'c'
+    if cat in('pharmacy','pharmacy_and_drug_store','drugstore') and cf>=.6: return 'f'
+    if cat=='gas_station' and cf>=.6: return 'g'
+    if cat in('grocery_store','supermarket') and cf>=.75: return 's'
+    return None
+log('categorias parecidas',c.sql("select cat,count(*) n from r where cat ~ 'charg|pharm|drug|grocer|superm|gas_st|hospital|emerg|urgent|bike|bicy|motorc|tire|batter' group by 1 order by n desc").fetchall())
+rows=[]; cur=c.execute('select nome,cat,hie,conf,fone,rua,cid,uf,la,lo from r')
+while True:
+    b=cur.fetchmany(200000)
+    if not b: break
+    for n,cat,h,cf,fo,ru,ci,uf,la,lo in b:
+        k=kind(n,cat,h,cf or 0)
+        if k: rows.append((round(cf or 0,2),k,re.sub(r'\s+',' ',n).strip()[:70],la,lo,re.sub(r'\s+',' ',ru or '').strip(' ,')[:70],(ci or '').strip()[:40],re.sub(r'\D','',fo or '')))
+log('separados',len(rows),collections.Counter(x[1] for x in rows).most_common(),round(time.time()-t0),'s')
+# tira os repetidos: mesmo telefone ou mesmo nome a menos de 250 m
+rows.sort(key=lambda x:(-x[0],x[2])); grid=collections.defaultdict(list); out=[]
+def near(a,b): return abs(a[3]-b[3])<.00225 and abs(a[4]-b[4])<.0025
+for x in rows:
+    g=(int(x[3]//.005),int(x[4]//.005)); q=re.sub(r'[^a-z0-9]','',plain(x[2])); dup=False
+    for i in(-1,0,1):
+        for j in(-1,0,1):
+            for y,p in grid[(g[0]+i,g[1]+j)]:
+                if near(x,y) and x[1]==y[1] and (p==q or (len(q)>6 and len(p)>6 and (p in q or q in p)) or (x[7] and x[7]==y[7])): dup=True
+    if not dup: out.append(x); grid[g].append((x,q))
+log('sem repetidos',len(out),collections.Counter(x[1] for x in out).most_common())
+tiles=collections.defaultdict(list)
+for x in out: tiles[(math.floor(x[3]*4),math.floor(x[4]*4))].append([x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[0]])
+tot=0; big=[]
+for (a,b),L in tiles.items():
+    t=json.dumps(L,ensure_ascii=False,separators=(',',':')); tot+=len(t.encode()); big.append((len(t),a,b)); open(f'saida/v1/{a}_{b}.json','w').write(t)
+json.dump({'versao':REL,'total':len(out),'fonte':'Overture Maps Foundation','quadros':sorted(f'{a}_{b}' for a,b in tiles)},open('saida/v1/indice.json','w'),separators=(',',':'))
+open('saida/LEIA.md','w').write(f'# Locais do Brasil\n\nOficinas, bicicletarias, saúde, farmácias, postos, mercados e recarga, por quadros de 0,25 grau.\n\nFonte: [Overture Maps Foundation](https://overturemaps.org), edição {REL}. Licenças CDLA-Permissive-2.0 e Apache-2.0, conforme a origem de cada local.\nGerado por `servicos/locais.py`.\n')
+log('quadros',len(tiles),'MB',round(tot/1e6,1),'maiores',sorted(big)[-4:],round(time.time()-t0),'s')
+for nm,la,lo in[('Marialva',-23.4853,-51.7918),('Sarandi',-23.4441,-51.8739),('Maringa',-23.4205,-51.9333),('Sao Paulo',-23.5505,-46.6333)]:
+    for k in 'eh':
+        L=sorted((math.hypot((x[3]-la)*111.3,(x[4]-lo)*102),x) for x in out if x[1]==k and abs(x[3]-la)<.25 and abs(x[4]-lo)<.25)
+        log('==',nm,k,len(L)); 
+        for d,x in L[:28]: log('  %.1f km'%d,x[2],'|',x[5],'|',x[6],'|',x[7],x[0])
+import random; random.seed(3)
+for k in 'embaphcfgs':
+    L=[x for x in out if x[1]==k]; log('amostra',k,[x[2]+' ('+x[6]+')' for x in random.sample(L,min(45,len(L)))])
