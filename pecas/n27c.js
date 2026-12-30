@@ -18,7 +18,7 @@ let bub27 = null, bubKey = '', tap27 = null;
 function bubbles27() {
   if (!map || !window.L_) return; const at = prev || (typeof spot26 === 'function' ? spot26() : null), z = map.getZoom(); let a = tap27 && Date.now() < tap27.till ? tap27.a : null;
   if (!a && isFull() && layers.avi && at) { const on = N && N.on && N.r && !N.done; a = on ? N.r.alerts.filter((x) => REPORTS.includes(x.k) && x.at - N.pos > -15 && x.at - N.pos < 600)[0] : people().map((x) => ({ x, d: M([x.la, x.lo], [at.lat, at.lng]) })).filter((y) => y.d < 350).sort((p, q) => p.d - q.d).map((y) => y.x)[0]; }
-  if (a && still27 && still27.id === a.id) a = null;
+  if (a && ((still27 && still27.id === a.id) || (N && N.mode === 'pedestrian'))) a = null;
   const key = a && isFull() && z >= 14 && !PK ? a.id + ago27(a) + sure27(a) : ''; if (key === bubKey) return; bubKey = key; if (bub27) { bub27.remove(); bub27 = null; } if (!key) return;
   const w = text27(a); bub27 = window.L_.marker([a.la, a.lo], { interactive: false, zIndexOffset: 900, icon: window.L_.divIcon({ className: '', iconSize: [0, 0], html: '<div class="av27" style="--c:' + KINDS[a.k][0] + '"><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small><u class="' + (a.f || a.ok > 1 ? 'g' : '') + '">' + esc(sure27(a)) + '</u></div>' }) }).addTo(map);
 }
@@ -44,7 +44,18 @@ const fz = pg27('foto27', 'Foto do local'), FQ = 'scooters-fotos'; let camS = nu
 const WHAT = { fechada: ['da interdição', 'a interdição'], acidente: ['do acidente', 'os veículos'], semdef: ['do semáforo', 'o semáforo'], buraco: ['do buraco', 'o buraco'], agua: ['do alagamento', 'a água na pista'], perigo: ['do perigo', 'o perigo'] };
 const stopCam = () => { clearInterval(camT); if (camS) for (const t of camS.getTracks()) t.stop(); camS = null; };
 cam.addEventListener('close', stopCam);
+// dois jeitos de marcar: com a câmera ou manual, sem foto. A pessoa escolhe e fica guardado
+const CAMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1.6 1.6 0 011.6 1.6v8.8A1.6 1.6 0 0120 20H4a1.6 1.6 0 01-1.6-1.6V9.6A1.6 1.6 0 014 8z"/><circle cx="12" cy="13.6" r="3.7"/>', camOn = () => read('scooters-marcar') !== 'manual', look27 = () => window.__cs || 'B';
+window.head27 = () => {
+  const c = camOn(), t = '<div class="hd27t"><b>O que você viu?</b><small>' + (c ? 'Com câmera: toque e tire a foto' : 'Manual: toque e eu marco, sem foto') + '</small></div>', s = look27();
+  if (s === 'B') return t + '<div class="sg27" role="radiogroup" aria-label="Jeito de marcar"><button type="button" role="radio" aria-checked="' + c + '" data-cm="cam" aria-label="Com câmera">' + CAMI + '</svg></button><button type="button" role="radio" aria-checked="' + !c + '" data-cm="manual" aria-label="Manual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.6 1.6 0 013.200 0V11m0-1.200a1.600 1.600 0 013.200 0V12m0-1a1.600 1.600 0 013.200 0v4.500a6 6 0 01-6 6h-1.200a6 6 0 01-4.600-2.200L4 15.200a1.500 1.500 0 012.300-1.900L9 15.500V9"/></svg></button></div>';
+  if (s === 'C') return t + '<button type="button" class="cb27 w' + (c ? ' on' : '') + '" data-cm="' + (c ? 'manual' : 'cam') + '" aria-pressed="' + c + '">' + CAMI + '</svg><span>' + (c ? 'Câmera' : 'Manual') + '</span></button>';
+  return t + '<button type="button" class="cb27' + (c ? ' on' : '') + '" data-cm="' + (c ? 'manual' : 'cam') + '" aria-pressed="' + c + '" aria-label="' + (c ? 'Câmera ligada' : 'Câmera desligada, marcação manual') + '">' + CAMI + (c ? '' : '<path d="M4 3l16 18"/>') + '</svg></button>';
+};
+window.foot27 = () => (camOn() ? 'A câmera abre com a scooter parada. Com foto, o aviso vale mais e dura mais.' : 'Marca o lugar onde você está. Sem foto, o aviso aparece como “não confirmado”.');
+nv.addEventListener('click', (e) => { const b = e.target.closest('[data-cm]'); if (!b) return; e.stopPropagation(); write('scooters-marcar', b.dataset.cm); paintNav(); }, true);
 window.foto27 = async (k) => {
+  if (!camOn()) { sheet = ''; paintNav(); return report(k); }
   sheet = ''; paintNav(); if ((speedNow || 0) > 2) { const y = await report(k); navSay(y ? 'Marquei e avisei os outros pilotos. Se quiser confirmar com foto, pare em um lugar seguro.' : 'Marquei no seu mapa.', { p: INFO }); return y; }
   if (k === 'acidente') return help27(); return openCam(k);
 };

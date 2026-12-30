@@ -40,7 +40,7 @@ async function rank27(me) {
     // tem que sobrar pelo menos uma outra escolha já conferida
     { const o = all.slice(1); if (live() && !o.some((r) => !r.hw && (r.cost !== 'bicycle' || r.contra !== undefined))) { const b = o.find((r) => r.cost === 'bicycle' && r.contra === undefined); if (b) await auditRoute(b); } }
   })().catch(() => {});
-  await Promise.race([work, nap(20000)]); done = true; if (!live()) { if (N === me) me.check = false; return; }
+  await Promise.race([work, nap(20000)]); done = true; if (!live()) { if (me[key] === 1) me[key] = 0; if (N === me && (me.on || (me.rev ? 'rkV' : 'rkI') === key)) me.check = false; return; }
   all.sort((a, b) => risk27(a) - risk27(b)); const top = all[0], sure = !!(top.sf && !(top.contra >= 45) && !top.hw && !(top.cost === 'bicycle' && top.contra === undefined));
   // as outras escolhas: a mais rápida e as de sempre, sem rua na contramão; rodovia por último
   const rest = all.slice(1).filter((r) => !(r.contra >= 45) && !(r.cost === 'bicycle' && (r.contra === undefined || r.off >= 120 || (r.sf && r.sf.off >= 120)))), ok1 = rest.filter((r) => !r.hw).sort((a, b) => !!b.mine - !!a.mine || a.s - b.s).slice(0, 3), br = rest.filter((r) => r.hw).sort((a, b) => a.hw - b.hw).slice(0, 1);

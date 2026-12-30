@@ -107,7 +107,7 @@ for uf in UFS:
 # lojas confirmadas no site oficial da própria rede e que ainda não estão em nenhuma base
 for x in json.load(open('extras.json')): W.writerow([math.floor(x['la']*4),math.floor(x['lo']*4),x['n'],round(x['la']*1e5),round(x['lo']*1e5),x['rua'],x.get('bai',''),x['cid'],x.get('fone',''),'x'])
 w.close(); log('total',dict(tot))
-cur=c.execute("select * from read_csv('tmp/linhas.csv',header=false,all_varchar=true) order by column0::int, column1::int"); idx={}; arq=0; by=0; big=[]
+cur=c.execute("select * from read_csv('tmp/linhas.csv',header=false,all_varchar=true) order by column0::int, column1::int"); idx={}; tri={}; arq=0; by=0; big=[]
 def dump(nm,L):
     global arq,by
     cs={}; r=[]
@@ -129,7 +129,13 @@ def flush(k,L):
             two+=a; e=collections.defaultdict(list)
             for x in M:
                 for b in {y[:2] for y in keys(x) if y[0]==a}: e[b].append(x)
-            for b,Q in e.items(): dump(f'{nm}-{b}',Q)
+            for b,Q in e.items():
+                if len(b)==2 and sum(len(x[2])+len(x[5] or '')+len(x[6] or '')+34 for x in Q)>LIM*1.3:
+                    tri.setdefault(nm,[]).append(b); g=collections.defaultdict(list)
+                    for x in Q:
+                        for z in {y[:3] for y in keys(x) if y[:2]==b}: g[z].append(x)
+                    for z,M3 in g.items(): dump(f'{nm}-{z}',M3)
+                else: dump(f'{nm}-{b}',Q)
         else: dump(f'{nm}-{a}',M)
     idx[nm]=two or 1
 k=None; L=[]
@@ -141,7 +147,7 @@ while True:
         if q!=k: flush(k,L); L=[]; k=q
         L.append(x)
 flush(k,L); mes=open('rf/mes.txt').read() if os.path.exists('rf/mes.txt') else ''
-json.dump({'v':time.strftime('%Y-%m-%d'),'total':sum(tot[x] for x in 'oir'),'receita':mes,'overture':REL,'q':idx},open(f'{OUT}/indice.json','w'),separators=(',',':'))
+json.dump({'v':time.strftime('%Y-%m-%d'),'total':sum(tot[x] for x in 'oir'),'receita':mes,'overture':REL,'q':idx,'t':{k:','.join(v) for k,v in tri.items()}},open(f'{OUT}/indice.json','w'),separators=(',',':'))
 open('saida/README.md','w').write(f'# Nomes de lugares do Brasil\n\nComércios, saúde, escolas, igrejas e serviços, por quadros de 0,25 grau.\n\nFontes: IBGE, CNEFE (Censo Demográfico 2022); [Overture Maps Foundation](https://overturemaps.org), edição {REL} (CDLA-Permissive-2.0 e Apache-2.0); Receita Federal, dados abertos do CNPJ {mes}. Negócios de MEI, sócios, telefones e e-mails da Receita não entram.\n')
 log('arquivos',arq,'MB',round(by/1e6,1),'maiores',sorted(big)[-5:],round(time.time()-t0),'s')
 if '41_PR' in UFS:

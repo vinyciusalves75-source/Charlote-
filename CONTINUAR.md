@@ -23,3 +23,9 @@ Para continuar o app de onde parou.
 
 ## O que tem nesta pasta
 `pecas/` são as partes da 2.4.4 à 2.7 e `v*.py`/`bd.sh` o jeito como foram juntadas (dependem de arquivos antigos; servem de consulta). `testes/` são as provas no navegador. `nomes/` monta a lista de lugares.
+
+## 2.7 entregue em 30/12/2026
+- App: branch `apk-android`, commit a1cfe57a, versionCode 270, 145 de 145 testes no Android 13 e no 15.
+- Decisões do dono: marcar com câmera ou manual (opção 2, dois botões ao lado do ✕); volta à scooter com bolinhas vermelhas no nosso mapa; achou a scooter só por voz; botão de conversa rosa com riscos; caminho mais seguro sempre em primeiro; contramão desligada de fábrica.
+- Nomes: branch `nomes`, 16.987.970 lugares; prova com 98 lugares sorteados no país: 96 em primeiro.
+- A fazer: atualizar `nomes` todo mês; texto de privacidade para câmera e voz; licenças comerciais; loja.

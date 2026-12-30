@@ -60,7 +60,7 @@ const step26 = (v, t, moved) => {
   if (v >= 1.6 && moved) { hot++; coldAt = 0; if (hot >= 3 && !riding) { riding = true; const l = wait26.filter((x) => t - x[4] < 2e4); wait26 = []; for (const x of l) move0(x[0], x[1], x[2], x[3]); } }
   else if (v < 0.8) { hot = 0; coldAt = coldAt || t; if (riding && t - coldAt > 3e4) riding = false; if (!riding) wait26 = []; }
 };
-const move0 = addMove; addMove = (m, v, c, dt) => { if (!force26 && riding && coldAt && (fixAt || Date.now()) - coldAt > 4000) return; /* parou no semáforo: o tremor do GPS não vira km */ if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
+const move0 = addMove; addMove = (m, v, c, dt) => { if (!force26 && riding && coldAt) { if ((fixAt || Date.now()) > coldAt) return; m = Math.min(m, 12); } /* parou: o tremor do GPS não vira km */ if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
 { const f = trackPoint; trackPoint = (now, d, dt, ms, fresh, c, draw = true) => {
   const t = fixAt || Date.now(), before2 = riding; if (!force26) step26(ms || 0, t, d > 0 || fresh);
   if (riding && !before2 && !T.pts.length) fresh = true;
