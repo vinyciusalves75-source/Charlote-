@@ -1,4 +1,1 @@
-duracao.onnx
-texto.onnx
-som.onnx
-voz.onnx
+*.onnx

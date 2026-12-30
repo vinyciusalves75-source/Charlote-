@@ -348,7 +348,7 @@ public class MainActivity extends Activity {
     }
     /** A voz da Charlote, feita no celular. agora = é para falar já; senão, só adianta. */
     @JavascriptInterface public void ninaStart() { nina.start(); }
-    @JavascriptInterface public void ninaSay(int id, String t, float speed, int steps, boolean later) { if (t != null && t.length() < 700) nina.say(id, t, speed, Math.max(2, Math.min(12, steps)), later); }
+    @JavascriptInterface public void ninaSay(int id, String t, float speed, int steps, boolean later) { if (t != null && t.length() < 1600) nina.say(id, t, speed, Math.max(2, Math.min(12, steps)), later); }
     @JavascriptInterface public void ninaForget() { nina.forget(); }
     /** Voz nítida: o celular escreve a frase num arquivo, a Clara trata o som e só então ele toca. Se algo falhar, fala direto. */
     private MediaPlayer clip; private boolean started; private File raw() { return new File(getCacheDir(), "fala.wav"); }
