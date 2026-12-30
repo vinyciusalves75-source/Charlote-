@@ -30,7 +30,8 @@ class Fone {
     am.registerAudioDeviceCallback(plug, ui);
   }
   private void changed() { ui.removeCallbacks(tell); ui.postDelayed(tell, 700); }
-  private final Runnable tell = () -> { out.event("fone", org.json.JSONObject.quote(name())); claim(); };
+  private final Runnable tell = this::told;
+  private void told() { out.event("fone", org.json.JSONObject.quote(name())); claim(); }
 
   /** Microfone Bluetooth: comum (7) ou de baixa energia (26). Fone com fio ou USB o Android já usa sozinho. */
   private AudioDeviceInfo mic() {
