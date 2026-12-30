@@ -3132,7 +3132,7 @@ $('ai').addEventListener('close', () => { endTalk(); dropRec(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { dropRec(); if (LV && LV.state === 'hear' && LV.stop) LV.stop(); } });
 
 // ===== Atualizações =====
-const VERSION = NAT ? NAT.version() : '1.32';
+const VERSION = NAT ? NAT.version() : '1.33';
 const NOTES = ['Busca mostra os lugares da sua cidade e região', 'Muito mais oficinas, com telefone e filtro de elétricas', 'Rota sem rodovia ou pela rodovia, você escolhe', 'Navegação com a Charlote guiando por voz', 'Cálculo da bateria antes e durante o caminho', 'Semáforos, radares e interdições no mapa'];
 $('ver-row').textContent = $('corp-v').textContent = 'Versão ' + VERSION;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
@@ -3982,7 +3982,8 @@ let frame2 = '';
 const EYE = SV('<circle cx="32" cy="32" r="16"/><path d="M32 5v11M32 48v11M5 32h11M48 32h11"/><circle cx="32" cy="32" r="5" fill="#fff" stroke="none"/>', '#fff', 5.5), WHOLE = SV('<circle cx="15" cy="49" r="7"/><circle cx="49" cy="15" r="7"/><path d="M22 49h15q9 0 9-9 0-8-9-8H27q-9 0-9-8.500 0-8.500 9-8.500h15"/>', '#fff', 5.5);
 const hasLine = () => !!(N && N.r) || T.pts.length > 1;
 function seeRoute() {
-  const pts = N && N.r ? N.r.shape.slice(N.on ? N.seg : 0) : T.pts.map((p) => [p[0], p[1]]); if (pts.length < 2 || !map) return;
+  const pts = N && N.r ? N.r.shape.slice(N.on ? N.seg : 0) : T.pts.map((p) => [p[0], p[1]]); if (!map) return;
+  if (pts.length < 2) { bubbleSay(N ? 'Ainda estou traçando a rota.' : 'Escolha um destino, que eu mostro a rota inteira aqui.', 6000); paintNav(); return; }
   frame2 = 'rota'; freeTo = 0; const [t, b] = freeArea(), me = prev && N && N.on ? [[prev.lat, prev.lng]] : [];
   map.fitBounds([...me, ...pts], { paddingTopLeft: [84, t + 34], paddingBottomRight: [84, b + 30], maxZoom: 17, animate: false }); paintNav();
 }
@@ -4003,7 +4004,7 @@ function paintNav() {
   let h = '';
   const speedo = '<div class="sp"><b>' + Math.round((speedNow > 0.5 ? speedNow : 0) * 3.6) + '</b><small>km/h</small></div>', warnB = '<button type="button" class="al" data-a="avisar" aria-label="Avisar um perigo">' + WARN + '</button>';
   const talk = note2 ? '<div class="say" role="status"><img src="charlote-pin.png" alt=""><div>' + esc(note2) + '</div></div>' : '<span></span>';
-  const eyes = [hasLine() ? '<button type="button" class="ey" data-a="rota" aria-label="Ver a rota inteira" aria-pressed="' + (frame2 === 'rota') + '">' + WHOLE + '</button>' : '', '<button type="button" class="ey" data-a="eu" aria-label="Voltar para onde a scooter está" aria-pressed="' + (frame2 === '' && !!N && N.on) + '">' + EYE + '</button>'];
+  const eyes = [true ? '<button type="button" class="ey" data-a="rota" aria-label="Ver a rota inteira" aria-pressed="' + (frame2 === 'rota') + '">' + WHOLE + '</button>' : '', '<button type="button" class="ey" data-a="eu" aria-label="Voltar para onde a scooter está" aria-pressed="' + (frame2 === '' && !!N && N.on) + '">' + EYE + '</button>'];
   const mid = (al = true) => '<div class="mid"><div class="lt">' + (al ? warnB : '') + speedo + '</div>' + talk + '<div class="rt">' + eyes.join('') + '</div></div>', p = batNow();
   if (sheet === 'avisar') h = '<div class="low"><div class="sh"><div class="rw" style="padding:12px 0 0"><div><b>O que você viu?</b><small>Toque uma vez, de preferência parado</small></div><button type="button" class="btn g" style="flex:none;width:52px" data-a="fecha" aria-label="Fechar">✕</button></div><div class="rep">' + REPORTS.map((k) => '<button type="button" data-r="' + k + '"><i style="background:' + KINDS[k][0] + '">' + KINDS[k][1] + '</i>' + KINDS[k][2] + '</button>').join('') + '</div><div class="wa gd" style="margin:0"><img src="charlote-pin.png" alt=""><span>Marca o lugar onde você está. Sem confirmação, o aviso some sozinho.</span></div></div></div>';
   else if (!N) h = '<div class="chips">' + [['sem', 'sem', 'Semáforos'], ['rad', 'rad', 'Radares'], ['avi', 'fechada', 'Interdições e perigos']].map((c) => '<button type="button" data-l="' + c[0] + '" aria-pressed="' + layers[c[0]] + '">' + KINDS[c[1]][1] + c[2] + '</button>').join('') + '</div><div class="low">' + mid() + '<div data-a="destino">' + odCard('') + '</div></div>';
