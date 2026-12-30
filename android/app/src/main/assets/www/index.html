@@ -3678,7 +3678,7 @@ function plan(t, cost) {
     const w = moveOf(m); if (w) man.push({ at: cum[m.begin_shape_index], ...w });
   }
   const last = leg.maneuvers.at(-1);
-  return { shape, cum, m: total2, s: cost === 'bicycle' || cost === 'motorcycle' ? secs : t.summary.time, cost, hw: roadM > 250 ? roadM : 0, eq, legs, man, foot, side: last.type === 5 ? 'direita' : last.type === 6 ? 'esquerda' : '', alerts: [] };
+  return { shape, enc: leg.shape, cum, m: total2, s: cost === 'bicycle' || cost === 'motorcycle' ? secs : t.summary.time, cost, hw: roadM > 250 ? roadM : 0, eq, legs, man, foot, side: last.type === 5 ? 'direita' : last.type === 6 ? 'esquerda' : '', alerts: [] };
 }
 const left2 = (r, pos, k) => r.legs.reduce((a, l) => a + (pos <= l.a ? l[k] : pos >= l.b ? 0 : l[k] * (l.b - pos) / (l.b - l.a || 1)), 0);
 // ponto da rota mais perto de uma posição
@@ -3833,7 +3833,7 @@ async function reroute(o = {}) {
   const me = N; N.redo = true; calc = Date.now(); N.tries = (N.tries || 0) + 1;
   if (N.tries === 1 || Date.now() - (N.redoSaid || 0) > 60000) { N.redoSaid = Date.now(); navSay('Recalculando o caminho.'); }
   try {
-    const h = N.head, l = await getRoutes({ lat: prev.lat, lng: prev.lng }, me.to, { mode: me.mode, one: true, cost: me.r.cost, hw: !!me.r.hw, avoid: me.avoid, ...(h === undefined ? {} : { heading: h }) });
+    const h = N.head, l = await getRoutes({ lat: prev.lat, lng: prev.lng }, me.to, { mode: me.mode, one: me.r.cost !== 'bicycle', cost: me.r.cost, hw: !!me.r.hw, avoid: me.avoid, ...(h === undefined ? {} : { heading: h }) });
     if (N === me && l[0]) { Object.assign(me, { r: l[0], list: l, k: 0, pos: 0, seg: 0, off: 0, said: new Set() }); putAlerts(me.r); auditNow(me); const f = nextMan(0); if (f && f.at < 330) { me.said.add(f.at + ':m'); navSay(cue(f, f.at < 50 ? null : f.at)); } preCue(f); drawNav(); }
   } catch (e) {}
   if (N === me) { N.redo = false; paintNav(); }
@@ -3860,9 +3860,27 @@ function roadsOn(p, head) {
   if (b) return b.w.ow && (b.w.ow > 0 ? b.f > 150 : b.f < 30) && !L.some((y) => y.w !== b.w && (!y.w.ow || (y.w.ow > 0 ? y.f < 90 : y.f > 90))) ? 'contra' : b.w.dirt ? 'terra' : 'rua';
   const o = roadsAt(p, head, OTHER).find((y) => y.d < 10); return o && o.w.hw === 'service' && !o.w.shut && !o.w.dirt ? 'rua' : 'fora';
 }
+const PLAIN = /^(road|ramp|turn_channel|living_street|service_road|alley|parking_aisle|drive_through|culdesac)$/;
+const trace = (r, cost, attrs) => polite(SVC.rota.replace(/route$/, 'trace_attributes'), { method: 'POST', body: JSON.stringify({ encoded_polyline: r.enc, costing: cost, shape_match: 'edge_walk', filters: { attributes: attrs, action: 'include' } }) }, 9000);
+let ovSlow = 0;
+async function auditRoute(r) {
+  let known = false, legal = null;
+  try {
+    const d = await trace(r, 'bicycle', ['edge.use', 'edge.surface', 'edge.unpaved', 'edge.length']); let off = 0, dirt = 0, sum = 0, gate = 0;
+    for (const e of d.edges || []) { const m = e.length * 1000; sum += m; if (e.use === 'driveway') gate += m; else if (!PLAIN.test(e.use)) off += m; else if (e.unpaved || /gravel|dirt|compacted|impassable/.test(e.surface || '')) dirt += m; }
+    if (sum > r.m * 0.9) { known = true; r.off = Math.round(off + (gate > 150 ? gate : 0)); r.dirt = Math.round(dirt); }
+  } catch (e) {}
+  // o mesmo trajeto feito por carro: se passa, nenhuma rua está na contramão
+  if (known) try { await trace(r, 'auto', ['edge.length']); legal = true; } catch (e) { if (noWay(e)) legal = false; }
+  if (legal) { r.contra = 0; return; }
+  // carro não passa (contramão ou ciclovia) ou o serviço falhou: olha rua por rua no mapa
+  const off = r.off, dirt = r.dirt; if (Date.now() - ovSlow > 120000) { await auditRoutes([r]); if (r.unsure) ovSlow = Date.now(); } else r.unsure = true;
+  if (!known) return;
+  r.off = off; r.dirt = dirt; if (r.contra === undefined) { r.contra = 0; r.doubt = true; } r.unsure = false;
+}
 async function auditRoutes(list) {
   const line = (r) => { const st = Math.max(1, Math.ceil(r.shape.length / 160)); return r.shape.filter((_, i) => i % st === 0 || i === r.shape.length - 1).map((p) => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(','); };
-  let els; try { els = await Promise.race([overpass('[out:json][timeout:20];(' + list.map((r) => 'way(around:14,' + line(r) + ')["highway"];').join('') + ');out tags geom;'), nap(14000).then(() => null)]); } catch (e) { els = null; }
+  let els; try { els = await Promise.race([overpass('[out:json][timeout:20];(' + list.map((r) => 'way(around:14,' + line(r) + ')["highway"];').join('') + ');out tags geom;'), nap(9000).then(() => null)]); } catch (e) { els = null; }
   if (!els || !els.length) { for (const r of list) r.unsure = true; return list; }
   addRoads(els);
   for (const r of list) {
@@ -3877,13 +3895,20 @@ async function auditRoutes(list) {
   return list;
 }
 // confere rua por rua antes de liberar o "Iniciar": sem contramão e sem trilha. Troca de caminho se precisar
-const poor = (r) => (r.contra >= 45 ? 100000 : 0) + (r.off >= 120 ? r.off * 3 : 0) + (r.dirt || 0) * 0.5;
+const poor = (r) => (r.contra >= 45 ? 100000 : 0) + (r.off >= 120 ? r.off * 3 : 0) + (r.dirt || 0) * 0.5 + (r.doubt ? 300 : 0);
 async function auditNow(me) {
   if (!me.r || me.r.cost !== 'bicycle' || me.r.contra !== undefined || me.r.unsure || me.check) return;
   me.check = true; paintNav();
-  if (me.on) { await auditRoutes([me.r]); me.check = false; if (N === me && me.r.contra >= 45) navSay('Atenção às placas: uma rua deste caminho pode ser contramão.'); return; }
+  const calmest = async (l) => { for (const r of l) { if (r.contra === undefined && !r.unsure) await auditRoute(r); if (N !== me) return; if (r.unsure || !poor(r)) break; } };
+  if (me.on) {
+    const r0 = me.r, l = me.list.filter((x) => x.cost === 'bicycle'); await calmest(l); me.check = false; if (N !== me || me.r !== r0) return;
+    const best = l.filter((r) => r.contra !== undefined).sort((a, b) => a.s + poor(a) - b.s - poor(b))[0];
+    if (best && best !== r0) { Object.assign(me, { r: best, k: me.list.indexOf(best), pos: 0, seg: 0, off: 0, said: new Set() }); putAlerts(best); drawNav(); }
+    if (me.r.contra >= 45) navSay('Atenção às placas: uma rua deste caminho pode ser contramão.'); else if (me.r.off >= 120) navSay('Atenção: este caminho tem um trecho de trilha ou ciclovia. Veja se dá para passar.');
+    return paintNav();
+  }
   const first = me.r, calm = me.list.filter((x) => x.cost === 'bicycle');
-  for (const r of calm) { if (r.contra === undefined) await auditRoutes([r]); if (N !== me) return; if (r.contra !== undefined && !poor(r)) break; if (r.unsure) break; }
+  await calmest(calm); if (N !== me) return;
   me.check = false;
   const seen = calm.filter((r) => r.contra !== undefined), rest = calm.filter((r) => r.contra === undefined);
   seen.sort((a, b) => a.s + poor(a) - b.s - poor(b));
@@ -4139,7 +4164,7 @@ function paintNav() {
         : '<div class="bx"><div class="hd"><span>🔋 Bateria neste percurso</span><b>' + (empty ? R0(p) + '% agora' : R0(p) + '% → ' + R0(arr) + '%') + '</b></div>' + bar + '<div class="g3">' + (empty ? g('~' + R0(need) + '%', 'bad', 'precisa') + g(R0(p) + '%', '', 'você tem') + g('~' + Math.max(1, R0(need - p)) + '%', 'bad', 'falta') : g('~' + Math.max(1, R0(need)) + '%', 'am', 'vai gastar') + g('~' + R0(arr) + '%', col, 'na chegada') + g(back >= 1 ? '~' + R0(back) + '%' : 'não dá', back >= 8 ? '' : 'bad', 'se voltar')) + '</div></div>'
         + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr < 12 ? '<div class="wa">⚠️ <span>Chega com pouca bateria. Subida e peso podem gastar mais.</span></div>' : back >= 12 ? '<div class="wa gd">✅ <span>Dá para ir e voltar com folga.</span></div>' : '<div class="wa">🔌 <span>Dá para ir, mas planeje carregar antes de voltar.</span></div>');
       h = '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div>' + (N.list.length > 1 ? '<button type="button" class="alt" data-a="outra" aria-label="Ver outro caminho">' : '<div style="text-align:right">') + '<b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? (r.hw ? '⇄ pela rodovia' : '⇄ caminho ' + (N.k + 1) + ' de ' + N.list.length) : esc((N.to.addr || '').slice(0, 40))) + '</small>' + (N.list.length > 1 ? '</button>' : '</div>') + '</div>'
-        + (r.hw ? '<div class="wa">🛣️ <span>' + (N.list.some((x) => !x.hw) ? 'Só em caso de urgência: ' : 'Não achei caminho sem rodovia. ') + num(r.hw / 1000, 1) + ' km ' + (N.list.some((x) => !x.hw) ? 'pela rodovia' : 'são nela') + '. Confira se a sua scooter pode circular.' + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>' + (N.k ? 'Outro caminho' : 'Melhor caminho') + ' sem rodovia. ' + (r.contra === undefined ? 'Siga sempre as placas e confira o piso.' : r.contra >= 45 ? 'Atenção: uma rua daqui pode ser contramão. Siga as placas.' : r.off >= 120 ? 'Atenção: ' + farT(r.off) + ' por trilha ou ciclovia. Veja se dá para passar.' : r.dirt >= 150 ? 'Tem ' + farT(r.dirt) + ' de estrada de terra.' : 'Só por ruas e estradas comuns. Siga as placas.') + '</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
+        + (r.hw ? '<div class="wa">🛣️ <span>' + (N.list.some((x) => !x.hw) ? 'Só em caso de urgência: ' : 'Não achei caminho sem rodovia. ') + num(r.hw / 1000, 1) + ' km ' + (N.list.some((x) => !x.hw) ? 'pela rodovia' : 'são nela') + '. Confira se a sua scooter pode circular.' + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>' + (N.k ? 'Outro caminho' : 'Melhor caminho') + ' sem rodovia. ' + (r.contra === undefined ? 'Siga sempre as placas e confira o piso.' : r.contra >= 45 ? 'Atenção: uma rua daqui pode ser contramão. Siga as placas.' : r.off >= 120 ? 'Atenção: ' + farT(r.off) + ' por trilha, ciclovia ou passagem particular. Veja se dá para passar.' : r.dirt >= 150 ? 'Tem ' + farT(r.dirt) + ' de estrada de terra.' + (r.doubt ? ' Siga sempre as placas.' : '') : r.doubt ? 'Siga as placas: não deu para confirmar a mão de todas as ruas.' : 'Só por ruas e estradas comuns. Siga as placas.') + '</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
         + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar"' + (N.check && !r.hw ? ' disabled' : '') + '>' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : N.check ? 'Conferindo as ruas…' : '▶ Iniciar') + '</button>')
         + '</div><p class="cr">Confira a sinalização: ela vale mais que o mapa. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div></div>';
     } else {
