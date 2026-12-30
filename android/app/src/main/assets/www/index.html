@@ -586,6 +586,8 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 #ai #ai-form{background:#191b27;border:1px solid #ffffff1a;box-shadow:none}#ai #ai-form:focus-within{border-color:#ff2d6f80;box-shadow:none}
 .add27{display:flex;gap:12px;align-items:center;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:18px;background:#ff2d6f1f;border:1.5px dashed #ff4f8b99;box-shadow:none;color:#fff;text-align:left;min-height:60px}.add27 em{font-style:normal;font-size:24px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ff2d6f;flex:none}.add27 b,.add27 small{display:block}.add27 b{font-size:15.5px}.add27 small{font-weight:400;font-size:13px;color:#ffc2d6;margin-top:1px}
 .fl27{display:block;font-size:13.5px;color:#b6c2d9;margin-top:12px}.fl27 input{display:block;width:100%;box-sizing:border-box;margin:5px 0 0;min-height:50px;padding:0 14px;border-radius:15px;border:1px solid #ffffff26;background:#ffffff0d;color:#fff;font-size:16px}.p27 .er27{color:#fda4af;margin-top:10px}
+.fl27a{animation:fla27 1s linear infinite}@keyframes fla27{to{stroke-dashoffset:-21.1}}.fl27b{animation:flb27 1.1s linear infinite}@keyframes flb27{to{stroke-dashoffset:-26}}.sv27{position:absolute;width:7px;height:7px;border-top:3px solid #fff;border-right:3px solid #fff;box-sizing:content-box}.sv27{rotate:45deg}
+@media(prefers-reduced-motion:reduce){.fl27a,.fl27b{animation:none}}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -3883,7 +3885,7 @@ function beginNav() {
   Object.assign(N, { on: true, b0: batNow(), t0: Date.now(), d0: T.d, pos: 0, seg: 0, off: 0, said: new Set(), done: false });
   if (NAT && NAT.nav) NAT.nav(true);
   keepAwake(); freeTo = 0; frame2 = '';
-  const f = nextMan(0), t = N.r.m > 950 ? (farS(N.r.m)[0] === '1' && / quilômetro$/.test(farS(N.r.m)) ? 'É ' : 'São ') + farS(N.r.m) + ' até ' + N.to.name + '. ' : 'Vamos até ' + N.to.name + '. ';
+  const f = nextMan(0), t = N.r.m > 950 ? (farS(N.r.m)[0] === '1' && / quilômetro$/.test(farS(N.r.m)) ? 'É ' : 'São ') + farS(N.r.m) + ' até ' + N.to.name.replace(/^Sua scooter$/, 'a sua scooter') + '. ' : 'Vamos até ' + N.to.name.replace(/^Sua scooter$/, 'a sua scooter') + '. ';
   if (N.r.hw) bubbleSay('Este caminho passa por rodovia.');
   navSay((N.safe && N.r === N.safe ? 'Escolhi o caminho mais seguro. ' : N.blind ? 'Não consegui conferir todas as ruas. Vá com calma e siga as placas. ' : '') + t + (N.r.hw ? 'Atenção: este caminho passa por rodovia. ' + brTxt() + ' ' : '') + (f && f.at < 60 ? cap(f.pt) + '.' : 'Siga em frente' + (f ? ' por ' + farS(f.at) : '') + '.')); if (f && f.at < 330) N.said.add(f.at + ':m');
   preCue(f); paintNav(); drawNav(true);
@@ -4165,7 +4167,7 @@ function drawNav(fit) {
   if (N && N.r) {
     const r = N.r, cut2 = N.on ? [onRoute(r, prev.lat, prev.lng, Math.max(0, N.seg - 3)).p, ...r.shape.slice(N.seg + 1)] : r.shape;
     if (!N.on) for (const x of N.list) if (x !== r) L2.polyline(x.shape, { color: '#64748b', weight: 7, opacity: 0.75, interactive: false }).addTo(navLines);
-    if (!N.done) { L2.polyline(cut2, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(cut2, { color: N.alt ? '#ef4444' : '#2f6bff', weight: 8, dashArray: N.alt ? '4 13' : null, interactive: false }).addTo(navLines); }
+    if (!N.done && r.foot && window.listra27) listra27(L2, cut2, navLines); else if (!N.done) { L2.polyline(cut2, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(cut2, { color: N.alt ? '#ef4444' : '#2f6bff', weight: 8, dashArray: N.alt ? '4 13' : null, interactive: false }).addTo(navLines); }
     if (N.alt) { L2.polyline(N.alt.r.shape, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(N.alt.r.shape, { color: '#22c55e', weight: 8, interactive: false }).addTo(navLines); }
     L2.marker([N.to.lat, N.to.lng], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: '<div class="mk flag"><b style="background:#e11d48"><span>' + (N.to.ic || '🏁') + '</span></b></div>' }) }).addTo(navLines);
   }
@@ -4222,7 +4224,7 @@ function paintNav() {
   else if (!N) h = '<div class="chips">' + [['sem', 'sem', 'Semáforos'], ['rad', 'rad', 'Radares'], ['avi', 'fechada', 'Interdições e perigos']].map((c) => '<button type="button" data-l="' + c[0] + '" aria-pressed="' + layers[c[0]] + '">' + KINDS[c[1]][1] + c[2] + '</button>').join('') + '</div><div class="low">' + mid() + '<div data-a="destino">' + odCard('') + '</div></div>';
   else if (N.state === 'busca') h = '<div class="low"><div class="sh">' + odCard(N.to.name) + '<div class="wa gd"><img src="charlote-pin.png" alt=""><span>Traçando o melhor caminho para a sua scooter...</span></div><button type="button" class="btn g" style="width:100%" data-a="sair">Cancelar</button></div></div>';
   else if (N.state === 'erro') h = '<div class="low"><div class="sh">' + odCard(N.to.name) + '<div class="wa">⚠️ <span>' + esc(N.err) + '</span></div><div class="rw"><button type="button" class="btn g" data-a="sair">Fechar</button><button type="button" class="btn w" data-a="denovo">Tentar de novo</button></div></div></div>';
-  else if (N.done) h = '<div class="top k"><div style="font-size:44px">🏁</div><div><b style="font-size:25px">Você chegou!</b><span>' + esc(N.to.name) + '</span></div></div><div class="low">' + mid(false) + '<div class="sh" style="padding-top:14px"><div class="rw"><div><b>' + num((T.d >= N.d0 ? T.d - N.d0 : T.d) / 1000, 1) + ' km</b><small>percorridos</small></div><div><b>' + Math.max(1, Math.round((Date.now() - N.t0) / 60000)) + ' min</b><small>de caminho</small></div>' + (N.b0 !== null && p !== null && !N.mode ? '<div><b>~' + Math.max(0, Math.round(N.b0 - p)) + '%</b><small>de bateria</small></div>' : '') + '</div><div class="rw" style="margin-top:12px">' + (N.mode ? '' : '<button type="button" class="btn" data-a="salvar">📍 Salvar local</button>') + '<button type="button" class="btn g" data-a="sair">Concluir</button></div></div></div>';
+  else if (N.done) h = '<div class="top k"><div style="font-size:44px">🏁</div><div><b style="font-size:25px">' + (N.to.name === 'Sua scooter' ? 'Achamos!' : 'Você chegou!') + '</b><span>' + esc(N.to.name) + '</span></div></div><div class="low">' + mid(false) + '<div class="sh" style="padding-top:14px"><div class="rw"><div><b>' + num((T.d >= N.d0 ? T.d - N.d0 : T.d) / 1000, 1) + ' km</b><small>percorridos</small></div><div><b>' + Math.max(1, Math.round((Date.now() - N.t0) / 60000)) + ' min</b><small>de caminho</small></div>' + (N.b0 !== null && p !== null && !N.mode ? '<div><b>~' + Math.max(0, Math.round(N.b0 - p)) + '%</b><small>de bateria</small></div>' : '') + '</div><div class="rw" style="margin-top:12px">' + (N.mode ? '' : '<button type="button" class="btn" data-a="salvar">📍 Salvar local</button>') + '<button type="button" class="btn g" data-a="sair">Concluir</button></div></div></div>';
   else {
     const r = N.r, need = useOf(N.on ? left2(r, N.pos, 'e') : r.eq, p), arr = p === null ? null : p - need, eta = new Date(Date.now() + (N.on ? left2(r, N.pos, 's') : r.s) * 1000), hh = hm(+eta), mn = Math.max(1, Math.round((N.on ? left2(r, N.pos, 's') : r.s) / 60)), minT = mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min';
     const g = (a, c, t) => '<div><b class="' + c + '">' + a + '</b><small>' + t + '</small></div>', R0 = Math.round, stripe = (c1, c2) => 'repeating-linear-gradient(120deg,' + c1 + ' 0 6px,' + c2 + ' 6px 11px)';
@@ -4241,7 +4243,7 @@ function paintNav() {
       const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)]), big = al && al.k !== 'sem' && al.k !== 'lom' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
       h = N.redo ? '<div class="top">' + arrow('uturn') + '<div><b style="font-size:24px">Recalculando...</b><span>Siga com atenção</span></div></div>'
         : big ? '<div class="top ' + (big.k === 'rad' ? 'p' : 'y') + '"><div class="ic">' + KINDS[big.k][1] + '</div><div><b>' + farT(Math.max(10, big.at - N.pos)) + '</b><span>' + (big.k === 'rad' ? 'Radar' + (big.max ? ' · limite ' + big.max + ' km/h' : ' à frente') : KINDS[big.k][3].split('.')[0]) + '</span></div></div>'
-        : '<div class="top">' + (m ? arrow(m.ic) : '<div style="font-size:40px">🏁</div>') + '<div><b>' + farT(dm) + '</b><span>' + esc(m ? cap(m.pt) : 'até ' + N.to.name) + '</span></div></div>';
+        : '<div class="top">' + (m ? arrow(m.ic) : '<div style="font-size:40px">🏁</div>') + '<div><b>' + farT(dm) + '</b><span>' + esc(m ? cap(m.pt) : 'até ' + N.to.name.replace(/^Sua scooter$/, 'a sua scooter')) + '</span></div></div>';
       h += '<div class="nx">' + (big && m && !N.alt ? '<span>' + arrow(m.ic, '#93c5fd', 8) + farT(dm) + '</span>' : al && (al.k === 'sem' || al.k === 'lom') ? '<span>' + KINDS[al.k][1] + ' ' + KINDS[al.k][2] + ' em ' + farT(al.at - N.pos) + '</span>' : x && x.at - m.at < 600 ? '<span>Depois ' + arrow(x.ic, '#93c5fd', 8) + ' ' + esc(x.pt.split(/ (?:na|no|em) /)[0]) + '</span>' : '') + '<button type="button" data-a="voz" aria-label="' + (navMute ? 'Ligar' : 'Desligar') + ' voz">' + (navMute ? '🔇' : '🔊') + '</button><button type="button" style="margin-left:0" data-a="menor" aria-label="Voltar à tela inicial">⌄</button></div>';
       const bottom = N.alt ? '<div class="sh"><div class="rw" style="padding:12px 0"><div><b style="font-size:19px">Seguir pelo desvio?</b><small>+' + N.alt.min + ' min · +' + num(N.alt.km, 1) + ' km' + (p === null ? '' : ' · ~' + Math.max(0, R0(N.alt.bat)) + '% de bateria a mais') + '</small></div></div><div class="rw"><button type="button" class="btn g" data-a="manter">Manter</button><button type="button" class="btn w" data-a="desvio">↪ Seguir desvio</button></div></div>'
         : '<div class="sh">' + (p === null || N.mode ? '<div style="height:10px"></div>' : '<div class="bx"><div class="hd"><span>🔋 Bateria ao vivo</span><b>agora ' + R0(p) + '%</b></div>' + bar + '<div class="g3">' + g(Math.max(0, R0((N.b0 === null ? p : N.b0) - p)) + '%', '', 'já gastou') + g('~' + Math.max(1, R0(need)) + '%', 'am', 'falta gastar') + g(arr < 1 ? 'não dá' : '~' + R0(arr) + '%', col, 'na chegada') + '</div></div>') + '<div class="rw"><div><b>' + hh + '</b><small>chegada</small></div><div><b>' + minT + '</b><small>faltam</small></div><div><b>' + num((r.m - N.pos) / 1000, 1) + ' km</b><small>faltam</small></div><button type="button" class="btn r" data-a="sair">Sair</button></div></div>';
@@ -4260,7 +4262,7 @@ nv.onclick = async (e) => {
   if (a === 'destino') openDest(); else if (a === 'rota') return seeRoute(); else if (a === 'eu') return seeMe(); else if (a === 'avisar') sheet = 'avisar'; else if (a === 'fecha') sheet = '';
   else if (a === 'sair') { endNav(); return; } else if (a === 'iniciar') { beginNav(); return; } else if (a === 'denovo') { startRoute(N.to, { mode: N.mode }); return; }
   else if (a === 'outra') { const me = N; N.k = (N.k + 1) % N.list.length; N.r = N.list[N.k]; if (!N.r.pts) putAlerts(N.r); auditNow(me); drawNav(true); }
-  else if (a === 'swap') { const me = N; if (!me.rev) { me.ida = [me.list, me.r, me.k]; me.state = 'busca'; paintNav(); try { me.volta = me.volta || await getRoutes(me.to, me.from, { one: true, cost: me.r.cost, hw: !!me.r.hw }); if (N !== me) return; Object.assign(me, { list: me.volta, r: me.volta[0], k: 0, rev: true }); } catch (x) {} me.state = 'pronta'; if (me.rev) auditNow(me); } else { Object.assign(me, { list: me.ida[0], r: me.ida[1], k: me.ida[2], rev: false }); } drawNav(true); }
+  else if (a === 'swap') { const me = N; if (!me.rev) { me.ida = [me.list, me.r, me.k, me.safe, me.blind]; me.check = false; me.safe = null; me.blind = false; me.state = 'busca'; paintNav(); try { me.volta = me.volta || await getRoutes(me.to, me.from, { one: true, cost: me.r.cost, hw: !!me.r.hw }); if (N !== me) return; Object.assign(me, { list: me.volta, r: me.volta[0], k: 0, rev: true }); } catch (x) {} me.state = 'pronta'; if (me.rev) auditNow(me); } else { Object.assign(me, { list: me.ida[0], r: me.ida[1], k: me.ida[2], safe: me.ida[3], blind: me.ida[4], rev: false, check: false }); if (!me.rkI) auditNow(me); } drawNav(true); }
   else if (a === 'bateria') openBatt(); else if (a === 'recarga') { endNav(); openDest(); charging(); return; }
   else if (a === 'salvar') { endNav(); savePark(false); fullMap(false); go('park'); return; }
   else if (a === 'menor') fullMap(false); else if (a === 'voz') { navMute = !navMute; write('scooters-navmute', navMute); if (navMute) hush(); }
@@ -5553,7 +5555,7 @@ let bub27 = null, bubKey = '', tap27 = null;
 function bubbles27() {
   if (!map || !window.L_) return; const at = prev || (typeof spot26 === 'function' ? spot26() : null), z = map.getZoom(); let a = tap27 && Date.now() < tap27.till ? tap27.a : null;
   if (!a && isFull() && layers.avi && at) { const on = N && N.on && N.r && !N.done; a = on ? N.r.alerts.filter((x) => REPORTS.includes(x.k) && x.at - N.pos > -15 && x.at - N.pos < 600)[0] : people().map((x) => ({ x, d: M([x.la, x.lo], [at.lat, at.lng]) })).filter((y) => y.d < 350).sort((p, q) => p.d - q.d).map((y) => y.x)[0]; }
-  if (a && still27 && still27.id === a.id) a = null;
+  if (a && ((still27 && still27.id === a.id) || (N && N.mode === 'pedestrian'))) a = null;
   const key = a && isFull() && z >= 14 && !PK ? a.id + ago27(a) + sure27(a) : ''; if (key === bubKey) return; bubKey = key; if (bub27) { bub27.remove(); bub27 = null; } if (!key) return;
   const w = text27(a); bub27 = window.L_.marker([a.la, a.lo], { interactive: false, zIndexOffset: 900, icon: window.L_.divIcon({ className: '', iconSize: [0, 0], html: '<div class="av27" style="--c:' + KINDS[a.k][0] + '"><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small><u class="' + (a.f || a.ok > 1 ? 'g' : '') + '">' + esc(sure27(a)) + '</u></div>' }) }).addTo(map);
 }
@@ -5756,7 +5758,7 @@ async function rank27(me) {
     // tem que sobrar pelo menos uma outra escolha já conferida
     { const o = all.slice(1); if (live() && !o.some((r) => !r.hw && (r.cost !== 'bicycle' || r.contra !== undefined))) { const b = o.find((r) => r.cost === 'bicycle' && r.contra === undefined); if (b) await auditRoute(b); } }
   })().catch(() => {});
-  await Promise.race([work, nap(20000)]); done = true; if (!live()) { if (N === me) me.check = false; return; }
+  await Promise.race([work, nap(20000)]); done = true; if (!live()) { if (me[key] === 1) me[key] = 0; if (N === me && (me.on || (me.rev ? 'rkV' : 'rkI') === key)) me.check = false; return; }
   all.sort((a, b) => risk27(a) - risk27(b)); const top = all[0], sure = !!(top.sf && !(top.contra >= 45) && !top.hw && !(top.cost === 'bicycle' && top.contra === undefined));
   // as outras escolhas: a mais rápida e as de sempre, sem rua na contramão; rodovia por último
   const rest = all.slice(1).filter((r) => !(r.contra >= 45) && !(r.cost === 'bicycle' && (r.contra === undefined || r.off >= 120 || (r.sf && r.sf.off >= 120)))), ok1 = rest.filter((r) => !r.hw).sort((a, b) => !!b.mine - !!a.mine || a.s - b.s).slice(0, 3), br = rest.filter((r) => r.hw).sort((a, b) => a.hw - b.hw).slice(0, 1);
@@ -5858,6 +5860,56 @@ add27.addEventListener('click', async (e) => {
   return { text: 'Aprendi! ' + nm + ' fica em ' + g.name + '. Quer ir até lá? Toque no cartão.', el: placeCards([x]), pick: true }; }; }
 Object.assign(ROT, { names27, openAdd, save27, mineL });
 }
+
+// ===== estacionar: tudo no nosso mapa, com a listra vermelha até a scooter =====
+{
+const far27 = (a, b) => M([a.lat, a.lng], [b.lat, b.lng]);
+// sem internet ou bem pertinho: linha reta até ela, melhor que nada
+const straight27 = (from, to) => { const shape = [[from.lat, from.lng], [to.lat, to.lng]], m = Math.max(1, far27(from, to)); return { shape, enc: null, cum: [0, m], m, s: m / 1.2, cost: 'pedestrian', hw: 0, eq: 0, legs: [{ a: 0, b: m, s: m / 1.2, e: 0 }], man: [], foot: true, side: '', alerts: [], straight: true }; };
+{ const f = getRoutes; getRoutes = async (from, to, o = {}) => { if (o.mode !== 'pedestrian') return f(from, to, o); if (far27(from, to) < 35) return [straight27(from, to)]; try { const l = await f(from, to, o); return l.length && l[0].m < far27(from, to) * 6 + 400 ? l : [straight27(from, to)]; } catch (e) { return [straight27(from, to)]; } }; }
+const style27 = () => read('scooters-listra') || 'pontos';
+window.listra27 = (L2, pts, lay) => {
+  const s = style27(), ln = (c, w, o = {}) => L2.polyline(pts, { color: c, weight: w, interactive: false, lineJoin: 'round', ...o }).addTo(lay);
+  if (s === 'pontos') { ln('#fff', 15, { dashArray: '0.1 21', lineCap: 'round' }); ln('#ff1f3d', 10.5, { dashArray: '0.1 21', lineCap: 'round', className: 'fl27a' }); }
+  else if (s === 'setas') { ln('#fff', 17); ln('#f0142f', 12); const z = map.getZoom(), P = pts.map((p) => map.project(p, z)); let left = 22; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], d = a.distanceTo(b); while (left <= d) { const t = left / d; L2.marker(map.unproject(L2.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), z), { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: '<i class="sv27" style="transform:translate(-50%,-50%) rotate(' + Math.round(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI) + 'deg)"></i>' }) }).addTo(lay); left += 34; } left -= d; } }
+  else { ln('#7f0a1c', 17); ln('#fff', 12.5); ln('#f0142f', 12.5, { dashArray: '15 11', lineCap: 'butt', className: 'fl27b' }); }
+  const e = N.r.shape.at(-1), to = [N.to.lat, N.to.lng]; if (M(e, to) > 7) L2.polyline([e, to], { color: '#f0142f', weight: 5, dashArray: '2 9', lineCap: 'round', interactive: false }).addTo(lay);
+};
+const parkAt = () => { const [lat, lng] = track.park.q.split(',').map(Number); return { name: 'Sua scooter', addr: 'Estacionada · ' + String(track.park.when || '').replace(/:\d\d$/, ''), lat, lng, ic: '🛵' }; };
+$('park-open').onclick = () => { if (track.park) startRoute(parkAt(), { mode: 'pedestrian' }); };
+$('park-walk').onclick = () => { if (track.park) startRoute(parkAt(), { mode: 'pedestrian', auto: true }); };
+// as etiquetas com posição também abrem aqui dentro
+{ const f = renderTrack; renderTrack = () => { f(); [...document.querySelectorAll('.tag')].forEach((el, i) => { const t = track.tags[i], m = t && String(t.where).match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/); if (m) el.querySelector('button').onclick = () => startRoute({ name: t.name, addr: 'Etiqueta GPS', lat: +m[1], lng: +m[2], ic: '📍' }, { mode: 'pedestrian' }); }); }; try { renderTrack(); } catch (e) {} }
+{ const z = setInterval(() => { if (!map) return; clearInterval(z); map.on('zoomend', () => { if (N && N.r && N.r.foot && style27() === 'setas') drawNav(); }); }, 1500); }
+
+// ---- achou a scooter? pergunta uma vez e confirma sozinha ----
+const isPark = () => !!(N && N.on && N.mode === 'pedestrian' && N.to.name === 'Sua scooter'); let hunt = null; const outs27 = () => (typeof au === 'object' && au && Array.isArray(au.outs) ? [...au.outs] : []); // { me, asked, no: hora do “ainda não”, outs }
+function found27(how) {
+  if (!hunt || hunt.ok) return; hunt.ok = true; const me = hunt.me; clearTimeout(hunt.t); if (track.park) { track.park.ok = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); keep(); try { renderTrack(); } catch (e) {} }
+  if (N === me) { me.done = true; if (NAT && NAT.nav) NAT.nav(false); } vibrate27([60, 60, 120]); const t = how === 'som' ? 'Conectei no som da sua scooter. Achamos!' : how === 'andou' ? 'Achamos a scooter! Bom passeio.' : 'Que bom, achamos a sua scooter!'; bubbleSay('✓ ' + t); paintNav(); drawNav(); speak(t); setTimeout(() => { if (N === me) endNav(); paintNav(); }, 7000);
+}
+const vibrate27 = (p) => { try { navigator.vibrate(p); } catch (e) {} };
+function ask27b() { // só voz, sem botão: quem ficou perto dela por alguns segundos achou
+  if (!hunt || hunt.ok || hunt.asked) return; hunt.asked = true; vibrate27(80); const me = hunt; navSay('Chegamos na sua scooter. Se ainda não achou, é só me falar.', { p: 2 });
+  clearTimeout(me.t); const see = () => { if (hunt !== me || me.ok || !me.asked || !isPark()) return; if (prev && M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) > 38) { me.asked = false; return; } if (ear && ear.busy) { me.t = setTimeout(see, 4000); return; } found27('tempo'); }; me.t = setTimeout(see, 14000);
+}
+function not27() { if (!hunt || hunt.ok) return; clearTimeout(hunt.t); hunt.asked = false; hunt.no = Date.now(); hunt.at = prev ? [prev.lat, prev.lng] : null; const d = prev ? M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) : 0; navSay('Tudo bem, continuo com você. ' + (d > 12 ? 'Ela está a uns ' + farS(d) + '. ' : 'O ponto salvo é bem aqui. ') + 'Olhe em volta: o GPS pode errar alguns metros.', { p: 2 }); }
+{ const f = arrive; arrive = (sure) => { if (!isPark()) return f(sure); if (sure === true) return hunt && found27('voz'); if (!prev || M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) > 24) return; if (hunt && !(hunt.no && (Date.now() - hunt.no < 45000))) ask27b(); }; }
+{ const f = navStep; navStep = (ms) => {
+  if (!isPark()) { if (hunt && (!N || N !== hunt.me)) hunt = null; return f(ms); } if (!hunt || hunt.me !== N) hunt = { me: N, outs: outs27() }; if (hunt.ok) return;
+  N.still = 0; f(ms); if (!prev || !N) return; const d = M([prev.lat, prev.lng], [N.to.lat, N.to.lng]);
+  if (d < 14 + Math.min(10, (acc2 || 10) / 3) && !hunt.asked && !(hunt.no && Date.now() - hunt.no < 45000)) ask27b();
+  if (ms > 3.2 && (hunt.fast = (hunt.fast || 0) + 1) > 4 && (hunt.asked || d < 90)) found27('andou'); else if (ms <= 3.2) hunt.fast = 0;
+}; }
+// o som da scooter conectou sozinho: ela está ali
+setInterval(() => { if (!hunt || hunt.ok || !isPark() || typeof au !== 'object' || !au) return; const l = outs27(); if (l.some((x) => !hunt.outs.includes(x)) && prev && M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) < 60) found27('som'); hunt.outs = l; }, 1500);
+// andando a pé não conta km nem gasta a bateria da scooter
+{ const f = addMove; addMove = (...a) => { if (N && N.on && N.mode === 'pedestrian' && !(hunt && hunt.ok)) return; return f(...a); }; }
+// por voz: “achei”, “encontrei”, “ainda não achei”
+{ const f = control; control = (n) => { if (isPark() && hunt && !hunt.ok) { if (/^\W*(nao|ainda nao|nao (achei|encontrei|to vendo|estou vendo)|cade)\b/.test(n)) { not27(); return 'Vamos procurar juntas.'; } if (/^\W*(sim|achei|encontrei|ja (achei|encontrei)|aqui esta|ta aqui|esta aqui|isso|achamos)\b/.test(n)) { setTimeout(() => found27('voz'), 50); return 'Que bom!'; } } return f(n); }; }
+{ const f = renderTrack; renderTrack = () => { f(); if (track.park && track.park.ok) $('park-info').textContent = '✓ Você encontrou a scooter às ' + track.park.ok + '. Salve de novo quando estacionar.'; }; try { renderTrack(); } catch (e) {} }
+Object.assign(ROT, { hunt: () => hunt, ask27b, found27 });
+}
 }
 
 // ===== 2.6.1: bateria que não falha e Bluetooth que confere o aparelho =====
@@ -5921,7 +5973,7 @@ const step26 = (v, t, moved) => {
   if (v >= 1.6 && moved) { hot++; coldAt = 0; if (hot >= 3 && !riding) { riding = true; const l = wait26.filter((x) => t - x[4] < 2e4); wait26 = []; for (const x of l) move0(x[0], x[1], x[2], x[3]); } }
   else if (v < 0.8) { hot = 0; coldAt = coldAt || t; if (riding && t - coldAt > 3e4) riding = false; if (!riding) wait26 = []; }
 };
-const move0 = addMove; addMove = (m, v, c, dt) => { if (!force26 && riding && coldAt && (fixAt || Date.now()) - coldAt > 4000) return; /* parou no semáforo: o tremor do GPS não vira km */ if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
+const move0 = addMove; addMove = (m, v, c, dt) => { if (!force26 && riding && coldAt) { if ((fixAt || Date.now()) > coldAt) return; m = Math.min(m, 12); } /* parou: o tremor do GPS não vira km */ if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
 { const f = trackPoint; trackPoint = (now, d, dt, ms, fresh, c, draw = true) => {
   const t = fixAt || Date.now(), before2 = riding; if (!force26) step26(ms || 0, t, d > 0 || fresh);
   if (riding && !before2 && !T.pts.length) fresh = true;
