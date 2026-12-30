@@ -20,9 +20,10 @@ jobs:
       - name: Voz da Charlote
         run: |
           V=$PWD/android/app/src/main/assets/www/voz; T=$(mktemp -d); cd $T
-          curl -sSfL --retry 4 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2 | tar xj --strip-components=1
-          cp model.int8.onnx $V/mel.onnx
-          cd $V && sha256sum -c $GITHUB_WORKSPACE/android/voz.sha256
+          curl -sSfL --retry 4 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2 | tar xj --strip-components=1
+          sha256sum -c $GITHUB_WORKSPACE/android/voz.sha256
+          pip install -q --break-system-packages onnx==1.24.0 || pip install -q onnx
+          python3 $GITHUB_WORKSPACE/android/voz.py model.onnx $V/mel.onnx && ls -la $V
       - name: Montar
         working-directory: android
         run: |

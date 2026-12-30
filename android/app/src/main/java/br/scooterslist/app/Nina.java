@@ -39,9 +39,11 @@ class Nina {
   }
   private void load() throws IOException, OrtException {
     env = OrtEnvironment.getEnvironment(); int cores = Runtime.getRuntime().availableProcessors();
+    // celular com pouca memória: usa a voz do próprio aparelho, para o aplicativo não fechar
+    android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(mi); if (mi.totalMem < 1_800_000_000L || mi.availMem < 550_000_000L) throw new IOException("memória");
     FloatBuffer v = map("mel.bin").order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer(); style = new float[v.remaining()]; v.get(style);
     try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("www/voz/sons.txt"), java.nio.charset.StandardCharsets.UTF_8))) { for (String l; (l = r.readLine()) != null; ) { int k = l.lastIndexOf(' '); if (k < 0) continue; String a = l.substring(0, k); sounds.put(a.isEmpty() ? ' ' : a.charAt(0), Integer.parseInt(l.substring(k + 1).trim())); } }
-    OrtSession.SessionOptions o = new OrtSession.SessionOptions(); o.setIntraOpNumThreads(Math.max(2, Math.min(4, cores / 2))); o.setInterOpNumThreads(1); o.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT);
+    OrtSession.SessionOptions o = new OrtSession.SessionOptions(); o.setIntraOpNumThreads(Math.max(2, Math.min(4, cores / 2))); o.setInterOpNumThreads(1); o.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT); o.setCPUArenaAllocator(false); o.addConfigEntry("session.use_device_allocator_for_initializers", "1");
     net = env.createSession(map("mel.onnx"), o);
   }
   private void loop() {
