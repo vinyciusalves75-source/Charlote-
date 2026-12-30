@@ -4078,7 +4078,7 @@ function navStep(ms) {
     if ((a.k === 'sem' || a.k === 'lom') && (Date.now() - lastSaid < 7000 || (m && Math.abs(m.at - a.at) < 60) || Date.now() - ((a.k === 'lom' ? N.lastLom : N.lastSem) || 0) < (a.k === 'lom' ? 25000 : 45000))) continue;
     if (Date.now() - lastSaid < 3500) continue;
     N.said.add(a.id); if (a.k === 'sem') N.lastSem = Date.now(); else if (a.k === 'lom') N.lastLom = Date.now();
-    if (a.k === 'fechada') offerDetour(a); else navSay(() => warnText(a, Math.max(20, a.at - N.pos)), { p: 2, key: 'av' + a.id, ttl: 9000, ok: () => N && N.r === r && a.at - N.pos > 12, hot: () => REPORTS.includes(a.k) && a.at - N.pos < 60 });
+    if (a.k === 'fechada') offerDetour(a); else navSay(() => warnText(a, Math.max(20, a.at - N.pos)), { p: 2, key: 'av' + a.id, ttl: 9000, ok: () => N && N.r === r && a.at - N.pos > 12, hot: () => !!N && N.r === r && REPORTS.includes(a.k) && a.at - N.pos < 60 });
     break;
   }
   paintNav(); drawNav();
@@ -5375,7 +5375,7 @@ const vPut = async (t, b) => { try { const c = await caches.open(VC); await c.pu
 let ahead27b = 0, aheadNo = 0;
 window.ready27 = async () => {
   if (ahead27b || !N || !N.on || N.done || !N.r || !fishOk || !wantsFish() || (!navigator.onLine && !nina27.on()) || Date.now() < aheadNo ) return; ahead27b = 1; const me = N, r = N.r;
-  try { for (const m of r.man.filter((x) => x.at > N.pos).slice(0, 3)) for (const t of [full27(m, r), cue(m, soft27(Math.min(300, m.at - Math.max(N.pos, (r.man.filter((y) => y.at < m.at).at(-1) || { at: 0 }).at) - 12)))]) { if (N !== me || N.r !== r) return; const k = clean(t), c = clips.get(k); if (c) continue; if (nina27.on()) nina27.later(k); const n = clipOf(t); if (n) try { await n.p; } catch (e) { aheadNo = Date.now() + 15000; return; } } } finally { ahead27b = 0; }
+  try { for (const m of r.man.filter((x) => x.at > me.pos).slice(0, 3)) for (const t of [full27(m, r), cue(m, soft27(Math.min(300, m.at - Math.max(me.pos, (r.man.filter((y) => y.at < m.at).at(-1) || { at: 0 }).at) - 12)))]) { if (N !== me || N.r !== r) return; const k = clean(t), c = clips.get(k); if (c) continue; if (nina27.on()) nina27.later(k); const n = clipOf(t); if (n) try { await n.p; } catch (e) { aheadNo = Date.now() + 15000; return; } } } finally { ahead27b = 0; }
 };
 setInterval(() => { if (N && N.on && !N.done) ready27(); }, 1500);
 const soft27 = (d) => (d >= 250 ? 300 : d >= 175 ? 200 : d >= 125 ? 150 : d >= 75 ? 100 : 50); // distâncias redondas: a frase já está pronta quando precisa
