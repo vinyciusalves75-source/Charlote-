@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.7"; }
+    @JavascriptInterface public String version() { return "2.7.1"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -316,20 +316,37 @@ public class MainActivity extends Activity {
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
           @Override public void onStart(String i) {}
           @Override public void onDone(String i) { speechEnd(i); }
-          @Override public void onError(String i) { speechEnd(i); }
+          @Override public void onError(String i) { again(i); }
           @Override public void onStop(String i, boolean x) { speechEnd(i); }
         });
       });
     }
+    /** A voz escolhida falhou (sem internet, por exemplo): fala a mesma frase com uma voz que está no celular. */
+    private volatile String saying = "", words = "", tongue = "pt-BR"; private volatile boolean second;
+    private void again(String id) {
+      fala.post(() -> {
+        if (tts == null || second || !id.equals(saying)) { speechEnd(id); return; }
+        second = true; Voice pick = null;
+        try { for (Voice v : tts.getVoices()) if (v.getLocale().toLanguageTag().startsWith(tongue) && !v.isNetworkConnectionRequired() && Voz.ready(v) && (pick == null || voz.hz(v.getName()) > voz.hz(pick.getName()))) pick = v; } catch (RuntimeException ignored) {}
+        if (pick != null) tts.setVoice(pick); else tts.setLanguage(Locale.forLanguageTag(tongue));
+        if (tts.speak(words, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) speechEnd(id);
+      });
+    }
+    /** O serviço de voz do celular caiu: liga de novo. */
+    @JavascriptInterface public void vozDeNovo() { fala.post(() -> { if (tts != null) { try { tts.shutdown(); } catch (RuntimeException ignored) {} tts = null; ttsOk = false; } }); ttsInit(); }
+    /** Volume, por onde o som sai e se o celular está calando tudo. */
+    @JavascriptInterface public String somEstado() { return audio.sound(); }
     @JavascriptInterface public void say(String id, String text, String lang, String voice, float pitch, float rate) {
       fala.post(() -> {
+        saying = id; words = text; tongue = lang; second = false;
+        for (int i = 0; i < 25 && !ttsOk && tts != null; i++) SystemClock.sleep(100);
         if (!ttsOk) { speechEnd(id); return; }
         tts.setLanguage(Locale.forLanguageTag(lang));
         String want = voice.endsWith("-network") && !online() ? voice.replace("-network", "-local") : voice;
         try { for (Voice v : tts.getVoices()) if (v.getName().equals(want)) tts.setVoice(v); } catch (Exception ignored) {}
         tts.setPitch(pitch); tts.setSpeechRate(rate);
         getSystemService(AudioManager.class).requestAudioFocus(focus);
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) speechEnd(id);
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) again(id);
       });
     }
     @JavascriptInterface public void notices(String json) { try { Avisos.save(MainActivity.this, json); } catch (JSONException ignored) {} }

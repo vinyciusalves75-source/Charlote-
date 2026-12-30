@@ -71,6 +71,11 @@ class Ouvido {
     try (Net net = new Net(c)) {
       Cutter cut = new Cutter(); long shown = 0; float top = 0; double loud = 0; int got = 0; ArrayDeque<Long> sent = new ArrayDeque<>();
       while (on && th == Thread.currentThread()) {
+        if (SystemClock.elapsedRealtime() < muteTill) { // ela está falando: fecha o microfone, para o celular não baixar o som dela
+          if (r.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) try { r.stop(); } catch (IllegalStateException ignored) {}
+          cut.reset(); net.reset(); SystemClock.sleep(40); continue;
+        }
+        if (r.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { try { r.startRecording(); } catch (IllegalStateException e) { fail = "mic"; break; } if (r.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { fail = "mic"; break; } }
         short[] w = new short[WIN]; int n = 0; while (n < WIN) { int k = r.read(w, n, WIN - n); if (k <= 0) { fail = "mic"; break; } n += k; }
         if (fail != null) break;
         long now = SystemClock.elapsedRealtime();

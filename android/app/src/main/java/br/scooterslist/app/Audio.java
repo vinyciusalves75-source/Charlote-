@@ -197,7 +197,7 @@ class Audio {
   /** Enquanto a Charlote fala, o som do celular sobe até um piso e depois volta. No fone o piso é menor, para não machucar o ouvido. */
   private int was = -1, put = -1; private final Handler up = new Handler(Looper.getMainLooper()); private final Runnable down = this::unlift;
   int floor(int level) {
-    int[] p = {100, 80, 60}, a = {85, 70, 50}; int[] f = level >= 2 ? p : a; boolean bt = false, ear = false;
+    int[] p = {100, 80, 60}, a = {85, 70, 50}, n = {55, 50, 40}; int[] f = level == 3 ? n : level == 2 ? p : a; boolean bt = false, ear = false;
     for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) { int t = d.getType(); if (t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_USB_HEADSET || t == 26) ear = true; else if (isBt(t)) bt = true; }
     return ear ? f[2] : bt ? f[1] : f[0];
   }
@@ -205,12 +205,21 @@ class Audio {
     up.removeCallbacks(down); up.postDelayed(down, 45000); if (level < 1) return;
     try {
       int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), cur = am.getStreamVolume(AudioManager.STREAM_MUSIC), to = Math.round(max * floor(level) / 100f);
-      if (cur == 0 || cur >= to) return; if (was < 0) was = cur; am.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); put = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+      if (cur >= to || (cur == 0 && !TrackService.nav)) return; if (was < 0) was = cur; am.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); put = am.getStreamVolume(AudioManager.STREAM_MUSIC);
     } catch (RuntimeException ignored) {}
   }
   void drop() { up.removeCallbacks(down); up.postDelayed(down, 900); }
   synchronized void unlift() { // se a pessoa mexeu no volume no meio da fala, vale o que ela escolheu
     up.removeCallbacks(down); try { if (was >= 0 && am.getStreamVolume(AudioManager.STREAM_MUSIC) == put) am.setStreamVolume(AudioManager.STREAM_MUSIC, was, 0); } catch (RuntimeException ignored) {} was = -1;
+  }
+  /** Volume, saída do som e se o "Não perturbe" total ou o mudo estão calando a voz. */
+  String sound() {
+    try {
+      JSONObject o = new JSONObject(); String out = ""; boolean quiet = am.isStreamMute(AudioManager.STREAM_MUSIC) && am.getStreamVolume(AudioManager.STREAM_MUSIC) > 0;
+      for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) if (isBt(d.getType())) out = String.valueOf(d.getProductName());
+      int f = c.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter();
+      return o.put("vol", now()).put("saida", out).put("calado", quiet || f == android.app.NotificationManager.INTERRUPTION_FILTER_NONE).put("nao", f > 1).toString();
+    } catch (JSONException | RuntimeException e) { return "{}"; }
   }
   int now() { return Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)); }
   void volume(int pct) {

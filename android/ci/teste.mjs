@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.7');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.7.1');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -182,6 +182,12 @@ try {
   { const o = await js("(async()=>{const z=(n)=>new Promise(r=>setTimeout(r,n));const v0=voice;voice=true;$('ai').close();listen();await z(3500);const a=NAT.ouvindo();await z(5000);const b=NAT.ouvindo();voice=false;await z(1800);const c=NAT.ouvindo();voice=v0;return JSON.stringify([a,b,c,NAT.recOk(),NAT.has('mic'),$('gate').hidden,!!LV,!!R])})()"), d = JSON.parse(o); ok('escuta contínua fica ligada e desliga', d[0] && d[1] && !d[2], o); }
   { const o = await js("(async()=>{NAT.volume(40);await new Promise(r=>setTimeout(r,600));const a=NAT.somAgora();NAT.firme(2);await new Promise(r=>setTimeout(r,600));const b=NAT.somAgora();NAT.firme(0);await new Promise(r=>setTimeout(r,2200));return JSON.stringify([a,b,NAT.somAgora()])})()"), d = JSON.parse(o); ok('volume sobe para falar e volta', d[1] > d[0] && d[2] === d[0], o); }
   { await js("NAT.volume(40);window.__vv=[];window.__vi=setInterval(()=>__vv.push(NAT.somAgora()),150);void speak('Em duzentos metros, vire à direita na Avenida Brasil.')"); await wait(9000); const o = await js("(clearInterval(__vi),JSON.stringify([Math.min(...__vv),Math.max(...__vv),NAT.somAgora()]))"), d = JSON.parse(o); ok('fala com o som no alto', d[1] > 70 && d[2] < 60, o); }
+  { // rota começando parado, perto da curva, com o som zerado e o "Não perturbe" ligado
+    sh('shell cmd notification set_dnd priority'); await js("window.__p9=prev;prev=lastFix={lat:-23.4853,lng:-51.7918,t:Date.now(),v:0};speedNow=0;fullMap(true);window.__say=[];{const f=phoneSpeak;window.__ps=f;phoneSpeak=async(t)=>{const a=Date.now();await f(t);__say.push([t,Date.now()-a])}};startRoute({name:'Sarandi',addr:'Centro',lat:-23.4441,lng:-51.8739})");
+    for (let i = 0; i < 25; i++) { await wait(2000); await js("if(prev)prev.t=Date.now()"); if (await js("!!N&&N.state==='pronta'&&!N.check")) break; }
+    await js("NAT.volume(0);N.r.man.unshift({at:50,ic:'right',pt:'vire à direita na Rua Teste',st:'Rua Teste'});window.__vv=[];window.__vi=setInterval(()=>__vv.push(NAT.somAgora()),150);beginNav()"); await wait(1500); shot('12-inicio'); await wait(9000);
+    const o = await js("(clearInterval(__vi),JSON.stringify([__say.slice(0,3),Math.max(...__vv),NAT.somEstado()]))"), d = JSON.parse(o); ok('fala a primeira curva parado', /^Vamos l/.test((d[0][0] || [''])[0]) && /Rua Teste/.test(d[0][0][0]) && d[0][0][1] > 1200, o); ok('sai do mudo para guiar', d[1] >= 50, String(d[1]));
+    sh('shell cmd notification set_dnd none'); await wait(1500); await js('som27(false)'); await wait(600); ok('avisa que o celular está calado', await js("!!document.querySelector('.som27.no')"), await js('NAT.somEstado()')); sh('shell cmd notification set_dnd off'); await js("phoneSpeak=__ps;endNav();NAT.volume(60);prev=__p9"); await wait(1500); }
   for (const [k, f] of [['mapas', 'openMaps'], ['ouvir', 'openEar'], ['aulas', 'openLearn'], ['leis', 'openLaw']]) { await js(`go('config');ROT.${f}()`); await wait(1200); shot('12-' + k); ok('tela ' + k, await js("(()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1);return !!d&&d.scrollWidth<=d.clientWidth+1})()")); await js("[...document.querySelectorAll('dialog[open]')].forEach(d=>d.close())"); }
   await js("ROT.openLesson('retrovisor')"); await wait(1000); shot('12-espelho'); await js("[...document.querySelectorAll('dialog[open]')].forEach(d=>d.close())");
   sh(`shell pm grant ${APP} android.permission.CAMERA`); await js("fullMap(true)"); await wait(1500);
