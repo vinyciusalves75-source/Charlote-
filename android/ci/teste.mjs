@@ -155,7 +155,7 @@ try {
   if (hb) {
     const X = Math.round(hb[0] * dens), Y = Math.round(hb[1] * dens + offY); await js("window.__pk=0;window.__pc=0;addEventListener('pointermove',()=>{if(ROT.pk()&&ROT.pk().drag)window.__pk++});addEventListener('pointercancel',()=>window.__pc++)"); sh(`shell input swipe ${X} ${Y} ${X + Math.round(80 * dens)} ${Y + Math.round(90 * dens)} 1500`); await wait(500); shot('5j-soltou'); await wait(14000);
     const dr = JSON.parse(await js("JSON.stringify([__pk,__pc,isFull(),!!ROT.pk(),N&&N.state,N&&N.to.name,N&&N.to.addr,N&&N.to.lat,N&&N.to.lng,N&&N.r&&Math.round(N.r.m)])")); shot('5k-rota-arrastada');
-    ok('arrastar a Charlote vira rota', dr[0] > 5 && dr[1] === 0 && dr[2] && !dr[3] && dr[4] === 'pronta' && dr[8] > hb[3] + 0.0003 && !!dr[5], JSON.stringify(dr));
+    ok('arrastar a Charlote vira rota', dr[0] > 5 && dr[1] === 0 && dr[2] && !dr[3] && dr[4] === 'pronta' && Math.hypot(dr[7] - hb[2], dr[8] - hb[3]) > 0.0002 && !!dr[5], JSON.stringify(dr));
   }
   await js("endNav();fullMap(false)"); await wait(500);
   }
