@@ -4608,7 +4608,7 @@ function notices(now = new Date()) {
   return out.sort((a, b) => a.at - b.at).slice(0, 12);
 }
 let rT = 0;
-function refresh() { clearTimeout(rT); rT = setTimeout(() => { paintCare(); paintHr(); if (NAT && NAT.smart) NAT.smart(JSON.stringify(ntc.on ? notices() : [])); }, 60); }
+function refresh() { clearTimeout(rT); rT = setTimeout(() => { paintCare(); paintHr(); if (NAT && NAT.smart && !ROT.hold) NAT.smart(JSON.stringify(ntc.on ? notices() : [])); }, 60); }
 document.addEventListener('visibilitychange', () => refresh());
 { const f = sendNtc; $('ntc').addEventListener('click', refresh); $('ntc').addEventListener('change', refresh); }
 { const f = getWeather; getWeather = async () => { const w = await f(); refresh(); return w; }; }
