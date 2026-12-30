@@ -6,5 +6,8 @@ async function pic(q, i = 0) { const d = await J('https://commons.wikimedia.org/
 async function send(name, k, b64) { const t = Date.now(); try { const r = await fetch(U + '/api/foto', { method: 'POST', headers: { origin: U, 'content-type': 'application/json' }, body: JSON.stringify({ k, la: -23.42, lo: -51.93, t, img: b64 }) }); log(name, '|', k, '|', r.status, (await r.text()).slice(0, 260), '|', Date.now() - t, 'ms'); } catch (e) { log(name, k, 'ERRO', e.message); } await nap(11000); }
 log('saúde', await fetch(U + '/api/health').then(async (r) => r.status + ' ' + await r.text()).catch((e) => e.message));
 log('avisos', await fetch(U + '/api/avisos?lat=-23.4&lng=-51.9').then(async (r) => r.status + ' ' + (await r.text()).slice(0, 200)).catch((e) => e.message));
-for (const [f, k] of [['Potholes on asphalt road 20171023.jpg', 'buraco'], ['Flooded car park - geograph.org.uk - 4775303.jpg', 'agua'], ['Potholes on asphalt road 20171023.jpg', 'acidente']]) { const r = await fetch('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=1024', { headers: H }); if (r.ok) await send(f, k, Buffer.from(await r.arrayBuffer()).toString('base64')); else log(f, r.status); await nap(3000); }
+const seen = async (q, k, i) => { const x = await pic(q, i).catch(() => null); if (x) await send(x.t.slice(5, 70), k, x.b); else log('sem foto', q); await nap(2000); };
+await seen('car crash collision damaged cars road', 'acidente', 0); await seen('traffic accident motorcycle car', 'acidente', 1); await seen('overturned truck accident', 'acidente', 0);
+await seen('crowd of people street', 'acidente', 0); await seen('traffic jam cars street', 'acidente', 0); await seen('ambulance street', 'acidente', 0);
+await seen('pothole road', 'acidente', 0); await seen('road closed barrier street', 'fechada', 0);
 fs.mkdirSync('saida', { recursive: true }); fs.writeFileSync('saida/foto.txt', out.join('\n'));

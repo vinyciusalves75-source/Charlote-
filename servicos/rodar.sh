@@ -1,1 +1,1 @@
-node servicos/lugares.mjs
+node servicos/foto.mjs
