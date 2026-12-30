@@ -18,6 +18,12 @@ jobs:
       - name: Conferir
         continue-on-error: true
         run: bash servicos/rodar.sh
+      - name: Publicar a base de locais
+        run: |
+          [ -s saida/v1/indice.json ] || exit 0
+          mkdir -p /tmp/locais && mv saida/v1 /tmp/locais/v1 && cp saida/LEIA.md /tmp/locais/README.md && cd /tmp/locais && git init -q -b locais && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Locais do Brasil"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" locais
       - name: Guardar o resultado
         if: always()
         run: |
