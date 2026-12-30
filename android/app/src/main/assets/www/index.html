@@ -548,6 +548,16 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 .cgb{position:absolute;z-index:900;width:270px;max-width:calc(100% - 20px);box-sizing:border-box;padding:13px 14px;border-radius:20px;background:linear-gradient(#141a2ef7,#141a2ef7) padding-box,linear-gradient(120deg,#22d3ee,#a855f7,#ec4899) border-box;border:2px solid transparent;color:#fff;box-shadow:0 12px 30px #000a}.cgb[hidden]{display:none}.cgb::after{content:'';position:absolute;left:var(--s,150px);bottom:-10px;width:16px;height:16px;background:#141a2e;border-bottom:2px solid #c04fd0;border-right:2px solid #c04fd0;transform:rotate(45deg)}.cgb.nt::after{display:none}.cgb b{display:block;font-size:20px;line-height:1.2}.cgb small{display:block;font-size:13.5px;color:#c3cde0;margin-top:3px;line-height:1.35}.cgb .bt{display:flex;gap:8px;margin-top:11px}.cgb .bt button{flex:1;width:auto;min-height:48px;margin:0;padding:0 8px;border-radius:15px;font-size:15px;font-weight:700;background:#ffffff1f;border:0;box-shadow:none;color:#fff}.cgb .bt .y{flex:1.4;background:linear-gradient(135deg,#16a34a,#0ea5e9)}.cgb .pg{height:5px;border-radius:3px;background:#ffffff22;margin-top:11px;overflow:hidden}.cgb .pg i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a855f7);transform-origin:left;animation:cgpg linear forwards}@keyframes cgpg{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #nv .rtl{display:grid;gap:8px;margin:10px 0 12px}#nv .rtl button{display:flex;gap:11px;align-items:center;width:100%;min-height:58px;margin:0;padding:9px 12px;border-radius:18px;background:#ffffff10;border:1.5px solid #ffffff1c;box-shadow:none;color:#fff;text-align:left}#nv .rtl button[aria-checked=true]{border-color:#60a5fa;background:#1d4ed83d}#nv .rtl em{font-style:normal;font-size:22px;width:32px;text-align:center;flex:none}#nv .rtl span{flex:1;min-width:0}#nv .rtl b,#nv .rtl small{display:block}#nv .rtl b{font-size:16px}#nv .rtl small{font-size:12.5px;font-weight:400;color:#b6c2d9}#nv .rtl u{text-decoration:none;text-align:right;font-weight:700;font-size:15px;flex:none}#nv .rtl u small{font-weight:600;color:#4ade80}@media(max-height:620px){#nv .rtl button{min-height:50px;padding:6px 10px}#nv .rtl{gap:6px;margin:6px 0 8px}}
 @media(max-width:345px){#nv .rtl button{gap:7px;padding:5px 9px}#nv .rtl em{width:26px;font-size:19px}#nv .rtl b{font-size:14.5px}#nv .rtl small{font-size:11.5px}#nv .rtl u{font-size:14px}}#nv .rtl{max-height:min(252px,38vh);max-height:min(252px,38dvh);overflow-y:auto}
+#map-box.full .her b,#map-box.full .flag b{pointer-events:auto;touch-action:none}#map-box.pick #nv,#map-box.pick #go-pill,#map-box.pick #map-tools,#map-box.pick .her:not(.pk){display:none!important}#route{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pk{position:absolute;z-index:1002;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;box-sizing:border-box;padding:14px;border-radius:24px;background:#12172bf5;border:1px solid #ffffff26;box-shadow:0 14px 34px #000b;color:#fff}#pk[hidden]{display:none}#pk .pt{display:flex;gap:12px;align-items:center}#pk img{width:46px;height:46px;border-radius:50%;flex:none;background:#ffffff14}#pk .pt div{min-width:0}#pk b{display:block;font-size:18px;line-height:1.25}#pk small{display:block;font-size:13.5px;color:#b6c2d9;margin-top:2px;line-height:1.35}#pk .bt{display:flex;gap:9px;margin-top:12px}#pk .bt button{flex:1;width:auto;margin:0;min-height:52px;padding:0 8px;border-radius:17px;border:0;background:#ffffff1c;box-shadow:none;color:#fff;font-size:16px;font-weight:700}#pk .bt .y{flex:1.7;background:linear-gradient(135deg,#3b82f6,#7c3aed)}
+.her.pk{--w:92px!important}.her.pk s{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:4px solid #ff2d8a;box-sizing:border-box;box-shadow:0 2px 8px #0009;z-index:2}
+#dest .pkb{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;min-height:60px;padding:8px 14px 8px 10px;border-radius:18px;text-align:left;color:#fff;box-shadow:none;background:linear-gradient(#171d33,#171d33) padding-box,linear-gradient(120deg,#22d3ee,#a855f7,#ec4899) border-box;border:1.5px solid transparent}#dest .pkb img{width:42px;height:42px;border-radius:50%;flex:none}#dest .pkb span{flex:1}#dest .pkb b,#dest .pkb small{display:block}#dest .pkb b{font-size:16px}#dest .pkb small{font-size:12.5px;font-weight:400;color:#b6c2d9;margin-top:1px}#dest .pkb i{font-style:normal;font-size:24px;color:#93c5fd}
+.her.pk b.pin3{margin:0;transform-origin:50% 100%;position:absolute;left:0;top:0;transform:translate(-50%,-100%);width:86px;height:108px;filter:drop-shadow(0 0 7px #ff2d5599) drop-shadow(0 5px 5px #0007);transition:transform .16s}
+.her.pk b.pin3 svg{position:absolute!important;z-index:0!important;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pin3 em{z-index:900;position:absolute;left:11px;top:10px;width:64px;height:64px;border-radius:50%;background:url(charlote-rosto.webp) 0 0/500% 100%;animation:rosto 5.2s steps(1) infinite;box-shadow:inset 0 0 0 2px #ffffffcc,inset 0 -6px 10px #0003}
+@keyframes rosto{0%{background-position:0 0}22%{background-position:25% 0}25%{background-position:0 0}42%{background-position:50% 0}56%{background-position:75% 0}61%{background-position:50% 0}74%{background-position:100% 0}83%{background-position:50% 0}90%{background-position:0 0}96%{background-position:25% 0}99%{background-position:0 0}}
+.her.pk.up b.pin3{transform:translate(-50%,-100%) translateY(-12px) scale(1.14)}.up .pin3 em{animation-duration:2.6s}
+@media(prefers-reduced-motion:reduce){.pin3 em{animation:none}}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -4133,7 +4143,7 @@ function drawNav(fit) {
     if (!N.on) for (const x of N.list) if (x !== r) L2.polyline(x.shape, { color: '#64748b', weight: 7, opacity: 0.75, interactive: false }).addTo(navLines);
     if (!N.done) { L2.polyline(cut2, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(cut2, { color: N.alt ? '#ef4444' : '#2f6bff', weight: 8, dashArray: N.alt ? '4 13' : null, interactive: false }).addTo(navLines); }
     if (N.alt) { L2.polyline(N.alt.r.shape, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(N.alt.r.shape, { color: '#22c55e', weight: 8, interactive: false }).addTo(navLines); }
-    L2.marker([N.to.lat, N.to.lng], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: '<div class="mk"><b style="background:#e11d48"><span>' + (N.to.ic || '🏁') + '</span></b></div>' }) }).addTo(navLines);
+    L2.marker([N.to.lat, N.to.lng], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: '<div class="mk flag"><b style="background:#e11d48"><span>' + (N.to.ic || '🏁') + '</span></b></div>' }) }).addTo(navLines);
   }
   const pts = (N && N.r ? N.r.alerts : isFull() ? [...around.pts, ...people()] : people()).filter((a) => layers[LAYER_OF(a.k)]).slice(0, 160), key = pts.map((a) => a.id).join() + map.getZoom();
   if (key !== markKey) { markKey = key; marks.clearLayers(); if (map.getZoom() >= 13) for (const a of pts) L2.marker([a.la, a.lo], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: pinHtml(a.k, a.k === 'sem' || a.k === 'rad') }) }).addTo(marks); }
@@ -5177,14 +5187,15 @@ window.withMine = async (me, list) => {
   })();
   return Promise.race([work, nap(14000).then(() => list)]);
 };
+const minsOf = (x) => Math.max(1, Math.round((x.mine && x.mine.s > 60 && x.mine.s < x.s * 2.2 ? (x.mine.s + x.s) / 2 : x.s) / 60));
 const tagOf = (me, r) => {
   if (r.mine) return ['⭐', !r.mine.low && (r.mine.pref || r === me.list.find((x) => x.mine)) ? 'Seu caminho' : 'Outro caminho seu', 'Você já fez ' + (r.mine.n === 1 ? '1 vez' : r.mine.n + ' vezes')];
   if (r.hw) return ['🛣️', 'Pela rodovia', 'Só em caso de urgência']; const o = me.list.filter((x) => !x.mine && !x.hw);
-  if (o.length > 1 && r === o.reduce((a, b) => (b.s < a.s ? b : a))) return ['⚡', 'Mais rápido', 'Você ainda não fez este']; return ['✨', 'Novo para testar', r.dirt >= 150 ? 'Tem ' + farT(r.dirt) + ' de terra' : r.off >= 120 ? 'Tem trecho de ciclovia' : 'Você ainda não fez este'];
+  const best = o.reduce((a, b) => (b.s < a.s ? b : a)); if (r === best && me.list.every((x) => !x.mine || minsOf(r) < minsOf(x))) return ['⚡', 'Mais rápido', 'Você ainda não fez este']; return ['✨', r === o[0] ? 'Novo para testar' : 'Outro caminho novo', r.dirt >= 150 ? 'Tem ' + farT(r.dirt) + ' de terra' : r.off >= 120 ? 'Tem trecho de ciclovia' : 'Você ainda não fez este'];
 };
 window.pickPanel = (me, p, eyes) => {
   if (me.mode || me.rev || !me.list.some((r) => r.mine)) return ''; const r = me.r, need = useOf(r.eq, p), arr = p === null ? null : p - need, empty = p !== null && arr < 1;
-  return '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(me.to.name, { swap: true }) + '<div class="rtl" role="radiogroup" aria-label="Escolha o caminho">' + me.list.map((x, i) => { const t = tagOf(me, x), mn = Math.max(1, Math.round((x.mine && x.mine.s > 60 && x.mine.s < x.s * 2.2 ? (x.mine.s + x.s) / 2 : x.s) / 60)); return '<button type="button" role="radio" data-pk="' + i + '" aria-checked="' + (x === r) + '"><em>' + t[0] + '</em><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span><u>' + (mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min') + '<small>' + num(x.m / 1000, 1) + ' km · 🔋 ~' + Math.max(1, Math.round(useOf(x.eq, p))) + '%</small></u></button>'; }).join('') + '</div>'
+  return '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(me.to.name, { swap: true }) + '<div class="rtl" role="radiogroup" aria-label="Escolha o caminho">' + me.list.map((x, i) => { const t = tagOf(me, x), mn = minsOf(x); return '<button type="button" role="radio" data-pk="' + i + '" aria-checked="' + (x === r) + '"><em>' + t[0] + '</em><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span><u>' + (mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min') + '<small>' + num(x.m / 1000, 1) + ' km · 🔋 ~' + Math.max(1, Math.round(useOf(x.eq, p))) + '%</small></u></button>'; }).join('') + '</div>'
     + (r.contra >= 45 ? '<div class="wa">⚠️ <span>Uma rua daqui pode ser contramão. Siga as placas.</span></div>' : '') + (r.hw ? '<div class="wa">🛣️ <span>' + num(r.hw / 1000, 1) + ' km pela rodovia. Confira se a sua scooter pode circular.</span></div>' : '') + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr !== null && arr < 12 ? '<div class="wa">⚠️ <span>Chega com ~' + Math.round(arr) + '% de bateria. Subida e peso gastam mais.</span></div>' : '')
     + '<div class="rw">' + (p === null ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar"' + (me.check && !r.hw ? ' disabled' : '') + '>' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : me.check ? 'Conferindo as ruas…' : '▶ Iniciar') + '</button></div><p class="cr">Confira a sinalização: ela vale mais que o mapa.</p></div></div>';
 };
@@ -5195,6 +5206,75 @@ nv.addEventListener('click', (e) => { const b = e.target.closest('[data-pk]'); i
   if (N && N.on && /^\W*(eu )?(ainda )?nao cheguei( ainda)?\W*$/.test(n)) { soon(() => { if ($('ai').open) $('ai').close(); if (N && N.done) { if (!bub) showBub('auto', '', '', [['nao', '.']], 0); cgb.querySelector('[data-b="nao"]').click(); } }); return 'Certo, continuamos.'; }
   return f(n); }; }
 Object.assign(ROT, { mineRoute, setPaths, paths, savePath, learnedFor, alike, changed, showBub });
+
+// ===== arrastar a Charlote para escolher o destino =====
+// só antes de iniciar a rota: andando, ela mostra a posição de verdade
+let PK = null; const pkc = document.createElement('div'); pkc.id = 'pk'; pkc.hidden = true; pkc.setAttribute('role', 'status'); $('map-box').append(pkc);
+const canPick = () => isFull() && !!map && !(N && N.on) && !(N && N.state === 'busca') && !sheet && speedNow < 3;
+const pickIcon = () => window.L_.divIcon({ className: 'her pk', iconSize: [0, 0], html: '<s></s><u></u><u></u><b class="pin3"><svg viewBox="0 0 86 108"><defs><radialGradient id="pkq" cx=".34" cy=".2" r=".95"><stop offset="0" stop-color="#ff9db0"/><stop offset=".3" stop-color="#ff2d55"/><stop offset=".72" stop-color="#d10a35"/><stop offset="1" stop-color="#7d0221"/></radialGradient></defs><path d="M43 106C33 88 5 72 5 42a38 38 0 0 1 76 0C81 72 53 88 43 106z" fill="url(#pkq)" stroke="#fff" stroke-width="3.6"/><path d="M14 30q6-15 19-19" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/></svg><em></em></b>' });
+const vibe = (n) => { try { navigator.vibrate(n); } catch (e) {} };
+const addrOf = async (la, lo) => {
+  const u = new URLSearchParams({ format: 'jsonv2', lat: la.toFixed(5), lon: lo.toFixed(5), zoom: '18', addressdetails: '1', 'accept-language': 'pt-BR' }), d = await polite(SVC.lugar.replace(/search$/, 'reverse') + '?' + u, {}, 9000), a = d.address || {};
+  const road = a.road || a.pedestrian || a.footway || a.hamlet || '', near4 = d.lat ? M([+d.lat, +d.lon], [la, lo]) < 60 : true, own = near4 && d.name && d.name !== road ? d.name : '';
+  return { name: own || [road, near4 && road ? a.house_number : ''].filter(Boolean).join(', ') || 'Local marcado no mapa', addr: [own ? road : '', a.suburb || a.neighbourhood, a.city || a.town || a.village || a.municipality].filter(Boolean).join(', ') };
+};
+function pickCard() {
+  if (!PK) { pkc.hidden = true; return; }
+  const me = PK, f = me.why, d = prev ? M([prev.lat, prev.lng], me.at) : null, far = d === null ? '' : 'a ' + farT(d) + ' de você';
+  pkc.hidden = false;
+  pkc.innerHTML = me.moved ? '<div class="pt"><img src="charlote-pin.png" alt=""><div><b>' + (me.name ? esc(me.name) : me.drag ? 'Solte onde você quer ir' : 'Vendo o nome da rua…') + '</b><small>' + esc([me.addr, far].filter(Boolean).join(' · ')) + '</small></div></div><div class="bt"><button type="button" data-p="x">Cancelar</button><button type="button" class="y" data-p="ok">' + (f ? '✓ É a' + (f === 'casa' ? ' minha casa' : 'qui que trabalho') : '➤ Ir até aqui') + '</button></div>'
+    : '<div class="pt"><img src="charlote-pin.png" alt=""><div><b>' + (f ? 'Onde fica ' + (f === 'casa' ? 'a sua casa?' : 'o seu trabalho?') : 'Para onde eu vou?') + '</b><small>Segure em mim e arraste, ou toque no lugar.</small></div></div><div class="bt"><button type="button" data-p="x">Cancelar</button></div>';
+}
+function startPick(at, why) {
+  if (!map) return; if (PK) endPick(true); hideBub(); const c = at || (prev ? [prev.lat, prev.lng] : [map.getCenter().lat, map.getCenter().lng]);
+  PK = { at: c, why: why || null, moved: false, drag: false, name: '', addr: '', n: 0 }; $('map-box').classList.add('pick');
+  PK.line = window.L_.polyline([c, c], { color: '#22d3ee', weight: 4, dashArray: '2 11', interactive: false }).addTo(map);
+  PK.real = prev ? window.L_.circleMarker([prev.lat, prev.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6bff', fillOpacity: 1, interactive: false }).addTo(map) : null;
+  PK.mk = window.L_.marker(c, { interactive: false, zIndexOffset: 2000, icon: pickIcon() }).addTo(map); pickCard();
+}
+function movePick(ll) { if (!PK) return; PK.at = [ll.lat, ll.lng]; PK.mk.setLatLng(ll); if (prev) { PK.line.setLatLngs([[prev.lat, prev.lng], PK.at]); const e = PK.drag && pkc.querySelector('small'); if (e) e.textContent = 'a ' + farT(M([prev.lat, prev.lng], PK.at)) + ' de você'; } }
+async function dropPick() {
+  const me = PK; if (!me) return; me.drag = false; me.moved = true; me.mk.getElement().classList.remove('up'); const k = ++me.n; me.name = me.addr = ''; pickCard();
+  try { const a = await addrOf(...me.at); if (PK === me && me.n === k && !me.drag) { Object.assign(me, a); pickCard(); } } catch (e) { if (PK === me && me.n === k && !me.drag) { me.name = 'Local marcado no mapa'; pickCard(); } }
+}
+function endPick(quiet) { const me = PK; if (!me) return; PK = null; for (const x of [me.line, me.real, me.mk]) if (x) x.remove(); $('map-box').classList.remove('pick'); pkc.hidden = true; if (!quiet) { if (N) N.fit = ''; paintNav(); drawRoute(); if (N) drawNav(true); } }
+pkc.onclick = (e) => {
+  const k = e.target.closest('button')?.dataset.p, me = PK; if (!k || !me) return; e.stopPropagation();
+  if (k === 'x') { endPick(); if (me.why) openDest('', me.why); return; }
+  if (!me.moved) return; const to = { name: me.name || 'Local marcado no mapa', addr: me.addr, lat: +me.at[0].toFixed(6), lng: +me.at[1].toFixed(6) }; endPick(true); drawRoute();
+  if (me.why) { destFor = me.why; choose(to); bubbleSay('Pronto, guardei ' + (me.why === 'casa' ? 'a sua casa.' : 'o seu trabalho.')); } else startRoute(to);
+};
+{ // o dedo: segurar a Charlote (ou a bandeira) arrasta; segurar o mapa faz ela pular até ali
+  const box = $('route'); let g = null, tick = 0; const at = (e) => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const lift = (p) => map.containerPointToLatLng([p[0], p[1] - g.up]);
+  const begin = (from, p) => { g.on = true; if (!PK) startPick(from, null); PK.drag = true; PK.moved = true; PK.name = PK.addr = ''; PK.n++; PK.mk.getElement().classList.add('up'); vibe(18); movePick(lift(p)); pickCard(); };
+  const edge = () => { // perto da borda, o mapa anda junto
+    if (!g || !g.on || !PK) return; const [x, y] = g.p, w = box.clientWidth, h = box.clientHeight - (pkc.offsetHeight || 0) - 20, q = 54, dx = x < q ? -1 : x > w - q ? 1 : 0, dy = y - g.up < q + 20 ? -1 : y > h - q * 0.6 ? 1 : 0;
+    if (dx || dy) { map.panBy([dx * 13, dy * 13], { animate: false }); movePick(lift(g.p)); } };
+  const down = (e) => {
+    if (g) { if (!g.on) { clearTimeout(g.t); g = null; } return; } if (!canPick() || e.button > 0) return;
+    const her = e.target.closest('.her b'), flag = !her && e.target.closest('.flag'), p = at(e); if (!her && !flag && e.target.closest('a,button')) return;
+    g = { id: e.pointerId, p0: p, p, her, flag, on: false, up: 46, from: flag && N ? [N.to.lat, N.to.lng] : null };
+    if (!her && !flag) g.t = setTimeout(() => { if (g && !g.on && !g.multi) { g.up = 0; begin(null, g.p); map.dragging.disable(); } }, PK ? 420 : 560);
+  };
+  const move = (e) => { if (!g || e.pointerId !== g.id) return; g.p = at(e); const far = Math.hypot(g.p[0] - g.p0[0], g.p[1] - g.p0[1]);
+    if (!g.on) { if (far > 8) { if (g.her || g.flag) begin(g.from, g.p); else { clearTimeout(g.t); g = null; } } return; } e.preventDefault(); if (!tick) tick = setInterval(edge, 45); movePick(lift(g.p)); };
+  const up = (e) => { if (!g || e.pointerId !== g.id) return; clearTimeout(g.t); clearInterval(tick); tick = 0; const was = g; g = null; if (was.on) { if (map.dragging && isFull()) map.dragging.enable(); dropPick(); } else if (PK && e.type === 'pointerup' && !was.her && !was.flag) { movePick(map.containerPointToLatLng(was.p)); dropPick(); } };
+  box.addEventListener('pointerdown', down, true); addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  // o mapa não pode andar enquanto ela é arrastada
+  for (const t of ['touchstart', 'mousedown', 'pointerdown']) box.addEventListener(t, (e) => { if (canPick() && e.target.closest('.her b,.flag') && !(e.touches && e.touches.length > 1)) e.stopPropagation(); }, true);
+  box.addEventListener('contextmenu', (e) => { if (isFull()) e.preventDefault(); });
+}
+{ const f = navView; navView = (x) => (PK ? true : f(x)); }
+{ const f = drawRoute; drawRoute = () => { if (!PK) f(); }; }
+{ const f = beginNav; beginNav = () => { endPick(true); f(); }; }
+{ const f = startRoute; startRoute = (to, o) => { endPick(true); return f(to, o); }; }
+{ const f = $('map-full').onclick; $('map-full').onclick = (e) => { endPick(true); f(e); if (isFull() && !N && !T.moving && (read('scooters-arrasta') || 0) < 3) { write('scooters-arrasta', (read('scooters-arrasta') || 0) + 1); bubbleSay('Segure em mim e me arraste até onde você quer ir.', 8000); paintNav(); } }; }
+const openPick = async (why) => { if (dest.open) dest.close(); if (N && N.on) return; if (N) endNav(true); fullMap(true); if (!prev) await seeMe(); else seeMe(); startPick(null, why); };
+{ const f = openDest; openDest = (q, w) => { const r = f(q, w), go2 = dest.querySelector('.goo'); if (go2) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pkb'; b.innerHTML = '<img src="charlote-pin.png" alt=""><span><b>Escolher no mapa</b><small>Arraste a Charlote até o lugar</small></span><i>›</i>'; b.onclick = (e) => { e.stopPropagation(); openPick(w || null); }; go2.after(b); } return r; }; }
+{ const f = control; control = (n) => { if (/\b(escolh\w*|marc\w*|apont\w*|arrast\w*|mostr\w* onde)\b.*\b(no|pelo) mapa\b/.test(n) && !/perigo|buraco|radar|semaforo/.test(n) && !(N && N.on)) { soon(() => { if (LV) endTalk(); if ($('ai').open) $('ai').close(); openPick(null); }); return 'Abri o mapa. Segure em mim e me arraste até onde você quer ir.'; } return f(n); }; }
+{ const f = window.nativeBack; window.nativeBack = () => { if (PK && !document.querySelector('dialog[open]')) { pkc.querySelector('[data-p=x]').click(); return true; } return f ? f() : false; }; }
+Object.assign(ROT, { pk: () => PK, startPick, endPick, openPick });
 }
 </script>
 </body>
