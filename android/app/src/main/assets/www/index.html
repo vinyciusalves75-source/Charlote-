@@ -528,6 +528,7 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 #sos{border-color:#f8717180}.r25 .em{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.r25 .em a{display:grid;place-items:center;gap:1px;padding:12px 4px;border-radius:18px;background:linear-gradient(145deg,#b91c1c,#7f1d1d);color:#fff;text-decoration:none;font-size:24px}.r25 .em b{font-size:24px}.r25 .em small{color:#fecaca}.r25 .msg{padding:12px;border-radius:14px 14px 14px 4px;background:#14532d;color:#ecfdf5;overflow-wrap:anywhere}.r25 .tw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r25 .tw a{display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff1f;color:#fff;text-decoration:none;font-weight:600}.r25 .er{color:#fca5a5}
 #care{margin-top:18px}.mcr{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px 14px;border-radius:20px;background:#ffffff0d;border:1px solid #ffffff14;border-left:4px solid #22c55e}.mcr.soon{border-left-color:#f59e0b}.mcr.due{border-left-color:#ef4444;background:#7f1d1d44}.mcr em{font-style:normal;font-size:22px}.mcr>div{flex:1;min-width:0}.mcr b,.mcr small{display:block}.mcr b{font-size:15px}.mcr small{font-size:12.5px;color:#a3b1c6}.mcr.due small{color:#fecaca}.pb{display:block;height:6px;margin-top:7px;border-radius:3px;background:#ffffff17;overflow:hidden}.pb i{display:block;height:100%;background:#22c55e}.soon .pb i{background:#f59e0b}.due .pb i{background:#ef4444}#care .mcr button{flex:none;width:auto;min-width:84px;min-height:46px;margin:0;padding:0 12px;border-radius:14px;font-size:14px}#care .of{width:100%;min-height:50px;margin:2px 0 0}
 #ai button#ai-rot{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;margin:0 0 10px;padding:12px 14px;min-height:60px;text-align:left;border-radius:18px;background:linear-gradient(135deg,#1e3a8a66,#6d28d966);border:1px solid #818cf866;color:#fff;box-shadow:none}#ai-rot em{font-style:normal;font-size:24px}#ai-rot span{flex:1;min-width:0}#ai-rot b,#ai-rot small{display:block}#ai-rot b{font-size:15px}#ai-rot small{font-size:12.5px;font-weight:400;color:#d6def0;line-height:1.35}#ai-rot i{font-style:normal;font-size:20px;color:#a5b4fc}
+.r25 .ls .dl{flex:none;width:44px;min-height:44px;margin:-4px -6px -4px 0;padding:0;border-radius:50%;background:none;border:0;box-shadow:none;color:#a3b1c6;font-size:16px}
 .gch{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}#ai .gch button,.gch button{width:auto;min-height:46px;margin:0;padding:0 15px;border-radius:23px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-size:15px;font-weight:600;box-shadow:none}
 .gcs{display:grid;gap:9px;margin:2px 0 14px}.gp{display:flex;align-items:stretch;border-radius:20px;background:#1b2036;border:1.5px solid #ffffff1c;overflow:hidden}#ai .gp .m{flex:1;min-width:0;display:flex;align-items:center;gap:11px;margin:0;padding:12px;min-height:76px;height:auto;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;color:#fff}.gp .m em{font-style:normal;flex:none;width:44px;height:44px;border-radius:14px;background:#ffffff14;display:grid;place-items:center;font-size:23px}.gp .m span{flex:1;min-width:0}.gp .m b,.gp .m small,.gp .m u{display:block;overflow-wrap:break-word}.gp .m b{font-size:16px;line-height:1.25}.gp .m small{font-size:12.5px;font-weight:400;color:#a8b4cc;margin-top:2px}.gp .m u{text-decoration:none;font-size:13px;font-weight:600;color:#4ade80;margin-top:3px}.gp .m i{font-style:normal;flex:none;padding:9px 13px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#7c3aed);font-weight:700;font-size:15px}.gp>a{flex:none;width:50px;display:grid;place-items:center;font-size:20px;text-decoration:none;border-left:1px solid #ffffff17}#ai .gcs .mo{min-height:46px;margin:0;border-radius:16px;font-size:14px}.gcs .nt2{font-size:12.5px;color:#a3b1c6;line-height:1.4}
 .sosc{display:grid;gap:9px;margin:2px 0 14px}.sosc .k{display:grid;place-items:center;min-height:62px;border-radius:20px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;text-decoration:none;font-size:20px;font-weight:800}#ai .sosc button{min-height:50px;margin:0;border-radius:18px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-size:15px}
@@ -4512,7 +4513,7 @@ function paintRot() {
     + '<div class="sg" role="group" aria-label="Comparar com">' + Object.entries({ moto: 'Moto a gasolina', carro: 'Carro' }).map(([k, x]) => '<button type="button" data-vs="' + k + '" aria-pressed="' + (o.vs === k) + '">' + x + '</button>').join('') + '</div>'
     + '<label class="fd"><span>Gasolina, por litro</span><input id="e-gas" inputmode="decimal" value="' + num(o.gas, 2) + '"></label><label class="fd"><span>Uma carga completa custa</span><input id="e-carga" inputmode="decimal" value="' + num(o.carga, 2) + '"></label><p>Estimativa em reais: ' + CARS[o.vs][0] + ' fazendo ' + CARS[o.vs][1] + ' km por litro. Ajuste os valores da sua cidade.</p></div>'
     + '<button type="button" class="ln" data-a="manut">🧰 Manutenção<span>' + (careList().some((x) => x.due) ? 'está na hora' : 'em dia') + ' ›</span></button>'
-    + '<p class="nt">A sua rotina fica guardada neste celular. Em perguntas livres, só um resumo vai para a IA, sem endereços.</p><button type="button" class="qt" data-a="esquecer">' + (forget ? 'Toque de novo para confirmar' : 'Esquecer o que aprendeu') + '</button>';
+    + '<button type="button" class="ln" data-a="mem">💡 O que eu sei sobre você<span>ver e apagar ›</span></button><p class="nt">A sua rotina fica guardada neste celular. Em perguntas livres, só um resumo vai para a IA, sem endereços.</p><button type="button" class="qt" data-a="esquecer">' + (forget ? 'Toque de novo para confirmar' : 'Esquecer o que aprendeu') + '</button>';
 }
 const openRot = () => { forget = false; paintRot(); if (!rot.open) rot.showModal(); getWeather().then(() => { if (rot.open && !rot.contains(document.activeElement?.closest?.('input'))) paintRot(); }); };
 rot.addEventListener('click', (e) => {
@@ -4520,6 +4521,7 @@ rot.addEventListener('click', (e) => {
   if (b.dataset.vs) { write('scooters-eco', { ...eco(), vs: b.dataset.vs }); paintRot(); }
   else if (a === 'bat') { rot.close(); if ($('ai').open) $('ai').close(); go('home'); openBatt(); }
   else if (a === 'manut') { rot.close(); if ($('ai').open) $('ai').close(); openCare(); }
+  else if (a === 'mem') { rot.close(); openMem(); }
   else if (a === 'esquecer') { if (forget) { write('scooters-rot0', Date.now()); forget = false; refresh(); } else forget = true; paintRot(); }
 });
 rot.addEventListener('change', (e) => { const k = { 'e-gas': 'gas', 'e-carga': 'carga' }[e.target.id], v = toNum(e.target.value); if (k) { if (v > 0 && v < 100) write('scooters-eco', { ...eco(), [k]: v }); paintRot(); } });
@@ -4585,8 +4587,8 @@ const SOS = /\b(socorro|sos)\b|\b(eu cai|levei um tombo|sofri (um )?acidente|me 
 
 // linhas novas nas configurações e na página da Charlote
 const cfg = document.createElement('div');
-cfg.innerHTML = '<h3 class="st">Emergência e rotina</h3><div class="set"><button type="button" class="row" id="sos-row"><span class="grow"><b>Contato de emergência</b><small id="sos-sub"></small></span><span>›</span></button><button type="button" class="row" id="rot-row"><span class="grow"><b>Sua rotina</b><small>Horários, bateria sob medida e economia</small></span><span>›</span></button></div><p class="note">Diga “Charlote, preciso de ajuda” e eu abro a tela de emergência.</p>';
-$('ntc').before(cfg); $('sos-row').onclick = () => openSos(true); $('rot-row').onclick = openRot;
+cfg.innerHTML = '<h3 class="st">Emergência e rotina</h3><div class="set"><button type="button" class="row" id="sos-row"><span class="grow"><b>Contato de emergência</b><small id="sos-sub"></small></span><span>›</span></button><button type="button" class="row" id="rot-row"><span class="grow"><b>Sua rotina</b><small>Horários, bateria sob medida e economia</small></span><span>›</span></button><button type="button" class="row" id="mem-row"><span class="grow"><b>O que eu sei sobre você</b><small>Nome, gostos e lugares. Veja e apague</small></span><span>›</span></button></div><p class="note">Diga “Charlote, preciso de ajuda” e eu abro a tela de emergência.</p>';
+$('ntc').before(cfg); $('sos-row').onclick = () => openSos(true); $('rot-row').onclick = openRot; $('mem-row').onclick = () => openMem();
 const renderSos = () => { const c = contact(); $('sos-sub').textContent = c ? c.name + ' · ' + c.tel : 'Cadastrar uma pessoa de confiança'; };
 const hr = document.createElement('button'); hr.type = 'button'; hr.id = 'ai-rot'; $('hello-cards').after(hr); hr.onclick = openRot;
 function paintHr() { const t = tips()[0], { h, n } = learned(); hr.innerHTML = '<em>' + (t ? t.icon : h.length ? '😌' : '🌱') + '</em><span><b>' + esc(t ? t.title : h.length ? 'Sua rotina' : 'Aprendendo a sua rotina') + '</b><small>' + esc(t ? t.text : h.length ? 'Tudo tranquilo por aqui' : n ? 'Já vi ' + (n === 1 ? '1 dia' : n + ' dias') + ' de passeio' : 'Rode normalmente que eu aprendo') + '</small></span><i>›</i>'; }
@@ -4712,7 +4714,7 @@ const POVO = [
   [/\bscooter (pifou|morreu|bichou|deu (pau|ruim|tilt|bug|problema|pt)|foi (pro|para o) saco|abriu o bico|apagou( do nada)?|nao (quer )?(pega|pegar|liga|ligar|da sinal|funciona)|arriou|engui[cç]ou|empacou|parou( do nada)?)\b|\b(pifou|bichou|enguicou|deu (pau|tilt|ruim) n?a) (minha |a )?scooter\b/g, 'minha scooter nao liga'], [/\b(sem for[cç]a|fraquinha|capengando|lerda|manca|amarrada|nao puxa|nao rende|chocha)\b/g, 'perdeu forca'],
   [/\b(me ferrei|to ferrad[oa]|sujou|deu ruim|me lasquei) me ajuda\b|\bme (acode|socorre|salva)\b|\bacode\b|\bsocorre\b/g, 'socorro']
 ];
-const FILLER = '(?:mano|mana|vei|vey|veio|brother|bro|parca|parceir[oa]|parcero|maninh[oa]|menina|mulher|querida|amor|linda|gata|minha filha|minha rainha|guria|guri|tche|bah|uai|uai so|oxe|oxente|vixe|visse|eita|egua|arre|armaria|ave maria|nossa|poxa|po|putz|caraca|caramba|cara|bicho|meu|meu rei|ne|tipo|tipo assim|entao|olha|escuta|ai|sabe|tendeu|ta ligad[oa]|ta ligado|sacou|firmeza|suave|fala tu|fala ai|fala|opa|salve|coe|qual e|e ai|eai|iae|fia|fi|moca|chefe|patroa|ow|ou|hey|hei|psiu|por favor|pfv|pfvr|pf|faz favor|por gentileza|se puder|rapidinho|logo|urgente|ja|agora mesmo|valeu|obrigad[oa]|beleza|blz)';
+const FILLER = '(?:mano|mana|vei|vey|veio|brother|bro|parca|parceir[oa]|parcero|maninh[oa]|menina|mulher|querida|amor|linda|gata|minha filha|minha rainha|guria|guri|tche|bah|uai|uai so|oxe|oxente|vixe|visse|eita|egua|arre|armaria|ave maria|nossa|poxa|po|putz|caraca|caramba|cara|bicho|meu rei|ne|tipo|tipo assim|entao|olha|escuta|ai|tendeu|ta ligad[oa]|ta ligado|sacou|firmeza|suave|fala tu|fala ai|fala|opa|salve|coe|e ai|eai|iae|fia|fi|moca|chefe|patroa|ow|hey|hei|psiu|por favor|pfv|pfvr|pf|faz favor|por gentileza|se puder|rapidinho|logo|urgente|agora mesmo|valeu|obrigad[oa]|beleza|blz)';
 const YES = /^(demorou|fechou|ja e|show|beleza|blz|pode crer|certeza|com certeza|manda ver|manda bala|ok|okay|okey|isso( ai)?|aham|uhum|arram|positivo|claro que sim|bora|partiu|vai|vai la|pode ser|pode sim|sim sim|simm*|so se for agora|dale|opa|tamo junto|quero sim|yes|yep|yeah|sure)$/, NO = /^(nem|nops?|nem a pau|deixa (quieto|pra la)|nao precisa|negativo|nada|de jeito nenhum|naum|nao nao|nah|nope|no|no thanks)$/;
 function povo(n) {
   let t = ' ' + n.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim() + ' ', s = t.trim();
@@ -4755,7 +4757,7 @@ const expect = (k, d) => { waitS = { k, d, t: Date.now() }; }, waiting2 = () => 
 const runGo = () => { const g = goNext; goNext = null; if (g) g(); };
 const soon = (f) => { goNext = f; setTimeout(() => { if (goNext === f) runGo(); }, LV || heard || busy ? 9000 : 900); };
 { const f = speak; speak = async (t) => { const g = goNext; await f(t); if (g && goNext === g) runGo(); }; }
-const goNow = (x) => { goNext = null; waitS = null; if (LV) endTalk(); hush(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); setPlace(x); startRoute({ name: x.name || 'Destino', addr: x.addr || '', lat: x.lat, lng: x.lng, phone: x.phone || '' }, { auto: true }); };
+const goNow = (x) => { wentTo(x); goNext = null; waitS = null; if (LV) endTalk(); hush(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); setPlace(x); startRoute({ name: x.name || 'Destino', addr: x.addr || '', lat: x.lat, lng: x.lng, phone: x.phone || '' }, { auto: true }); };
 async function autoBegin(me) {
   for (let i = 0; i < 160 && N === me && (me.state === 'busca' || me.check); i++) await nap(250);
   if (N !== me || me.on || me.state !== 'pronta' || !me.r) return;
@@ -4770,12 +4772,13 @@ async function autoBegin(me) {
 
 const chips = (l) => { const d = node('div', '', 'gch'); for (const [t, say2] of l) { const b = node('button', t); b.type = 'button'; b.onclick = () => { d.remove(); if (typeof say2 === 'function') return say2(); const live = !!LV; if (live) endTalk(); ask(say2 || t).then((a) => { if (live) speak(a); }); }; d.append(b); } return d; };
 function placeCards(list, note) {
+  list = list.filter((x) => !hidden(x));
   const d = node('div', '', 'gcs'), p = batNow(), sp2 = Math.max(12, topSpeed()) * 0.62; let n = 5; talk.list = list.slice(0, 20); talk.t = Date.now(); if (list[0]) setPlace(list[0]);
   const draw = () => {
     d.textContent = '';
     list.slice(0, n).forEach((x, i) => {
       const c = node('div', '', 'gp'), km = (x.km || 0) * 1.3, tel = telOf(x.phone || '');
-      c.innerHTML = '<button type="button" class="m"><em>' + (x.ic || '📍') + '</em><span><b>' + (i + 1) + '. ' + esc(x.name) + '</b><small>' + esc(x.addr || '') + '</small><u>' + (x.km ? '~' + num(km, km < 10 ? 1 : 0) + ' km · ~' + Math.max(1, Math.round(km / sp2 * 60)) + ' min' + (p === null ? '' : ' · 🔋 ~' + Math.max(1, Math.round(useOf(km * 1000, p))) + '%') : 'Ver o caminho') + '</u></span><i>Ir</i></button>' + (tel ? '<a href="tel:' + tel + '" aria-label="Ligar para ' + esc(x.name) + '">📞</a>' : '');
+      c.innerHTML = '<button type="button" class="m"><em>' + (x.ic || '📍') + '</em><span><b>' + (i + 1) + '. ' + esc(x.name) + (isFav(x) ? ' ⭐' : '') + '</b><small>' + esc(x.addr || '') + '</small><u>' + (x.km ? '~' + num(km, km < 10 ? 1 : 0) + ' km · ~' + Math.max(1, Math.round(km / sp2 * 60)) + ' min' + (p === null ? '' : ' · 🔋 ~' + Math.max(1, Math.round(useOf(km * 1000, p))) + '%') : 'Ver o caminho') + '</u></span><i>Ir</i></button>' + (tel ? '<a href="tel:' + tel + '" aria-label="Ligar para ' + esc(x.name) + '">📞</a>' : '');
       c.querySelector('.m').onclick = () => goNow(x); d.append(c);
     });
     if (list.length > n) { const b = node('button', 'Mostrar mais ' + Math.min(5, list.length - n), 'mo'); b.type = 'button'; b.onclick = () => { n += 5; draw(); }; d.append(b); }
@@ -4803,11 +4806,14 @@ async function food(f, all) {
   const base = (a.value || []).map((x) => ({ ...x, t: {} })), osm = (b.value || []).map((x) => ({ ...x, addr: x.addr || 'Endereço no mapa' }));
   const hit = (x) => all || (f[1] === 'Pizza' && x.k === 'z') || (f[1] === 'Café e padaria' && x.k === 'd') || f[3].test(flat(x.name)) || f[4].test(String(x.t && x.t.cuisine || ''));
   const l = byKm(at, merge(base.filter(hit), osm.filter(hit))).slice(0, 20).map((x) => ({ ...x, ic: all ? (FOOD.find((y) => y[3].test(flat(x.name))) || ['🍽️'])[0] : f[0] }));
+  if (f && !all && l.length) ate(f);
   if (l.length) return { text: 'Achei ' + (l.length === 1 ? 'este lugar' : l.length >= 20 ? 'vários lugares' : l.length + ' lugares') + (all ? '' : ' de ' + f[1].toLowerCase()) + '. O mais perto é ' + l[0].name + ', a ' + farS(l[0].km * 1300) + '. Toque em um, ou me diga o número, que eu abro a rota e vou guiando.', el: placeCards(l, OPENNOTE), pick: true };
   if (!all) { const r = await food(f, true); if (r.el) return { ...r, text: 'Não achei ' + f[1].toLowerCase() + ' cadastrado perto de você. Mas tem estes lugares para comer:' }; return r; }
   return { text: 'Não achei lugares para comer cadastrados perto de você. Quer me dizer o nome de um lugar?' };
 }
-function askFood() { expect('comida'); return { text: 'Bora resolver isso! Que tipo de comida você quer?', el: chips([...FOOD.slice(0, 8).map((f) => [f[0] + ' ' + f[1], 'quero comer ' + f[1].toLowerCase()]), ['🍽️ Tanto faz', 'tanto faz a comida']]) }; }
+function askFood() {
+  expect('comida'); const day = topFood(new Date())[0], fav = favFood(), k = topFood().map((x) => x[0]), order = [...FOOD].sort((a, b) => (k.includes(b[1]) ? 99 - k.indexOf(b[1]) : 0) - (k.includes(a[1]) ? 99 - k.indexOf(a[1]) : 0)).slice(0, 8);
+  return { text: 'Bora resolver isso' + comma() + '! ' + (day && day[1] >= 3 ? 'Pelo que eu conheço de você, hoje é dia de ' + day[0].toLowerCase() + '. Acertei? Ou prefere outra coisa?' : 'Que tipo de comida você quer?'), el: chips([...(fav && !hidden(fav) ? [['⭐ ' + fav.name, () => goNow(fav)]] : []), ...order.map((f) => [f[0] + ' ' + f[1], 'quero comer ' + f[1].toLowerCase()]), ['🍽️ Tanto faz', 'tanto faz a comida']]) }; }
 
 // ---- qualquer lugar ou endereço ----
 const NEED = [[/\bremedios?\b|farmacia/, 'farmacia'], [/\b(sacar|saque)\b|caixa eletronico/, 'caixa eletronico'], [/\b(fazer|preciso de) compras\b/, 'mercado'], [/\b(preciso de|procuro|quero) (um )?medico\b/, 'hospital'], [/abastecer/, 'posto de gasolina'], [/calibrar (os |o )?pneus?|encher (os |o )?pneus?/, 'posto de gasolina']];
@@ -4918,6 +4924,57 @@ function control(n) {
   return null;
 }
 
+
+// ===== memória da pessoa: fica no celular, aparece numa tela e pode ser apagada =====
+const memo = () => ({ name: '', facts: [], food: [], places: [], hide: [], ...(read('scooters-mem') || {}) }), setMemo = (m) => { write('scooters-mem', m); paintHr(); };
+const tag2 = (x) => tidy(x.name) + Math.round(x.lat * 500) + '_' + Math.round(x.lng * 500), hidden = (x) => memo().hide.some((h) => h.id === tag2(x)), isFav = (x) => memo().places.some((p) => p.n >= 2 && tag2(p) === tag2(x));
+const nome = () => memo().name, comma = () => (nome() ? ', ' + nome() : '');
+const wentTo = (x) => { if (!x || typeof x.lat !== 'number' || /^(casa|trabalho)$/i.test(x.name || '')) return; const m = memo(), o = m.places.find((p) => tag2(p) === tag2(x)); if (o) { o.n++; o.t = Date.now(); if (x.ic) o.ic = x.ic; } else m.places.push({ name: x.name, addr: x.addr || '', lat: x.lat, lng: x.lng, phone: x.phone || '', ic: x.ic || '📍', n: 1, t: Date.now() }); m.places = m.places.sort((a, b) => b.t - a.t).slice(0, 40); setMemo(m); };
+const ate = (f) => { const m = memo(); m.food = [...m.food, { f: f[1], t: Date.now() }].slice(-60); setMemo(m); };
+const topFood = (only) => { const k = {}, d = new Set(); for (const x of memo().food) { if (only) { const t = new Date(x.t), id = x.f + DAY0(t); if (t.getDay() !== only.getDay() || d.has(id)) continue; d.add(id); } k[x.f] = (k[x.f] || 0) + 1; } return Object.entries(k).sort((a, b) => b[1] - a[1]); };
+const favFood = () => memo().places.filter((p) => p.n >= 2 && [...FOOD.map((f) => f[0]), '🍽️'].includes(p.ic)).sort((a, b) => b.n - a.n)[0];
+const SECRET = /\b(senha|cartao|cvv|cpf|\brg\b|cnh|conta (do|no) banco|agencia|token|pin)\b.*\d|\d{3}[ .]?\d{3}[ .]?\d{3}|\d{4}[ .-]?\d{4}[ .-]?\d{4}/;
+const second = (t) => (' ' + t + ' ').replace(/ eu (gosto|adoro|amo|odeio|prefiro|nao|não|sou|tenho|como|trabalho|moro|estudo) /gi, ' $1 ').replace(/ (não |nao )?gosto /gi, (_, a) => ' você ' + (a ? 'não ' : '') + 'gosta ').replace(/ adoro /gi, ' você adora ').replace(/ amo /gi, ' você ama ').replace(/ odeio /gi, ' você odeia ').replace(/ prefiro /gi, ' você prefere ').replace(/ (não |nao )como /gi, ' você não come ').replace(/ sou /gi, ' você é ').replace(/ tenho /gi, ' você tem ').replace(/ trabalho (?=de|com|n|como)/gi, ' você trabalha ').replace(/ moro /gi, ' você mora ').replace(/ minha /gi, ' sua ').replace(/ meu /gi, ' seu ').replace(/ minhas /gi, ' suas ').replace(/ meus /gi, ' seus ').trim();
+function learn(n, q) {
+  const raw = q.trim().replace(/[.!]+$/, ''); let x;
+  if (/\?\s*$/.test(q) && !/\b(o que|oque|qual|como)\b/.test(n)) return null;
+  if ((x = n.match(/^(?:oi |ola )?(?:(?:o )?meu nome e|me chamo|me chama(?: so)? de|pode me chamar de|eu sou (?:o|a)) ([a-z][a-z' -]{1,28})$/)) && !/\b(dono|dona|mais|melhor|pior|cara|que|filho|filha|mae|pai|unic[oa]|primeir[oa]|segund[oa])\b/.test(x[1])) { const name = tail(raw, x[1]).trim().split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), m = memo(); m.name = name; setMemo(m); paintHello(); return { text: 'Prazer, ' + name + '! Vou lembrar do seu nome.' }; }
+  if (/\b(qual (e )?(o )?meu nome|como eu me chamo|voce sabe meu nome)\b/.test(n)) return { text: nome() ? 'Você é ' + nome() + '!' : 'Ainda não sei. Me diga: meu nome é...' };
+  if (/\b(o que voce (sabe|lembra|aprendeu|guardou) (sobre|de) mim|voce lembra de mim|minha memoria|me conhece)\b/.test(n)) { const m = memo(), t = topFood()[0], p = [...m.places].sort((a, b) => b.n - a.n)[0], h = habits(); setTimeout(openMem, 900); const l = [m.name && 'seu nome é ' + m.name, t && t[1] >= 2 && 'você gosta de ' + t[0].toLowerCase(), p && p.n >= 2 && 'costuma ir em ' + p.name, h.length && 'sai perto das ' + hhmm(h[0].t), ...m.facts.slice(-3).map((f) => f.text)].filter(Boolean); return { text: l.length ? 'Eu sei que ' + l.join('; ') + '. Abri a lista: você pode apagar o que quiser.' : 'Ainda sei pouco. Vou aprendendo com o uso, e você pode me ensinar: “lembra que eu gosto de sushi”.' }; }
+  if (/\b(esquec[ae]|apag[au]e?|limp[ae]) (tudo|toda?s?) .*\b(mim|memoria|sabe|aprendeu)\b|\b(apag[au]e?|limp[ae]) (a |minha |sua )+memoria\b|esquec[ae] tudo/.test(n)) { setTimeout(openMem, 900); return { text: 'Abri a sua memória. Toque em Apagar tudo e confirme.' }; }
+  if ((x = n.match(/^(?:esquece|apaga|pode esquecer)(?: isso)? que (.{3,80})$/))) { const m = memo(), w = x[1].split(/[^a-z0-9]+/).filter((z) => z.length > 3), k = m.facts.filter((f) => !w.some((z) => flat(f.text).includes(z.slice(0, 5)))); if (k.length === m.facts.length) { setTimeout(openMem, 900); return { text: 'Não achei isso na memória. Abri a lista para você conferir.' }; } m.facts = k; setMemo(m); return { text: 'Pronto, esqueci.' }; }
+  x = n.match(/^(?:(?:por favor )?(?:lembr[ae]|guard[ae]|anot[ae]|nao (?:se )?esquec[ae]|aprend[ae]|sab[ae])(?: ai| isso| de| disso)?:? (?:que )?)(.{4,140})$/); const like = !x && /^(eu )?(gosto|adoro|amo|prefiro|odeio|nao gosto|nao como|detesto)( muito| mais)? (de |d[oa] )?[a-z]/.test(n) && n.split(/\s+/).length <= 10 && !/\b(voce|vc|te|ela|ele)\b/.test(n);
+  if (x && /^(de )?(me )?(avis|cham|acord|carreg|lig)/.test(x[1])) return null; // lembrete com hora não é memória
+  if (x || like) {
+    const t = x ? tail(raw, x[1]) : raw; if (SECRET.test(flat(t))) return { text: 'Isso eu prefiro não guardar, para a sua segurança. Senhas, documentos e cartões não devem ficar aqui.' };
+    const m = memo(), text = second(t); m.facts = [...m.facts.filter((f) => flat(f.text) !== flat(text)), { text, t: Date.now() }].slice(-30); const f = pickFood(n); if (f && !/\b(nao|odeio|detesto)\b/.test(n)) m.food = [...m.food, { f: f[1], t: Date.now() }, { f: f[1], t: Date.now() }].slice(-60); setMemo(m); return { text: 'Anotei! Vou lembrar que ' + text + '.' };
+  }
+  // correção: esse lugar não serve mais
+  if (talk.place && fresh() && /\b((esse|este|essa|esta|aquele|aquela|la|lugar|ele|ela) .{0,20}(fechou|nao existe( mais)?|e ruim|nao presta|ta fechado de vez|mudou)|nao (gostei|quero mais|me mostre|mostra mais)( d?(esse|este|essa|esta|aquele|la)| mais esse)?( lugar| local)?)\b/.test(n) && n.split(/\s+/).length <= 10) { const p = talk.place, m = memo(); m.hide = [...m.hide.filter((h) => h.id !== tag2(p)), { id: tag2(p), name: p.name, t: Date.now() }].slice(-60); m.places = m.places.filter((z) => tag2(z) !== tag2(p)); setMemo(m); return { text: 'Entendi. Não mostro mais ' + p.name + '. Se foi engano, dá para desfazer em “O que eu sei sobre você”.' }; }
+  return null;
+}
+const mem = mk('mem', 'O que eu sei sobre você'); let wipe = false;
+function paintMem() {
+  const m = memo(), F = topFood().slice(0, 4), P = [...m.places].sort((a, b) => b.n - a.n).slice(0, 8), row = (ic, t, s, k) => '<div><em>' + ic + '</em><span><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span><button type="button" class="dl" data-k="' + k + '" aria-label="Apagar ' + esc(t) + '">✕</button></div>', any = m.name || m.facts.length || F.length || P.length || m.hide.length;
+  mem.querySelector('.bd').innerHTML = (any ? '' : box('🌱', 'Ainda estou te conhecendo', 'Use normalmente que eu vou aprendendo. Você também pode me ensinar aqui embaixo.', 'ok'))
+    + '<div class="ls">' + (m.name ? row('👤', m.name, 'Seu nome', 'name') : '') + m.facts.map((f, i) => row('💡', f.text[0].toUpperCase() + f.text.slice(1), '', 'fact' + i)).reverse().join('') + '</div>'
+    + (F.length ? '<h3>Comidas que você mais pede</h3><div class="ls">' + F.map(([f, c]) => row((FOOD.find((z) => z[1] === f) || ['🍽️'])[0], f, c + (c === 1 ? ' vez' : ' vezes'), 'food:' + f)).join('') + '</div>' : '')
+    + (P.length ? '<h3>Lugares aonde você foi</h3><div class="ls">' + P.map((p) => row(p.ic || '📍', p.name, p.n + (p.n === 1 ? ' vez' : ' vezes') + (p.n >= 2 ? ' · ⭐ preferido' : ''), 'pl:' + tag2(p))).join('') + '</div>' : '')
+    + (m.hide.length ? '<h3>Não mostrar mais</h3><div class="ls">' + m.hide.map((h) => row('🚫', h.name, 'Toque no ✕ para voltar a mostrar', 'hd:' + h.id)).join('') + '</div>' : '')
+    + '<div class="cd"><label class="fd2">Ensinar algo<input id="m-t" maxlength="120" autocomplete="off" placeholder="Ex.: eu gosto de sushi"></label><button type="button" class="go" data-a="ensinar">Guardar</button></div>'
+    + '<button type="button" class="ln" data-a="rotina">🕐 Horários e caminhos<span>sua rotina ›</span></button><p class="nt">Fica guardado neste celular. Quando você faz uma pergunta livre, o nome, os gostos e os lugares preferidos vão junto para a IA responder melhor. Não guardo senhas nem documentos.</p>' + (any ? '<button type="button" class="qt" data-a="tudo">' + (wipe ? 'Toque de novo para apagar tudo' : 'Apagar tudo') + '</button>' : '');
+}
+const openMem = () => { wipe = false; paintMem(); if (!mem.open) mem.showModal(); };
+mem.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, k = b.dataset.k, m = memo();
+  if (k) { if (k === 'name') m.name = ''; else if (k.startsWith('fact')) m.facts.splice(+k.slice(4), 1); else if (k.startsWith('food:')) m.food = m.food.filter((x) => x.f !== k.slice(5)); else if (k.startsWith('pl:')) m.places = m.places.filter((p) => tag2(p) !== k.slice(3)); else m.hide = m.hide.filter((h) => h.id !== k.slice(3)); setMemo(m); paintMem(); paintHello(); }
+  else if (a === 'ensinar') { const t = $('m-t').value.trim(); if (t.length < 3) return; const r = learn(flat(t), t) || learn('lembra que ' + flat(t), 'lembra que ' + t); paintMem(); if (r) { $('m-t').value = ''; $('m-t').placeholder = r.text; } }
+  else if (a === 'rotina') { mem.close(); openRot(); }
+  else if (a === 'tudo') { if (wipe) { write('scooters-mem', null); wipe = false; paintHello(); } else wipe = true; paintMem(); }
+});
+Object.assign(SCREENS, { memoria: ['a sua memória', openMem] });
+{ const f = paintHello; paintHello = () => { f(); if (nome() && lang !== 'en') { const h = $('hello-title'); h.textContent = h.textContent.replace(/^(Bom dia|Boa tarde|Boa noite)!/, '$1, ' + nome() + '!'); } }; }
+{ const f = aiContext; aiContext = () => { const d = f(), m = memo(), P = m.places.filter((p) => p.n >= 2).sort((a, b) => b.n - a.n).slice(0, 5).map((p) => p.name); if (m.name) d.nome_da_pessoa = m.name; if (m.facts.length) d.o_que_a_pessoa_pediu_para_lembrar = m.facts.slice(-10).map((x) => x.text); const t = topFood().slice(0, 3).map((x) => x[0]); if (t.length) d.comidas_preferidas = t; if (P.length) d.lugares_preferidos = P; return d; }; }
 // ---- decide o que fazer com cada frase ----
 const tail = (q, m) => (flat(q).trim().endsWith(m) ? q.trim().slice(-m.length) : m);
 async function guide(n, q) {
@@ -4959,7 +5016,7 @@ talk.pick = false; let lastEn = 0;
   if (eng) lastEn = Date.now(); else if (n0.split(' ').length > 2) lastEn = 0;
   if (!n) return as(() => f(q));
   const t = setTimeout(() => { shown = true; as(() => aiMsg(q, true)); w = aiMsg(T3('Procurando...')); }, 350);
-  try { r = await guide(n, n === n0 ? q.replace(NAME, ' ') : n.length && flat(q).endsWith(n.split(' ').slice(-2).join(' ')) ? q.replace(NAME, ' ') : n); } catch (e) { r = { text: navigator.onLine === false ? 'Estou sem internet para procurar agora. Tente de novo quando o sinal voltar.' : e && (e.code === 1 || e.code === 3 || e.message === 'GPS') ? 'Não achei a sua posição. Ligue o GPS e me peça de novo.' : 'Não consegui consultar o mapa agora. Tente de novo em instantes.' }; }
+  try { r = (!eng && learn(n0, q.replace(NAME, ' '))) || await guide(n, n === n0 ? q.replace(NAME, ' ') : n.length && flat(q).endsWith(n.split(' ').slice(-2).join(' ')) ? q.replace(NAME, ' ') : n); } catch (e) { r = { text: navigator.onLine === false ? 'Estou sem internet para procurar agora. Tente de novo quando o sinal voltar.' : e && (e.code === 1 || e.code === 3 || e.message === 'GPS') ? 'Não achei a sua posição. Ligue o GPS e me peça de novo.' : 'Não consegui consultar o mapa agora. Tente de novo em instantes.' }; }
   clearTimeout(t);
   if (!r) { if (shown) { w.remove(); $('ai-msgs').lastElementChild.remove(); } if (!(talk.pick && /^\W*(sim|quero)\W*$/.test(n))) talk.pick = false; 
     // gíria que muda o sentido (tempo, bateria, defeito): responde pela frase traduzida, mostrando a original
@@ -4985,7 +5042,7 @@ const learnCity = async () => { try { const at = prev || lastFix || read('scoote
 setTimeout(learnCity, 12000); setInterval(learnCity, 9e5);
 // fontes da internet embaixo da resposta
 window.addSources = (el, l) => { if (!Array.isArray(l) || !l.length) return; const d = node('div', '', 'src'); d.append(node('small', 'Fontes')); for (const x of l.slice(0, 4)) if (/^https:\/\//.test(x.url)) { const a = node('a', String(x.titulo || x.url).slice(0, 70)); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; d.append(a); } el.after(d); };
-Object.assign(ROT, { povo, fromEn, isEn, showEl, learnCity, guide, place, food, control, goNow, placeCards, fell, hurt, waitS: () => waitS });
+Object.assign(ROT, { memo, openMem, wentTo, povo, fromEn, isEn, showEl, learnCity, guide, place, food, control, goNow, placeCards, fell, hurt, waitS: () => waitS });
 
 // ---- volume da voz: reforça a voz natural e solta o microfone antes de falar ----
 let actx = null;
