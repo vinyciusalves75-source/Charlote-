@@ -1,2 +1,2 @@
 mkdir -p saida
-node servicos/ia.mjs 2>saida/erro.txt
+node servicos/caminho.mjs 2>saida/erro.txt
