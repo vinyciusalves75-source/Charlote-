@@ -44,7 +44,8 @@ class Ble extends BluetoothGattCallback {
     if (ad == null || !BluetoothAdapter.checkBluetoothAddress(addr)) { send("connect", false, "aparelho inválido"); return; }
     close(); this.addr = addr; tries = 0; h.postDelayed(open, 400); // o rádio precisa de um instante para sair da busca
   }
-  private final Runnable open = () -> { if (addr == null || ad == null) return; ready = false; tries++; gatt = ad.getRemoteDevice(addr).connectGatt(c, false, this, BluetoothDevice.TRANSPORT_LE); if (gatt == null) send("connect", false, "aparelho inválido"); };
+  private final Runnable open = this::openNow;
+  private void openNow() { if (addr == null || ad == null) return; ready = false; tries++; gatt = ad.getRemoteDevice(addr).connectGatt(c, false, this, BluetoothDevice.TRANSPORT_LE); if (gatt == null) send("connect", false, "aparelho inválido"); }
   void close() { h.removeCallbacks(open); addr = null; if (gatt != null) { gatt.disconnect(); gatt.close(); gatt = null; } }
 
   @Override public void onConnectionStateChange(BluetoothGatt g, int st, int state) {
