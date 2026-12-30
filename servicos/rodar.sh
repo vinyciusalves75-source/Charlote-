@@ -1,1 +1,1 @@
-mkdir -p saida; node servicos/foto.mjs
+mkdir -p saida; node servicos/seguro.mjs
