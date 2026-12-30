@@ -5891,7 +5891,7 @@ function found27(how) {
 const vibrate27 = (p) => { try { navigator.vibrate(p); } catch (e) {} };
 function ask27b() { // só voz, sem botão: quem ficou perto dela por alguns segundos achou
   if (!hunt || hunt.ok || hunt.asked) return; hunt.asked = true; vibrate27(80); const me = hunt; navSay('Chegamos na sua scooter. Se ainda não achou, é só me falar.', { p: 2 });
-  clearTimeout(me.t); const see = () => { if (hunt !== me || me.ok || !me.asked || !isPark()) return; if (prev && M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) > 38) { me.asked = false; return; } if (ear && ear.busy) { me.t = setTimeout(see, 4000); return; } found27('tempo'); }; me.t = setTimeout(see, 14000);
+  clearTimeout(me.t); const see = () => { if (hunt !== me || me.ok || !me.asked || !isPark()) return; if (prev && M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) > 38) { me.asked = false; return; } if (ROT.ear && ROT.ear.busy) { me.t = setTimeout(see, 4000); return; } found27('tempo'); }; me.t = setTimeout(see, 14000);
 }
 function not27() { if (!hunt || hunt.ok) return; clearTimeout(hunt.t); hunt.asked = false; hunt.no = Date.now(); hunt.at = prev ? [prev.lat, prev.lng] : null; const d = prev ? M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) : 0; navSay('Tudo bem, continuo com você. ' + (d > 12 ? 'Ela está a uns ' + farS(d) + '. ' : 'O ponto salvo é bem aqui. ') + 'Olhe em volta: o GPS pode errar alguns metros.', { p: 2 }); }
 { const f = arrive; arrive = (sure) => { if (!isPark()) return f(sure); if (sure === true) return hunt && found27('voz'); if (!prev || M([prev.lat, prev.lng], [N.to.lat, N.to.lng]) > 24) return; if (hunt && !(hunt.no && (Date.now() - hunt.no < 45000))) ask27b(); }; }
