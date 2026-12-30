@@ -185,7 +185,7 @@ try {
   await js("ROT.openLesson('retrovisor')"); await wait(1000); shot('12-espelho'); await js("[...document.querySelectorAll('dialog[open]')].forEach(d=>d.close())");
   sh(`shell pm grant ${APP} android.permission.CAMERA`); await js("fullMap(true)"); await wait(1500);
   { const o = await js("(async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const n=s.getVideoTracks().length;s.getTracks().forEach(t=>t.stop());return 'video '+n}catch(e){return e.name}})()"); ok('câmera abre no app', o === 'video 1', o); }
-  await js("ROT.openCam('buraco')"); await wait(4000); shot('12-camera'); await js("[...document.querySelectorAll('dialog[open]')].forEach(d=>d.close());fullMap(false);go('home')");
+  await js("ROT.openCam('buraco')"); await wait(5000); shot('12-camera'); { const o = await js("(()=>{const c=document.querySelector('.cv27'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0,z=0;for(let i=3;i<d.length;i+=4096){z++;a+=d[i]>250}return JSON.stringify([c.width,c.height,a/z])})()"); ok('imagem da câmera na tela', JSON.parse(o)[2] > 0.95, o); } await js("[...document.querySelectorAll('dialog[open]')].forEach(d=>d.close());fullMap(false);go('home')");
   parado('novidades 2.7');
   // bloqueio, voz, cópia
   ok('fala termina', await js("Promise.race([phoneSpeak('Oi').then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])"), 'vozes ' + await js('speechSynthesis.getVoices().length'));
