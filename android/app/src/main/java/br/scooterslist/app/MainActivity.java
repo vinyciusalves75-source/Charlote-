@@ -46,7 +46,12 @@ public class MainActivity extends Activity {
       event(n, d);
     });
     nina = new Nina(this, this::event);
-    ouvido = new Ouvido(this, this::event, f -> voz.text(f, Ouvido.RATE, "pt-BR", "ouv"));
+    ouvido = new Ouvido(this, this::event, new Ouvido.Phrase() {
+      private Voz.Live l;
+      @Override public void begin() { l = voz.live("pt-BR", "ouv"); }
+      @Override public void more(short[] w) { if (l != null) l.more(w); }
+      @Override public void end(boolean keep) { if (l != null) l.close(keep); l = null; }
+    });
     setVolumeControlStream(AudioManager.STREAM_MUSIC); // os botões de volume mexem na voz e na música
     focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
@@ -220,7 +225,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.8.2"; }
+    @JavascriptInterface public String version() { return "2.8.3"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -264,6 +269,11 @@ public class MainActivity extends Activity {
     /** Sobe o som do celular enquanto ela fala (nível 1 ou 2) e devolve depois (0). */
     @JavascriptInterface public void firme(int nivel) { if (nivel > 0) audio.lift(nivel); else audio.drop(); }
     @JavascriptInterface public int somAgora() { return audio.now(); }
+    /** Conferência: passa uma frase falada pelo caminho inteiro, na velocidade de uma pessoa falando. */
+    @JavascriptInterface public void ouvirAoVivo() { voz.sample((d, r) -> new Thread(() -> {
+      java.nio.ShortBuffer s = java.nio.ByteBuffer.wrap(d).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer(); int n = (int) ((long) s.remaining() * Ouvido.RATE / r); Voz.Live l = voz.live("pt-BR", "ouvAo"); if (l == null) return;
+      for (int i = 0; i + 512 <= n; i += 512) { short[] w = new short[512]; for (int k = 0; k < 512; k++) w[k] = s.get((int) Math.min(s.remaining() - 1, (long) (i + k) * r / Ouvido.RATE)); l.more(w); SystemClock.sleep(32); } l.close(true);
+    }).start()); }
     @JavascriptInterface public void ouvirTeste() { voz.sample((d, r) -> { String o; try { o = Ouvido.probe(MainActivity.this, d, r); } catch (Exception e) { o = "{\"erro\":" + JSONObject.quote(String.valueOf(e)) + "}"; } event("ouvTeste", o); }); }
     @JavascriptInterface public void volume(int v) { audio.volume(v); }
     @JavascriptInterface public void openApp(String pkg) {

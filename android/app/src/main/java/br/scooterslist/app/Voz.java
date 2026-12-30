@@ -80,6 +80,43 @@ class Voz {
       } catch (InterruptedException | IOException | RuntimeException e) { got.accept(new byte[0], RATE); } finally { t.shutdown(); }
     }).start();
   }
+  // ---- texto enquanto a pessoa fala: o áudio vai para o Android na hora, sem esperar a frase acabar ----
+  private Live open, wait; private final Object lock = new Object();
+  static final String[] KNOWN = {"Charlote", "Oi Charlote", "Charlote, me leva para", "Charlote, qual a próxima curva", "scooter", "Marialva", "Sarandi", "Maringá", "supermercado", "farmácia", "oficina", "pizzaria"};
+  class Live {
+    final LinkedBlockingQueue<byte[]> q = new LinkedBlockingQueue<>(); final byte[] end = new byte[0]; volatile boolean drop, done; SpeechRecognizer r; ParcelFileDescriptor[] p; final StringBuilder all = new StringBuilder(); String part = ""; final String lang, ev; long t0 = SystemClock.elapsedRealtime(), tEnd;
+    Live(String lang, String ev) { this.lang = lang; this.ev = ev; }
+    void more(short[] w) { if (done || drop) return; ByteBuffer b = ByteBuffer.allocate(w.length * 2).order(ByteOrder.LITTLE_ENDIAN); for (short v : w) b.putShort(v); q.add(b.array()); }
+    void close(boolean keep) { tEnd = SystemClock.elapsedRealtime(); if (!keep) { drop = true; q.add(end); ui.post(() -> finish("")); return; } q.add(new byte[RATE / 2]); q.add(end); ui.postDelayed(() -> finish("tempo"), 6000); }
+    void finish(String why) {
+      if (done) return; done = true; String t = all.toString().trim(); if (t.isEmpty()) t = part.trim();
+      if (!drop) try { out.event(ev, new JSONObject().put("ok", !t.isEmpty()).put("text", t).put("why", why).put("ms", tEnd > 0 ? SystemClock.elapsedRealtime() - tEnd : 0)); } catch (JSONException ignored) {}
+      q.clear(); q.add(end); SpeechRecognizer x = r; r = null; if (x != null) try { x.destroy(); } catch (RuntimeException ignored) {} if (p != null) try { p[0].close(); } catch (IOException ignored) {}
+      Live n; synchronized (lock) { if (open == this) open = null; n = open == null ? wait : null; if (n != null) { wait = null; open = n; } } if (n != null) n.go();
+    }
+    void go() {
+      if (done) return; if (drop) { finish(""); return; } try { p = ParcelFileDescriptor.createPipe(); } catch (IOException e) { finish("pipe"); return; }
+      SpeechRecognizer me = r = SpeechRecognizer.createSpeechRecognizer(c);
+      me.setRecognitionListener(new RecognitionListener() {
+        private String one(Bundle b) { ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0); }
+        @Override public void onResults(Bundle b) { String t = one(b); if (!t.isEmpty()) all.append(' ').append(t); finish("ok"); }
+        @Override public void onSegmentResults(Bundle b) { String t = one(b); if (!t.isEmpty()) { all.append(' ').append(t); part = ""; } }
+        @Override public void onEndOfSegmentedSession() { finish("ok"); }
+        @Override public void onError(int e) { finish("erro " + e); }
+        @Override public void onPartialResults(Bundle b) { String t = one(b); if (!t.isEmpty() && !done) { part = t; out.event(ev + "Parte", JSONObject.quote((all + " " + t).trim())); } }
+        @Override public void onReadyForSpeech(Bundle b) {} @Override public void onBeginningOfSpeech() {} @Override public void onRmsChanged(float v) {} @Override public void onBufferReceived(byte[] b) {} @Override public void onEndOfSpeech() {} @Override public void onEvent(int t, Bundle b) {}
+      });
+      me.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+          .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, p[0]).putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1).putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT).putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, RATE)
+          .putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE).putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, new ArrayList<>(Arrays.asList(KNOWN))));
+      ParcelFileDescriptor w = p[1]; new Thread(() -> { try (OutputStream o = new ParcelFileDescriptor.AutoCloseOutputStream(w)) { for (;;) { byte[] b = q.take(); if (b == end) break; o.write(b); } } catch (IOException | InterruptedException ignored) {} }, "texto").start();
+      ui.postDelayed(() -> finish("tempo"), 25000);
+    }
+  }
+  /** Começa a transformar em texto uma fala que ainda está acontecendo. */
+  Live live(String lang, String ev) {
+    if (Build.VERSION.SDK_INT < 33) return null; Live l = new Live(lang, ev), old = null; boolean first; synchronized (lock) { first = open == null; if (first) open = l; else { old = wait; wait = l; } } if (old != null) { old.drop = true; old.done = true; } if (first) ui.post(l::go); return l;
+  }
   void text(byte[] data, int rate, String lang, String ev) {
     if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isRecognitionAvailable(c)) { out.event(ev, "{\"ok\":false,\"why\":\"sem suporte\"}"); return; }
     ui.post(() -> {

@@ -12,10 +12,11 @@ import java.util.*;
 /** Escuta o tempo todo e separa voz humana de carro, moto e vento. Só o trecho com voz segue para virar texto. */
 class Ouvido {
   interface Out { void event(String name, Object data); }
-  interface Phrase { void got(byte[] pcm); }
+  /** Recebe a fala enquanto ela acontece. fim(false) = era curta demais, pode esquecer. */
+  interface Phrase { void begin(); void more(short[] w); void end(boolean keep); }
   static final int RATE = 16000, WIN = 512; // 32 ms
   private final Context c; private final Out out; private final Phrase phrase;
-  private volatile boolean on; volatile boolean meter; private volatile long muteTill; private Thread th;
+  private volatile boolean on; volatile boolean meter, fast; private volatile long muteTill; private Thread th;
   Ouvido(Context c, Out out, Phrase phrase) { this.c = c; this.out = out; this.phrase = phrase; }
 
   /** Rede neural pequena (Silero) que diz, a cada 32 ms, a chance de haver voz. */
@@ -36,21 +37,32 @@ class Ouvido {
     @Override public void close() { try { s.close(); } catch (OrtException ignored) {} }
   }
 
+  /** Aumenta sozinho a voz que chega baixa ou de longe, sem estourar a que chega forte. */
+  static class Gain {
+    private double env = 300;
+    void up(short[] w) {
+      double e = 0; for (short v : w) e += v * (double) v; e = Math.sqrt(e / w.length); env += (e - env) * (e > env ? .35 : .015);
+      double g = Math.min(12, Math.max(1, 2600 / Math.max(env, 1))); if (g < 1.05) return; for (int i = 0; i < w.length; i++) w[i] = (short) (Math.tanh(w[i] / 32768.0 * g) * 32760);
+    }
+  }
+
   /** Junta as janelas com voz numa frase, com um pouco de som antes e depois. */
   static class Cutter {
-    private final ArrayDeque<short[]> pre = new ArrayDeque<>(); private ByteArrayOutputStream buf; private int warm, quiet, voiced, len;
-    void reset() { pre.clear(); buf = null; warm = quiet = voiced = len = 0; }
+    private final ArrayDeque<short[]> pre = new ArrayDeque<>(); private ByteArrayOutputStream buf; private int warm, quiet, voiced, len; final List<short[]> now = new ArrayList<>(); boolean live, ended, kept;
+    void reset() { pre.clear(); buf = null; warm = quiet = voiced = len = 0; live = false; }
     boolean busy() { return buf != null; }
-    private void add(short[] w) { ByteBuffer b = ByteBuffer.allocate(w.length * 2).order(ByteOrder.LITTLE_ENDIAN); for (short v : w) b.putShort(v); buf.write(b.array(), 0, w.length * 2); len++; }
+    private void add(short[] w) { now.add(w); ByteBuffer b = ByteBuffer.allocate(w.length * 2).order(ByteOrder.LITTLE_ENDIAN); for (short v : w) b.putShort(v); buf.write(b.array(), 0, w.length * 2); len++; }
     byte[] push(short[] w, float p) {
+      now.clear(); ended = false;
       if (buf == null) {
         pre.add(w); if (pre.size() > 18) pre.poll();
         warm = p > 0.6f ? warm + 1 : Math.max(0, warm - 1);
-        if (warm >= 4) { buf = new ByteArrayOutputStream(); voiced = warm; quiet = 0; len = 0; for (short[] q : pre) add(q); pre.clear(); }
+        if (warm >= 3) { buf = new ByteArrayOutputStream(); live = true; voiced = warm; quiet = 0; len = 0; for (short[] q : pre) add(q); pre.clear(); }
         return null;
       }
       add(w); if (p > 0.5f) voiced++; quiet = p < 0.35f ? quiet + 1 : 0;
-      if (quiet > 22 || len > 310) { byte[] r = voiced >= 9 ? buf.toByteArray() : null; reset(); return r; }
+      // frase curta, como o nome dela, fecha mais rápido; frase comprida aguenta uma pausa para respirar
+      if (quiet > (voiced < 32 ? 14 : 20) || len > 400) { byte[] r = voiced >= 7 ? buf.toByteArray() : null; reset(); ended = true; kept = r != null; return r; }
       return null;
     }
   }
@@ -65,26 +77,28 @@ class Ouvido {
     on = true; Thread me = new Thread(() -> loop(r), "ouvido"); th = me; me.start(); return true;
   }
   private void loop(AudioRecord r) {
-    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO); Gain gain = new Gain();
+    if (Build.VERSION.SDK_INT >= 29) try { r.setPreferredMicrophoneDirection(MicrophoneDirection.MIC_DIRECTION_TOWARDS_USER); r.setPreferredMicrophoneFieldDimension(0.4f); } catch (RuntimeException ignored) {}
     AudioEffect ns = null, ec = null; String fail = null;
     try { if (NoiseSuppressor.isAvailable()) { ns = NoiseSuppressor.create(r.getAudioSessionId()); if (ns != null) ns.setEnabled(true); } if (AcousticEchoCanceler.isAvailable()) { ec = AcousticEchoCanceler.create(r.getAudioSessionId()); if (ec != null) ec.setEnabled(true); } } catch (RuntimeException ignored) {}
     try (Net net = new Net(c)) {
-      Cutter cut = new Cutter(); long shown = 0; float top = 0; double loud = 0; int got = 0; ArrayDeque<Long> sent = new ArrayDeque<>();
+      Cutter cut = new Cutter(); long shown = 0; boolean open = false; float top = 0; double loud = 0; int got = 0; ArrayDeque<Long> sent = new ArrayDeque<>();
       while (on && th == Thread.currentThread()) {
         if (SystemClock.elapsedRealtime() < muteTill) { // ela está falando: fecha o microfone, para o celular não baixar o som dela
           if (r.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) try { r.stop(); } catch (IllegalStateException ignored) {}
-          cut.reset(); net.reset(); SystemClock.sleep(40); continue;
+          if (open) { phrase.end(false); open = false; } cut.reset(); net.reset(); SystemClock.sleep(25); continue;
         }
         if (r.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { try { r.startRecording(); } catch (IllegalStateException e) { fail = "mic"; break; } if (r.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { fail = "mic"; break; } }
         short[] w = new short[WIN]; int n = 0; while (n < WIN) { int k = r.read(w, n, WIN - n); if (k <= 0) { fail = "mic"; break; } n += k; }
         if (fail != null) break;
         long now = SystemClock.elapsedRealtime();
-        if (now < muteTill) { cut.reset(); net.reset(); continue; } // ela está falando: não escuta a própria voz
+        if (now < muteTill) { if (open) { phrase.end(false); open = false; } cut.reset(); net.reset(); continue; } // ela está falando: não escuta a própria voz
         double e = 0; for (short v : w) e += v * (double) v; e = Math.sqrt(e / WIN);
-        float p = net.voice(w, 0, 1); boolean was = cut.busy(); byte[] f = cut.push(w, p); if (!was && cut.busy()) out.event("ouvVoz", true);
+        gain.up(w); float p = net.voice(w, 0, 1); boolean was = cut.busy(); cut.push(w, p);
+        if (!was && cut.busy()) { while (!sent.isEmpty() && now - sent.peek() > 60_000) sent.poll(); open = sent.size() < 24; if (open) { sent.add(now); phrase.begin(); } out.event("ouvVoz", true); }
+        if (open) { for (short[] q : cut.now) phrase.more(q); if (cut.ended) { phrase.end(cut.kept); open = false; } }
         top = Math.max(top, p); loud = Math.max(loud, e); got++;
         if (meter && now - shown > 90) { shown = now; out.event("ouvLvl", "{\"v\":" + Math.min(100, Math.round(loud / 45)) + ",\"p\":" + Math.round(top * 100) + "}"); top = 0; loud = 0; }
-        if (f != null) { while (!sent.isEmpty() && now - sent.peek() > 60_000) sent.poll(); if (sent.size() < 14) { sent.add(now); phrase.got(f); } }
       }
     } catch (IOException | OrtException | RuntimeException e) { fail = String.valueOf(e.getMessage()); }
     try { r.stop(); } catch (IllegalStateException ignored) {}

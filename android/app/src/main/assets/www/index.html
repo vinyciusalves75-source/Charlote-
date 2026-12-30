@@ -1402,7 +1402,7 @@ function pieces(text) {
   const out = [];
   for (let one of text.split(/(?<=[.!?…])\s+|\n+/)) {
     one = one.trim(); if (!one) continue;
-    if (!out.length && one.length > 110) { const k = one.slice(0, 110).search(/[,;:](?=[^,;:]*$)/); if (k > 25) { out.push(one.slice(0, k + 1)); one = one.slice(k + 1).trim(); } }
+    const mx = window.nina27 && nina27.on() ? 64 : 110; if (!out.length && one.length > mx) { const k = one.slice(0, mx).search(/[,;:](?=[^,;:]*$)/); if (k > 25) { out.push(one.slice(0, k + 1)); one = one.slice(k + 1).trim(); } }
     const last = out.at(-1), room = [0, 20, 80][out.length] || 150;
     if (last && (last.length < room || one.length < 4) && last.length + one.length < (out.length === 2 ? 150 : 240)) out[out.length - 1] = last + ' ' + one; else out.push(one);
   }
@@ -3196,7 +3196,7 @@ $('ai-talk').onclick = async () => {
     liveState('think', L('Pensando…', 'Thinking…'));
     const song = /m[uú]sica|volume|faixa|spotify|deezer|apple|\bsom\b|song|music/i.test(text);
     if (song) { freeMusic(); await nap(400); }
-    const answer = await ask(text);
+    const answer = await (window.reply27 || ask)(text);
     if (LV !== me) return;
     liveState('talk', L('Falando…', 'Speaking…')); $('lv-c').textContent = L('Toque nela para parar.', 'Tap her to stop.');
     await speak(answer);
@@ -5365,7 +5365,7 @@ const rest27 = () => { clearTimeout(rest27.t); rest27.t = setTimeout(() => { if 
 const VC = 'scooters-fala3', vkey = (t) => 'https://fala.local/' + encodeURIComponent(t).slice(0, 600); let vN = 0; try { caches.delete('scooters-fala'); caches.delete('scooters-fala2'); } catch (e) {}
 const vGet = async (t) => { try { const c = await caches.open(VC), r = await c.match(vkey(t)); return r ? URL.createObjectURL(await r.blob()) : null; } catch (e) { return null; } };
 const vPut = async (t, b) => { try { const c = await caches.open(VC); await c.put(vkey(t), new Response(b, { headers: { 'content-type': b.type || 'audio/mpeg' } })); if (++vN % 12 === 1) { const k = await c.keys(); for (const x of k.slice(0, Math.max(0, k.length - 120))) await c.delete(x); } } catch (e) {} };
-{ const f = voiceOf; voiceOf = async (t) => { const road = t.length < 130 && /\b(vire|siga|entre|metros|rotat|retorno|direita|esquerda|chegamos|recalculando|buraco|lombada|sem[aá]foro|vamos l[aá])/i.test(t), had = road && await vGet(t); if (had) return had; if (!navigator.onLine && !nina27.on()) throw new Error('sem internet'); const u = await f(t, road); if (road) fetch(u).then((r) => r.blob()).then((b) => { if (b.size > 2000) vPut(t, b); }).catch(() => {}); return u; }; }
+{ const f = voiceOf; voiceOf = async (t) => { const road = t.length < 130 && /\b(vire|siga|entre|metros|rotat|retorno|direita|esquerda|chegamos|recalculando|buraco|lombada|sem[aá]foro|vamos l[aá]|^oi!|deixa eu ver|instante|vou te dizer)/i.test(t), had = road && await vGet(t); if (had) return had; if (!navigator.onLine && !nina27.on()) throw new Error('sem internet'); const u = await f(t, road); if (road) fetch(u).then((r) => r.blob()).then((b) => { if (b.size > 2000) vPut(t, b); }).catch(() => {}); return u; }; }
 // deixa prontas as próximas falas do caminho antes de precisar delas
 let ahead27b = 0, aheadNo = 0;
 window.ready27 = async () => {
@@ -5535,9 +5535,9 @@ const start = () => NV.up || (NV.up = (async () => {
   // se o celular não aguentou carregar a voz duas vezes seguidas, usa a voz simples e não insiste
   const tries = +read('scooters-ninafalha') || 0; if (tries >= 2) throw new Error('memória'); write('scooters-ninafalha', tries + 1);
   await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('tempo')), 90000); natOn('ninaOk', (ms) => { clearTimeout(t); NV.ms = ms; ok(); }); natOn('ninaNao', (e) => { clearTimeout(t); no(new Error(e)); }); NAT.ninaStart(); });
-  NV.st = 'pronta'; write('scooters-ninafalha', 0); fishOk = true; clips.clear(); aheadNo = 0; fillVoices(); $('voice-note').textContent = 'A voz da Charlote funciona no próprio celular, mesmo sem internet. Voz: Supertonic, da Supertone.';
+  NV.st = 'pronta'; write('scooters-ninafalha', 0); fishOk = true; clips.clear(); aheadNo = 0; fillVoices(); setTimeout(() => window.aquece27 && aquece27(), 1500); $('voice-note').textContent = 'A voz da Charlote funciona no próprio celular, mesmo sem internet. Voz: Supertonic, da Supertone.';
 })().catch((e) => { NV.st = 'nao'; NV.err = String(e && e.message || e); if (NV.err !== 'memória') write('scooters-ninafalha', 0); checkFish(); throw e; }));
-window.nina27 = { st: () => NV.st, busy: () => NV.q.size > 0, on: () => NV.st === 'pronta' || NV.st === 'vindo', info: () => [NV.st, NV.ms, NV.last, NV.err], words: words27, start: () => start().catch(() => {}), later: (t) => NV.low.add(t), say: async (t, road) => { await start(); return new Promise((ok, no) => { const id = ++NV.id, low = NV.low.delete(t); NV.q.set(id, { ok, no }); NAT.ninaSay(id, words27(t), 1, NV.last > 2500 ? 5 : 8, low); setTimeout(() => { if (NV.q.delete(id)) no(new Error('tempo')); }, 60000); }); } };
+window.nina27 = { st: () => NV.st, busy: () => NV.q.size > 0, on: () => NV.st === 'pronta' || NV.st === 'vindo', info: () => [NV.st, NV.ms, NV.last, NV.err], words: words27, start: () => start().catch(() => {}), later: (t) => NV.low.add(t), say: async (t, road) => { await start(); return new Promise((ok, no) => { const id = ++NV.id, low = NV.low.delete(t); NV.q.set(id, { ok, no }); NAT.ninaSay(id, words27(t), 1, NV.last > 2500 ? 5 : road ? 8 : 6, low); setTimeout(() => { if (NV.q.delete(id)) no(new Error('tempo')); }, 60000); }); } };
 // a pessoa escolheu esta voz para a Charlote: quem estava na voz simples passa para ela uma vez; depois vale o que cada um escolher
 if (NAT && NAT.ninaSay && read('scooters-27nina') !== 1) { write('scooters-27nina', 1); write('scooters-ninafalha', 0); try { localStorage.setItem('scooters-voz-pt', '__fish'); } catch (e) {} setTimeout(() => { fillVoices(); nina27.start(); }, 1200); }
 else if (NAT && NAT.ninaSay && wants()) setTimeout(() => { if (lang !== 'en') nina27.start(); }, 1200);
@@ -5547,7 +5547,7 @@ else if (NAT && NAT.ninaSay && wants()) setTimeout(() => { if (lang !== 'en') ni
 // ---- 3. ouvir o tempo todo: o Android separa voz de barulho e só a voz vira texto ----
 const NAME27 = /\b(?:oi|ola|ei|e ai|o|hey|hi|ok)?\s*(?:ch|x|sh|j)?(?:[xs]?h?arl[oe]t+[aei]?|carlot+[aei]|chalot[ei]|charlo|charlie|sharlot+[aei]?)\b[\s,.!?:]*/;
 const ear = { on: false, till: 0, heard: 0, busy: false, last: '' }, earOk = () => !!(NAT && NAT.ouvir && NAT.recOk() === 'sim');
-const earWant = () => voice && earOk() && $('gate').hidden && !R && !LV && (!document.hidden || !!(N && N.on && !N.done));
+const earWant = () => earOk() && $('gate').hidden && !R && (LV ? !!live27.cb && !LV.muted : voice) && (!document.hidden || !!(N && N.on && !N.done));
 function earSync() { if (!NAT || !NAT.ouvir) return; const w = earWant(); ear.on = NAT.ouvindo(); if (w !== ear.on) { ear.on = w ? NAT.ouvir(true) : (NAT.ouvir(false), false); paintEar(); } }
 { const f = listen; listen = () => { if (earOk()) { if (rec) { try { rec.abort(); } catch (e) {} } earSync(); return; } return f(); }; }
 const paintEar = () => { $('ai-open').classList.toggle('listening', voice); };
@@ -5556,18 +5556,35 @@ let lifts = 0, toldMute = 0; const lift27 = (on) => { if (!NAT || !NAT.firme) re
 // enquanto ela fala, não escuta a própria voz
 { const f = out27; out27 = async (x, t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(x, t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
 { const f = speakNow; speakNow = async (t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
+// frases curtas dela, já prontas para sair na hora
+const SHORT27 = { oi: ['Oi! Pode falar.', 'Oi! Estou aqui.', 'Oi! Me diga.'], pensa: ['Deixa eu ver.', 'Só um instante.', 'Já vou te dizer.'] }; let sh27 = 0; const short27 = (k) => SHORT27[k][sh27++ % SHORT27[k].length];
+const warm27 = () => { if (nina27.st() === 'pronta') for (const k in SHORT27) for (const t of SHORT27[k]) { nina27.later(clean(t)); clipOf(t); } };
+// responde; se a resposta demorar, avisa que ouviu, para a pessoa não achar que ela está muda
+async function reply27(q) {
+  let filler = null; const t = setTimeout(() => { if (!(N && N.on && !N.done && dueIn() < 6)) filler = speak(short27('pensa')).catch(() => {}); }, 1500);
+  let a = ''; try { a = await ask(q); } finally { clearTimeout(t); } if (filler) await filler; return a;
+}
+window.aquece27 = warm27; window.reply27 = reply27; let calls27 = 0;
 async function heard27(text) {
   text = String(text || '').trim(); if (!text || ear.busy || !$('gate').hidden || R || LV) return false;
   const n = flat(text), m = n.match(NAME27), open = Date.now() < ear.till; ear.last = text; paintEarPage();
   if (!m && C27.nome && !open) return false; if (!m && !C27.nome && !open && n.split(' ').length < 2) return false;
-  const q = m ? text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length) : text, clean27 = q.replace(/^[\s,.!?:]+/, '').trim(); ear.busy = true; ear.heard = Date.now(); paintNav();
+  const q = m ? text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length) : text, clean27 = q.replace(/^[\s,.!?:]+/, '').trim(); ear.heard = Date.now(); const me = ++calls27;
+  if (!clean27) { // só o nome: toquinho na hora e continua ouvindo; se a pessoa não emendar o pedido, ela pergunta
+    ear.till = Date.now() + 10000; ear.voz = 0; dingAt = 0; mineAt = 0; ding27(); if (navigator.vibrate) navigator.vibrate(40); paintNav();
+    setTimeout(async () => { if (me !== calls27 || ear.busy || LV || R || ear.voz) return; ear.busy = true; try { await speak(short27('oi')); } finally { ear.busy = false; ear.till = Date.now() + 10000; paintNav(); } }, 1100); return true;
+  }
+  ear.busy = true; paintNav();
   try {
-    if (!clean27) { ear.till = Date.now() + 9000; await speak('Oi! Pode falar.'); ear.till = Date.now() + 9000; return true; }
     const riding2 = N && N.on && !N.done && isFull(); if (!riding2 && !$('ai').open && !document.hidden) $('ai').showModal();
-    const a = await ask(clean27); if (a) await speak(a); ear.till = Date.now() + (/\?\s*$/.test(a || '') ? 9000 : 5000); return true;
+    const a = await reply27(clean27); if (a) await speak(a); ear.till = Date.now() + (/\?\s*$/.test(a || '') ? 10000 : 6000); return true;
   } finally { ear.busy = false; paintNav(); }
 }
-if (NAT && NAT.ouvir) { natOn('ouv', (d) => { if (d && d.text) heard27(d.text); }); natOn('ouvVoz', () => { ear.heard = Date.now(); if (N && N.on) { paintNav(); setTimeout(paintNav, 2600); } }); natOn('ouvFim', () => { ear.on = false; }); natOn('ouvLvl', (d) => earLvl(d)); }
+// na conversa pelo botão, o mesmo ouvido: com ganho automático e o texto saindo enquanto a pessoa fala
+const live27 = { cb: null, part: null };
+if (NAT && NAT.ouvir) { natOn('ouv', (d) => { if (d) ear.ms = d.ms; if (live27.cb) { if (d && d.text) live27.cb(d.text); return; } if (d && d.text) heard27(d.text); });
+  natOn('ouvParte', (t) => { ear.heard = Date.now(); if (live27.part) return live27.part(t); if (!ear.busy && Date.now() > (ear.saw || 0) && NAME27.test(flat(t))) { ear.saw = Date.now() + 4000; if (navigator.vibrate) navigator.vibrate(30); paintNav(); setTimeout(paintNav, 2600); } });
+  natOn('ouvVoz', () => { ear.voz = Date.now(); ear.heard = Date.now(); if (N && N.on) { paintNav(); setTimeout(paintNav, 2600); } }); natOn('ouvFim', () => { ear.on = false; }); natOn('ouvLvl', (d) => { if (live27.cb) return level2(Math.min(100, d.v * 1.4)); earLvl(d); }); }
 // quem já deu o microfone passa a ser ouvido sempre; a escolha continua nas configurações
 if (read('scooters-27ouvir') !== 1) { write('scooters-27ouvir', 1); if (NAT && NAT.ouvir && NAT.has('mic') && !voice) setTimeout(() => { voice = true; voiceLabel(); try { localStorage.setItem('scooters-voice', '1'); } catch (e) {} earSync(); }, 2500); }
 
@@ -5860,6 +5877,10 @@ showEl = (e) => { if (!e) return; $('ai-msgs').append(e); const h = $('ai-msgs')
 host = () => $('ai-msgs');
 // toque num botão de sugestão no meio da conversa: vale como fala, sem encerrar
 window.pick27 = () => talk.pick; window.say27 = (t) => { if (!LV) return false; LV.inject = t; if (LV.state === 'hear') { if (LV.stop) LV.stop(); } else hush(); return true; };
+{ const f = hear; hear = (o, part) => {
+  if (o !== LV || !earOk() || foneLive || !NAT.ouvirMedir) return f(o, part);
+  return new Promise((ok) => { let fin = false; const end = (t) => { if (fin) return; fin = true; clearTimeout(tm); live27.cb = live27.part = null; o.stop = null; NAT.ouvirMedir(false); ok(t || ''); }, tm = setTimeout(() => end(''), 25000);
+    o.stop = () => end(''); live27.cb = end; live27.part = part; NAT.ouvirMudo(0); NAT.ouvirMedir(true); earSync(); setTimeout(() => { if (!fin && !NAT.ouvindo() && !NAT.ouvir(true)) { fin = true; clearTimeout(tm); live27.cb = live27.part = null; f(o, part).then(ok); } }, 900); }); }; }
 { const f = hear; hear = async (o, part) => { const take = () => { const t = o.inject; o.inject = ''; return t; }; if (o === LV && o.inject) return take(); const r = await f(o, part); return o.inject && o === LV ? take() : r; }; }
 // quando a busca vem pela IA, ela espera o resultado e fala as opções, em vez de só dizer “Procurando”
 { const f = ask; ask = async (q) => { late27p = null; const a = await f(q), p = late27p; late27p = null; if (!p) return a; const t = await Promise.race([p, nap(15000)]); if (!t) return a; for (const x of [...$('ai-msgs').querySelectorAll('p')].slice(-6)) if (/^Procurando/.test(x.textContent) && x.textContent.length < 100) x.remove(); return /^Procurando/.test(a || '') ? t : (a ? a + ' ' : '') + t; }; }
