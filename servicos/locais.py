@@ -19,7 +19,7 @@ import bisect
 def dkm(a,b,x,y): return math.hypot((a-x)*111.2,(b-y)*111.2*math.cos(math.radians(a)))
 def plain(t): return ''.join(x for x in unicodedata.normalize('NFD',(t or '').lower()) if not unicodedata.combining(x))
 R=re.compile
-SCO=R(r"scooter|patinete|\be-?bikes?\b|(moto|bike|bicicleta|ciclomotor|triciclo|autopropelido)\w*\W+(\w+\W+)?eletric|eletric\w*\W+(\w+\W+)?(moto|bike|bicicleta|triciclo)s?\b|\bev\b\W*\w+|mobilidade eletrica|\bvoltz\b|\bwatts\b.*(moto|mobil)|veloster")
+SCO=R(r"scooter|patinete|\be-?bikes?\b|(moto|bike|bicicleta|ciclomotor|triciclo|autopropelido)\w*\W+(\w+\W+)?eletric|eletric\w*\W+(\w+\W+)?(moto|bike|bicicleta|triciclo)s?\b|\bev\b\W*(japon|motors?|moto|mob|bike|scooter|store|point|2 ?rodas)|mobilidade eletrica|\bvoltz\b|\bwatts\b.*(moto|mobil)|veloster")
 SCOBAD=R(r"motorhome|motores|motor\b|aluguel de patinete|paisagis|imove|even|energia solar|cooter")
 NOTE=R(r'igreja|notebook|lava ?car|locadora|rental|aluguel|\bcarros?\b|geely|energia|celular|informatica|eventos')
 NOVEH=R(r"home_service|real_estate|clinic|medical|health|restaurant|eatery|bar\b|beauty|school|worship|hotel|lodging|attorney|event|apparel|pet_|government|sport_or_fitness|landscap|rental|software|marketing|media")
@@ -45,16 +45,17 @@ def kind(n,cat,h,cf):
     if cat in('grocery_store','supermarket') and cf>=.75: return 's'
     return None
 log('categorias parecidas',c.sql("select cat,count(*) n from r where cat ~ 'charg|pharm|drug|grocer|superm|gas_st|hospital|emerg|urgent|bike|bicy|motorc|tire|batter' group by 1 order by n desc").fetchall())
-rows=[]; cur=c.execute('select nome,cat,hie,conf,fone,rua,cid,uf,r.la,r.lo from r left join pilha p on round(r.la,4)=p.a and round(r.lo,4)=p.b where p.a is null'); fora=0
+rows=[]; cur=c.execute('select nome,cat,hie,conf,fone,rua,cid,uf,r.la,r.lo,p.a is not null from r left join pilha p on round(r.la,4)=p.a and round(r.lo,4)=p.b '); fora=0
 while True:
     b=cur.fetchmany(200000)
     if not b: break
-    for n,cat,h,cf,fo,ru,ci,uf,la,lo in b:
+    for n,cat,h,cf,fo,ru,ci,uf,la,lo,ap in b:
         k=kind(n,cat,h,cf or 0)
+        if k and ap and k!='e': continue
         if k:
             m=CID.get(plain(ci).strip())
             if m and dkm(la,lo,*m)>40 and any(dkm(la,lo,*v)<14 for v in CID.values() if abs(v[0]-la)<.14): fora+=1; continue
-            rows.append((round(cf or 0,2),k,re.sub(r'\s+',' ',n).strip()[:70],la,lo,re.sub(r'\s+',' ',ru or '').strip(' ,')[:70],(ci or '').strip()[:40],re.sub(r'\D','',fo or '')))
+            rows.append((round(cf or 0,2),k,re.sub(r'\s+',' ',n).strip()[:70],la,lo,re.sub(r'\s+',' ',ru or '').strip(' ,')[:70],(ci or '').strip()[:40],re.sub(r'\D','',fo or ''),1 if ap else 0))
 log('separados',len(rows),collections.Counter(x[1] for x in rows).most_common(),round(time.time()-t0),'s')
 # tira os repetidos: mesmo telefone ou mesmo nome a menos de 250 m
 rows.sort(key=lambda x:(-x[0]-(.3 if x[7] else 0)-(.2 if x[5] else 0),x[2])); grid=collections.defaultdict(list); out=[]; tel=collections.defaultdict(list); urg=collections.defaultdict(list); log('na cidade errada',fora)
@@ -74,7 +75,7 @@ for x in rows:
     if u: urg[ug].append(x)
 log('sem repetidos',len(out),collections.Counter(x[1] for x in out).most_common())
 tiles=collections.defaultdict(list)
-for x in out: tiles[(math.floor(x[3]*4),math.floor(x[4]*4))].append([x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[0]])
+for x in out: tiles[(math.floor(x[3]*4),math.floor(x[4]*4))].append([x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[0]]+([1] if x[8] else []))
 tot=0; big=[]
 for (a,b),L in tiles.items():
     t=json.dumps(L,ensure_ascii=False,separators=(',',':')); tot+=len(t.encode()); big.append((len(t),a,b)); open(f'saida/v1/{a}_{b}.json','w').write(t)
