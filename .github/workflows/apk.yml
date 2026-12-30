@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   montar:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +22,6 @@ jobs:
           V=$PWD/android/app/src/main/assets/www/voz; T=$(mktemp -d); cd $T
           curl -sSfL --retry 4 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 | tar xj --strip-components=1
           cp duration_predictor.int8.onnx $V/duracao.onnx; cp text_encoder.int8.onnx $V/texto.onnx; cp vector_estimator.int8.onnx $V/som.onnx; cp vocoder.int8.onnx $V/voz.onnx
-          curl -sSfL --retry 4 https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz | tar xz
-          cp package/dist/ort.wasm.min.js $V/ort.js; cp package/dist/ort-wasm-simd-threaded.mjs $V/ort-wasm.js; cp package/dist/ort-wasm-simd-threaded.wasm $V/ort-wasm.wasm
           cd $V && sha256sum -c $GITHUB_WORKSPACE/android/voz.sha256
       - name: Montar
         working-directory: android
@@ -36,13 +34,13 @@ jobs:
         with: { name: testes, path: android/testes }
       - name: Guardar o APK no ramo apk-resultado
         run: |
-          mkdir r && cp android/entrega/* r/ && echo "${{ github.sha }}" > r/origem.txt
+          mkdir r && cp android/entrega/* r/ && (cd r && for f in *.apk; do split -b 60m -d $f $f.p && rm $f; done) && echo "${{ github.sha }}" > r/origem.txt
           cd r && git init -q -b apk-resultado && git add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "APK de ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-resultado
   testar:
     needs: montar
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 32
     strategy:
       fail-fast: false

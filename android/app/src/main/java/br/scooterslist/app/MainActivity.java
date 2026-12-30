@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
   WebView web;
   private Audio audio; private Ble ble; private TextToSpeech tts; private boolean ttsOk;
   private SpeechRecognizer sr; private ValueCallback<Uri[]> files; private String toSave;
-  private AudioFocusRequest focus; private Voz voz; private Fone fone; private Ouvido ouvido;
+  private AudioFocusRequest focus; private Voz voz; private Fone fone; private Ouvido ouvido; private Nina nina;
   private final HandlerThread falaT = new HandlerThread("fala"); private Handler fala; // o serviço de voz pode demorar: nunca usar na tela principal
 
   void event(String name, Object data) {
@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
       if (n.equals("txtProbe")) getSharedPreferences("vozes", 0).edit().putBoolean("texto13", ((JSONObject) (d instanceof JSONObject ? d : new JSONObject())).optString("text").length() > 5).apply();
       event(n, d);
     });
+    nina = new Nina(this, this::event);
     ouvido = new Ouvido(this, this::event, f -> voz.text(f, Ouvido.RATE, "pt-BR", "ouv"));
     setVolumeControlStream(AudioManager.STREAM_MUSIC); // os botões de volume mexem na voz e na música
     focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -125,6 +126,7 @@ public class MainActivity extends Activity {
     TrackService.sink = null; TrackService.visible = false; Avisos.open = false; TrackService.nav = false;
     ble.scan(false); ble.close(); audio.unlift(); audio.close(); ouvido.stop(); voz.close(); fone.shut();
     if (sr != null) sr.destroy();
+    nina.close();
     fala.post(() -> { if (tts != null) tts.shutdown(); try { if (boost != null) boost.release(); } catch (RuntimeException ignored) {} falaT.quitSafely(); });
     WebView w = web; web = null; w.destroy();
     super.onDestroy();
@@ -218,7 +220,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.8"; }
+    @JavascriptInterface public String version() { return "2.8.1"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -332,6 +334,10 @@ public class MainActivity extends Activity {
         if (tts.speak(words, TextToSpeech.QUEUE_FLUSH, loud(), id) != TextToSpeech.SUCCESS) speechEnd(id);
       });
     }
+    /** A voz da Charlote, feita no celular. agora = é para falar já; senão, só adianta. */
+    @JavascriptInterface public void ninaStart() { nina.start(); }
+    @JavascriptInterface public void ninaSay(int id, String t, float speed, int steps, boolean later) { if (t != null && t.length() < 700) nina.say(id, t, speed, Math.max(2, Math.min(12, steps)), later); }
+    @JavascriptInterface public void ninaForget() { nina.forget(); }
     /** Voz nítida: o celular escreve a frase num arquivo, a Clara trata o som e só então ele toca. Se algo falhar, fala direto. */
     private MediaPlayer clip; private boolean started; private File raw() { return new File(getCacheDir(), "fala.wav"); }
     private void quiet() { MediaPlayer m = clip; clip = null; if (m != null) try { m.release(); } catch (RuntimeException ignored) {} }
