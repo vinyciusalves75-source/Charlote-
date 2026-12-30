@@ -1,2 +1,2 @@
 mkdir -p saida
-node servicos/conferir.mjs 2>saida/erro.txt
+node servicos/ia.mjs 2>saida/erro.txt
