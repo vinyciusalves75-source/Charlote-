@@ -510,6 +510,8 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 #corp{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 8px 34px}#corp>span{width:120px;height:2px;border-radius:2px;margin-bottom:14px;background:linear-gradient(90deg,transparent,#ff4fa3,#7c3aed,#3b82f6,transparent)}#corp img{width:46px;height:46px;border-radius:14px;box-shadow:0 0 0 1px #ffffff2e,0 0 22px #7c3aed88}#corp b{margin-top:6px;font-size:clamp(15.5px,4.6vw,18px);font-weight:750;letter-spacing:.01em;background:linear-gradient(90deg,#ff7ab8,#c4a5ff 50%,#7dc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}#corp small{color:#94a3b8;font-size:12.5px}
 #live .orb .who{position:absolute;inset:0;display:grid;place-items:center;z-index:2}#live .orb .who svg{width:82%;height:auto;overflow:visible;filter:drop-shadow(0 7px 14px #0008) drop-shadow(0 0 9px #ff4fa366)}#live .orb .who .trail,#live .orb .who .sparks{display:none}#live .orb u:nth-child(3){inset:15%;opacity:.8}
 @media(prefers-reduced-motion:no-preference){#live .who .wheel{animation:lvspin 1.1s linear infinite}#live .who .ride{animation:lvbob 1.5s ease-in-out infinite}#live .who .air{animation:lvair 1s linear infinite}#live.talk .who .ride{animation-duration:.8s}#live.mute .who *{animation-play-state:paused}}@keyframes lvspin{to{transform:rotate(360deg)}}@keyframes lvbob{50%{transform:translateY(-1.6px)}}@keyframes lvair{from{transform:translateX(12px);opacity:0}40%{opacity:.7}to{transform:translateX(-14px);opacity:0}}
+#ai #ai-face{width:176px;height:150px;transform:none;margin:0 auto 2px}#ai-face .who{display:grid;place-items:center;width:100%;height:100%}#ai-face .who svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 12px #0007) drop-shadow(0 0 10px #ff4fa355)}#ai-face .who .trail,#ai-face .who .sparks{display:none}@media(prefers-reduced-motion:no-preference){#ai-face .wheel{animation:lvspin 1.6s linear infinite}#ai-face .ride{animation:lvbob 1.8s ease-in-out infinite}#ai-face .air{animation:lvair 1.3s linear infinite}}@media(max-height:700px){#ai #ai-face{width:120px;height:98px}}
+#nv .top.cm{background:linear-gradient(135deg,#991b1bfa,#ef4444fa)!important;z-index:9;border:2px solid #fff}#nv .top.cm b{font-size:23px;white-space:nowrap}#nv .top.cm span{font-size:15px}#nv .top.cm .ic{background:none;width:52px;height:52px}#nv .top.cm .ic svg{width:50px;height:50px}#nv .mid .sp{position:relative;overflow:visible}#nv .mid .sp.ov{border-color:#ef4444!important;background:#7f1d1df5}#nv .mid .sp em{position:absolute;right:-13px;top:-13px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#fff;border:3.5px solid #dc2626;color:#111;font:800 12.5px/23px system-ui,sans-serif;text-align:center;letter-spacing:-.4px;box-shadow:0 2px 6px #0006}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -2993,11 +2995,11 @@ const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const bars = (el, n) => { el.replaceChildren(...Array.from({ length: n }, () => node('i'))); return el; };
 const paintBars = (el, list) => { const k = el.children, off = list.length - k.length; for (let i = 0; i < k.length; i++) k[i].style.height = Math.max(12, Math.min(100, list[off + i] || 0)) + '%'; };
 bars($('rec-w'), 28); bars($('lv-w'), 34);
-{ const inner = riderSvg.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<g class="(trail|sparks)"[^]*?<\/g>/g, '').replace(/id="(\w+)"/g, 'id="lv$1"').replace(/url\(#(\w+)\)/g, 'url(#lv$1)').replace(/<path d="M134 66l25-6v22l-25-11z"[^>]*>(<\/path>)?/, '<path class="beam" d="M132 66L178 52V92L132 70z" fill="url(#lvbeam)"/><circle cx="131" cy="68" r="9" fill="#fff3b0" opacity=".55" filter="url(#lvsoft)"/>');
+for (const [id, px] of [['lv-orb', 'lv'], ['ai-face', 'hi']]) { const inner = riderSvg.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<g class="(trail|sparks)"[^]*?<\/g>/g, '').replace(/id="(\w+)"/g, 'id="' + px + '$1"').replace(/url\(#(\w+)\)/g, 'url(#' + px + '$1)').replace(/<path d="M134 66l25-6v22l-25-11z"[^>]*>(<\/path>)?/, '<path class="beam" d="M132 66L178 52V92L132 70z" fill="url(#lvbeam)"/><circle cx="131" cy="68" r="9" fill="#fff3b0" opacity=".55" filter="url(#lvsoft)"/>');
   const w = document.createElement('span'); w.className = 'who';
-  w.innerHTML = '<svg viewBox="-24 -14 208 178" aria-hidden="true"><defs><linearGradient id="lvbeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".85"/><stop offset=".45" stop-color="#ffe9a0" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient><radialGradient id="lvfloor"><stop offset="0" stop-color="#22d3ee" stop-opacity=".6"/><stop offset=".55" stop-color="#d946ef" stop-opacity=".3"/><stop offset="1" stop-color="#d946ef" stop-opacity="0"/></radialGradient><linearGradient id="lvfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="lvmask"><rect x="-24" y="128" width="208" height="130" fill="url(#lvfade)"/></mask><filter id="lvsoft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter></defs>'
-    + '<ellipse cx="80" cy="130" rx="92" ry="11" fill="url(#lvfloor)"/><g mask="url(#lvmask)"><use href="#lvrider" transform="translate(0 257) scale(1 -1)"/></g><path class="air" d="M-22 62h22M-14 86h16M-24 104h14" stroke="#8bf6ff" stroke-width="2" stroke-linecap="round" opacity=".7"/><g class="ride"><g id="lvrider">' + inner + '</g></g></svg>';
-  $('lv-orb').append(w); }
+  w.innerHTML = ('<svg viewBox="-24 -14 208 178" aria-hidden="true"><defs><linearGradient id="lvbeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".85"/><stop offset=".45" stop-color="#ffe9a0" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient><radialGradient id="lvfloor"><stop offset="0" stop-color="#22d3ee" stop-opacity=".6"/><stop offset=".55" stop-color="#d946ef" stop-opacity=".3"/><stop offset="1" stop-color="#d946ef" stop-opacity="0"/></radialGradient><linearGradient id="lvfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="lvmask"><rect x="-24" y="128" width="208" height="130" fill="url(#lvfade)"/></mask><filter id="lvsoft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter></defs>'
+    + '<ellipse cx="80" cy="130" rx="92" ry="11" fill="url(#lvfloor)"/><g mask="url(#lvmask)"><use href="#lvrider" transform="translate(0 257) scale(1 -1)"/></g><path class="air" d="M-22 62h22M-14 86h16M-24 104h14" stroke="#8bf6ff" stroke-width="2" stroke-linecap="round" opacity=".7"/><g class="ride"><g id="lvrider">' + inner + '</g></g></svg>').replace(/(id="|url\(#|href="#)lv(beam|floor|fade|mask|soft|rider)/g, '$1' + px + '$2');
+  if (id === 'ai-face') $(id).textContent = ''; $(id).append(w); }
 let held = '', R = null, LV = null, quickTalk = null;
 // Pausa a música só enquanto o cliente fala e devolve depois
 function holdMusic() {
@@ -3308,7 +3310,9 @@ const KINDS = {
   semdef: ['#b45309', '', 'Semáforo com defeito', 'Semáforo com defeito à frente. Reduza e olhe os dois lados', 350],
   buraco: ['#92400e', '<svg viewBox="0 0 24 24"><path d="M1.5 9h5l2 7h7l2-7h5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 6l3 4 3-4" fill="#fbbf24"/></svg>', 'Buraco', 'Buraco à frente. Reduza', 220],
   agua: ['#0284c7', '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 9q2.5-3 5 0t5 0 5 0 5 0M2 14.5q2.500-3 5 0t5 0 5 0 5 0M2 20q2.5-3 5 0t5 0 5 0 5 0"/></svg>', 'Alagamento', 'Alagamento à frente. Não passe pela água', 500],
-  perigo: ['#ca8a04', WARN, 'Outro perigo', 'Perigo na pista à frente. Reduza', 350]
+  perigo: ['#ca8a04', WARN, 'Outro perigo', 'Perigo na pista à frente. Reduza', 350],
+  lom: ['#a16207', '<svg viewBox="0 0 24 24"><path d="M1.5 18h4q1.500 0 2.500-2 1.500-5 4-5t4 5q1 2 2.500 2h4" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.500 15l1.500-3M12.500 15.500l1.500-3" stroke="#a16207" stroke-width="1.600" stroke-linecap="round"/></svg>', 'Lombada', 'Lombada à frente. Reduza', 110],
+  trem: ['#b91c1c', '<svg viewBox="0 0 24 24"><path d="M4 4l16 13M20 4L4 17" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/><path d="M8 21h8" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></svg>', 'Linha de trem', 'Linha de trem à frente. Pare, olhe e escute', 220]
 };
 KINDS.semdef[1] = KINDS.sem[1];
 const REPORTS = ['fechada', 'acidente', 'semdef', 'buraco', 'agua', 'perigo'], ALIVE = { fechada: 12, acidente: 3, semdef: 12, buraco: 720, agua: 5, perigo: 3 }; // horas
@@ -3647,7 +3651,7 @@ async function getRoutes(from, to, o = {}) {
   // rodovia só entra se a pessoa escolheu esse caminho ou se não existe outro
   if (o.cost === 'motorcycle') { all = await attempt('motorcycle'); if (all.length) return all; }
   if (o.cost !== 'bicycle') all = await attempt('motor_scooter');
-  if (!ok(all).length) { try { all = [...await attempt('bicycle'), ...all]; } catch (e) { if (!all.length) throw e; } if (!all.length && o.cost === 'bicycle') all = await attempt('motor_scooter'); }
+  if (!ok(all).length) { try { { const calm = await attempt('bicycle'); all = [...(calm.length ? await auditRoutes(calm) : []), ...all]; } } catch (e) { if (!all.length) throw e; } if (!all.length && o.cost === 'bicycle') all = await attempt('motor_scooter'); }
   if (!all.length || (!o.one && !all.some((r) => r.cost === 'motor_scooter'))) try { all = [...all, ...await attempt('motorcycle')]; } catch (e) { if (!all.length) throw e; }
   if (!all.length) throw bad || new Error('mapa 400');
   // sem rodovia primeiro; tira caminhos repetidos
@@ -3833,7 +3837,96 @@ async function reroute(o = {}) {
   if (N === me) { N.redo = false; paintNav(); }
 }
 // a cada leitura do GPS
+// ---- ruas à volta: mão e limite de velocidade. Na dúvida, não avisa ----
+const ROADS = new Map(), ROADQ = '["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"]';
+let covers = [], roadHit = 0, roadBusy = false, wrong = null, wrongT = 0, wrongN = 0, wrongM = 0, rightN = 0, wrongSaid = 0, limit = 0, limitN = 0, overN = 0, overSaid = 0, trail = [], acc2 = 99;
+function addRoads(els) {
+  for (const e of els) {
+    if (!e.geometry || e.geometry.length < 2) continue;
+    const t = e.tags || {}, o = String(t.oneway || ''), pts = e.geometry.map((g) => [g.lat, g.lon]);
+    // mão reversível ou que muda por horário não conta como mão única
+    const ow = /revers|altern/.test(o) || t['oneway:conditional'] ? 0 : o === '-1' || o === 'reverse' ? -1 : /^(yes|true|1)$/.test(o) || (/roundabout|circular/.test(t.junction || '') && o !== 'no') || (/^motorway/.test(t.highway) && o !== 'no') ? 1 : 0;
+    const mx = /^\d+$/.test(t.maxspeed || '') ? +t.maxspeed : 0, la = pts.map((q) => q[0]), lo = pts.map((q) => q[1]);
+    ROADS.set(e.id, { id: e.id, pts, ow, max: mx >= 10 && mx <= 120 ? mx : 0, name: t.name || '', box: [Math.min(...la), Math.max(...la), Math.min(...lo), Math.max(...lo)] });
+  }
+}
+const covered = (p) => covers.some((c) => Math.hypot((p.lat - c.lat) * 111195, (p.lng - c.lng) * 111195 * Math.cos(p.lat * Math.PI / 180)) < c.r - 90);
+const roadsOn = (p, head, x) => { const L = roadsAt(p, head), b = L.find((y) => y.axis < 30 && y.d < 11); return b && b.w.ow && (b.w.ow > 0 ? b.f > 150 : b.f < 30) && !L.some((y) => y.w !== b.w && y.axis < 35 && y.d < 11 && (!y.w.ow || (y.w.ow > 0 ? y.f < 90 : y.f > 90))) ? 'contra' : b ? 'rua' : 'fora'; };
+async function auditRoutes(list) {
+  const line = (r) => { const st = Math.max(1, Math.ceil(r.shape.length / 130)); return r.shape.filter((_, i) => i % st === 0 || i === r.shape.length - 1).map((p) => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(','); };
+  let els; try { els = await Promise.race([overpass('[out:json][timeout:20];(' + list.map((r) => 'way(around:16,' + line(r) + ')' + ROADQ + ';').join('') + ');out tags geom;'), nap(11000).then(() => null)]); } catch (e) { els = null; }
+  if (!els || !els.length) { for (const r of list) r.unsure = true; return list; }
+  addRoads(els);
+  for (const r of list) {
+    let contra = 0, off = 0; const step = 15;
+    for (let d = step, i = 0; d < r.m; d += step) {
+      while (i < r.cum.length - 2 && r.cum[i + 1] < d) i++;
+      const a = r.shape[i], b = r.shape[i + 1], f = (d - r.cum[i]) / ((r.cum[i + 1] - r.cum[i]) || 1), head = Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
+      const k = roadsOn({ lat: a[0] + (b[0] - a[0]) * f, lng: a[1] + (b[1] - a[1]) * f }, head); if (k === 'contra') contra += step; else if (k === 'fora') off += step;
+    }
+    r.contra = contra; r.off = off;
+  }
+  const good = list.filter((r) => r.contra < 45 && r.off < Math.max(250, r.m * 0.04)); return good.length ? good : list.filter((r) => r.contra < 45);
+}
+async function loadRoads(p) {
+  if (roadBusy || covered(p) || Date.now() - roadHit < 12000 || !navigator.onLine) return;
+  roadBusy = true; roadHit = Date.now();
+  try {
+    const at = { lat: p.lat, lng: p.lng }, els = await overpass('[out:json][timeout:15];way(around:850,' + at.lat.toFixed(5) + ',' + at.lng.toFixed(5) + ')' + ROADQ + ';out tags geom;');
+    if (ROADS.size > 5000) { ROADS.clear(); covers = []; }
+    addRoads(els); covers.push({ ...at, r: 850 }); covers = covers.slice(-12);
+  } catch (e) { roadHit = Date.now() + 15000; }
+  roadBusy = false;
+}
+// ruas perto do ponto, com distância, rumo e sentido em relação a quem anda no rumo "head" (graus)
+function roadsAt(p, head) {
+  const kx = 111195 * Math.cos(p.lat * Math.PI / 180), ky = 111195, out = [];
+  for (const w of ROADS.values()) {
+    if (p.lat < w.box[0] - 0.0004 || p.lat > w.box[1] + 0.0004 || p.lng < w.box[2] - 0.00045 || p.lng > w.box[3] + 0.00045) continue;
+    let b = null;
+    for (let i = 0; i < w.pts.length - 1; i++) {
+      const ax = (w.pts[i][1] - p.lng) * kx, ay = (w.pts[i][0] - p.lat) * ky, dx = (w.pts[i + 1][1] - w.pts[i][1]) * kx, dy = (w.pts[i + 1][0] - w.pts[i][0]) * ky, l = dx * dx + dy * dy; if (!l) continue;
+      const t = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / l)), d = Math.hypot(ax + t * dx, ay + t * dy); if (d > 40) continue;
+      const dir = Math.atan2(dx, dy) * 180 / Math.PI, f = Math.abs(((head - dir) % 360 + 540) % 360 - 180), axis = Math.min(f, 180 - f);
+      if (!b || d + axis * 0.25 < b.d + b.axis * 0.25) b = { w, d, f, axis, end: Math.min(t, 1 - t) * Math.sqrt(l) };
+    }
+    if (b) out.push(b);
+  }
+  return out.sort((a, b) => a.d + a.axis * 0.25 - b.d - b.axis * 0.25);
+}
+function roadStep(ms, now = Date.now()) {
+  const p = prev; if (!p) return;
+  const last = trail.at(-1); if (last && now - last.t > 8000) trail = [];
+  trail.push({ lat: p.lat, lng: p.lng, t: now }); if (trail.length > 40) trail.shift();
+  loadRoads(p);
+  const v = ms || 0, back = (m) => { for (let i = trail.length - 2; i >= 0; i--) if (M([trail[i].lat, trail[i].lng], [p.lat, p.lng]) >= m) return trail[i]; return null; };
+  const dirOf = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI, turn = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+  const near = back(12), far = back(27), calm = () => { wrongN = 0; wrongM = 0; if (wrong && ++rightN >= 3) { wrong = null; rightN = 0; } };
+  if (v < 1.4 || !near) { if (v < 1.4 && wrong && now - wrong.t > 20000) wrong = null; overN = 0; return; }
+  const head = dirOf(near, p), straight = !!far && turn(dirOf(far, near), head) < 22;
+  if (!covered(p)) { calm(); limit = 0; return; }
+  const L = roadsAt(p, head), best = L.find((x) => x.axis < 26 && x.d < 16) || null;
+  // limite: só mostra depois de 3 leituras na mesma rua
+  const lim = best && best.d < 12 ? best.w.max : 0; if (lim === limitN.v) limitN.n++; else limitN = { v: lim, n: 1 }; if (limitN.n >= 3) limit = lim;
+  if (limit && v * 3.6 > limit * 1.08 + 3 && acc2 <= 20) overN++; else overN = 0;
+  if (overN >= 5 && now - overSaid > 60000 && now - lastSaid > 5000 && !wrong) { overSaid = now; navSay('O limite aqui é ' + limit + ' por hora. Reduza um pouco.'); }
+  // contramão: precisa de GPS bom, reta, rua de mão única clara e nenhuma pista ao lado que explique
+  const bad = v > 2 && acc2 <= 14 && straight && best && best.w.ow && best.axis < 20 && best.d < 9 && (best.w.ow > 0 ? best.f > 158 : best.f < 22) && best.end > 4
+    && !L.some((x) => x.w !== best.w && x.axis < 35 && x.d < best.d + Math.max(15, 6 + acc2 * 1.6) && (!x.w.ow || (x.w.ow > 0 ? x.f < 90 : x.f > 90)));
+  // leitura duvidosa (rumo tremendo) não apaga o que já foi confirmado; leitura que combina com a mão certa apaga
+  if (!bad) { if (best && straight && best.axis < 20 && best.d < 9 && acc2 <= 14 || !wrongN || now - wrongT > 6000) calm(); return; }
+  wrongT = now;
+  rightN = 0; wrongN++; wrongM += v * (last ? Math.min(3, (now - last.t) / 1000) : 1);
+  if (wrong) wrong.t = now; else if (wrongN >= 4 && wrongM >= 24) wrong = { t: now, name: best.w.name };
+  if (wrong && now - wrongSaid > 18000) {
+    wrongSaid = now; const t = 'Atenção! Parece contramão. Confira a placa e pare em um lugar seguro.';
+    try { navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+    const mute = navMute; navMute = false; navSay(t); navMute = mute; // aviso de segurança sai mesmo com a voz da rota desligada
+  }
+}
+const watchRoads = () => !!prev && (isFull() || (N && N.on && !N.done));
 function navStep(ms) {
+  if (watchRoads()) roadStep(ms); else if (wrong || limit) { wrong = null; limit = 0; trail = []; }
   const p = prev; if (!p) return;
   aroundStep();
   if (!N || !N.on || N.done || !N.r) { freeWarn(ms); return; }
@@ -3854,15 +3947,16 @@ function navStep(ms) {
   for (const a of r.alerts) {
     const d = a.at - N.pos, K = KINDS[a.k];
     if (d < 15 || d > K[4] || N.said.has(a.id) || !layers[LAYER_OF(a.k)]) continue;
-    if (a.k === 'sem' && (Date.now() - lastSaid < 7000 || (m && Math.abs(m.at - a.at) < 60) || Date.now() - (N.lastSem || 0) < 45000)) continue;
+    if (wrong) break; // contramão vem antes de tudo
+    if ((a.k === 'sem' || a.k === 'lom') && (Date.now() - lastSaid < 7000 || (m && Math.abs(m.at - a.at) < 60) || Date.now() - ((a.k === 'lom' ? N.lastLom : N.lastSem) || 0) < (a.k === 'lom' ? 25000 : 45000))) continue;
     if (Date.now() - lastSaid < 3500) continue;
-    N.said.add(a.id); if (a.k === 'sem') N.lastSem = Date.now();
+    N.said.add(a.id); if (a.k === 'sem') N.lastSem = Date.now(); else if (a.k === 'lom') N.lastLom = Date.now();
     if (a.k === 'fechada') offerDetour(a); else navSay(warnText(a, d));
     break;
   }
   paintNav(); drawNav();
 }
-const warnText = (a, d) => { const K = KINDS[a.k]; return a.k === 'sem' ? K[3] + '.' : a.k === 'rad' ? 'Radar em ' + farS(d) + '.' + (a.max ? ' O limite é ' + a.max + ' por hora.' : '') : K[3].replace(' à frente', ' em ' + farS(d)) + '.'; };
+const warnText = (a, d) => { const K = KINDS[a.k]; return a.k === 'sem' || a.k === 'lom' || a.k === 'trem' ? K[3] + '.' : a.k === 'rad' ? 'Radar em ' + farS(d) + '.' + (a.max ? ' O limite é ' + a.max + ' por hora.' : '') : K[3].replace(' à frente', ' em ' + farS(d)) + '.'; };
 function arrive() {
   N.done = true; if (NAT && NAT.nav) NAT.nav(false);
   navSay('Chegamos! ' + (N.to.name === 'Destino' ? 'O seu destino' : cap(N.to.name)) + (N.r.side ? ' fica à sua ' + N.r.side + '.' : ' é aqui.') + (N.mode ? '' : ' Quer salvar onde estacionou?')); drawNav();
@@ -3889,7 +3983,7 @@ async function loadShared(at) {
 const people = () => { const m = mine(), l = (shared ? shared.list : []).filter((a) => !m.some((b) => b.gone === a.id)); return [...l, ...m.filter((b) => !b.gone && !l.some((a) => a.id === b.id || (a.k === b.k && M([a.la, a.lo], [b.la, b.lo]) < 60)))]; };
 function toPoints(els) {
   const out = [];
-  for (const e of els) { const k = (e.tags || {}).highway === 'speed_camera' ? 'rad' : 'sem', la = e.lat, lo = e.lon; if (typeof la !== 'number' || out.some((x) => x.k === k && M([x.la, x.lo], [la, lo]) < 45)) continue; out.push({ k, la, lo, id: 'o' + e.id, max: parseInt((e.tags || {}).maxspeed, 10) || 0 }); }
+  for (const e of els) { const g = e.tags || {}, k = g.highway === 'speed_camera' ? 'rad' : g.railway ? 'trem' : g.traffic_calming ? 'lom' : 'sem', la = e.lat, lo = e.lon; if (typeof la !== 'number' || out.some((x) => x.k === k && M([x.la, x.lo], [la, lo]) < 45)) continue; out.push({ k, la, lo, id: 'o' + e.id, max: parseInt((e.tags || {}).maxspeed, 10) || 0 }); }
   return out;
 }
 async function putAlerts(r) {
@@ -3898,7 +3992,7 @@ async function putAlerts(r) {
   if (r.foot) return;
   try {
     const step1 = Math.max(1, Math.ceil(r.shape.length / 140)), line = r.shape.filter((_, i) => i % step1 === 0 || i === r.shape.length - 1).map((p) => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(',');
-    const pts = toPoints(await overpass('[out:json][timeout:15];node(around:22,' + line + ')["highway"~"^(traffic_signals|speed_camera)$"];out 200;'));
+    const pts = toPoints(await overpass('[out:json][timeout:15];(node(around:22,' + line + ')["highway"~"^(traffic_signals|speed_camera)$"];node(around:9,' + line + ')["traffic_calming"~"^(bump|hump|table|yes)$"];node(around:9,' + line + ')["railway"="level_crossing"];);out 300;'));
     r.pts = pts; r.alerts = fit([...pts, ...people()]);
     if (N && N.r === r) { drawNav(); paintNav(); }
   } catch (e) {}
@@ -4002,7 +4096,7 @@ function paintNav() {
   const m = N && N.on && !N.done && N.r ? nextMan(N.pos) : null, dm = m ? m.at - N.pos : N && N.on && N.r ? N.r.m - N.pos : 0;
   pill.innerHTML = N && N.on && !N.done ? arrow(m ? m.ic : 'go', '#93c5fd', 7) + '<span>' + farT(dm) + (m && m.st ? ' · ' + esc(m.st) : '') + '</span>' : N ? PIN + '<span>' + esc(N.to.name) + '</span>' : PIN + '<span>Para onde vamos?</span>';
   let h = '';
-  const speedo = '<div class="sp"><b>' + Math.round((speedNow > 0.5 ? speedNow : 0) * 3.6) + '</b><small>km/h</small></div>', warnB = '<button type="button" class="al" data-a="avisar" aria-label="Avisar um perigo">' + WARN + '</button>';
+  const speedo = '<div class="sp' + (limit && speedNow * 3.6 > limit * 1.08 + 3 ? ' ov' : '') + '">' + (limit ? '<em aria-label="Limite de ' + limit + ' quilômetros por hora">' + limit + '</em>' : '') + '<b>' + Math.round((speedNow > 0.5 ? speedNow : 0) * 3.6) + '</b><small>km/h</small></div>', warnB = '<button type="button" class="al" data-a="avisar" aria-label="Avisar um perigo">' + WARN + '</button>';
   const talk = note2 ? '<div class="say" role="status"><img src="charlote-pin.png" alt=""><div>' + esc(note2) + '</div></div>' : '<span></span>';
   const eyes = [true ? '<button type="button" class="ey" data-a="rota" aria-label="Ver a rota inteira" aria-pressed="' + (frame2 === 'rota') + '">' + WHOLE + '</button>' : '', '<button type="button" class="ey" data-a="eu" aria-label="Voltar para onde a scooter está" aria-pressed="' + (frame2 === '' && !!N && N.on) + '">' + EYE + '</button>'];
   const mid = (al = true) => '<div class="mid"><div class="lt">' + (al ? warnB : '') + speedo + '</div>' + talk + '<div class="rt">' + eyes.join('') + '</div></div>', p = batNow();
@@ -4022,20 +4116,21 @@ function paintNav() {
         : '<div class="bx"><div class="hd"><span>🔋 Bateria neste percurso</span><b>' + (empty ? R0(p) + '% agora' : R0(p) + '% → ' + R0(arr) + '%') + '</b></div>' + bar + '<div class="g3">' + (empty ? g('~' + R0(need) + '%', 'bad', 'precisa') + g(R0(p) + '%', '', 'você tem') + g('~' + Math.max(1, R0(need - p)) + '%', 'bad', 'falta') : g('~' + Math.max(1, R0(need)) + '%', 'am', 'vai gastar') + g('~' + R0(arr) + '%', col, 'na chegada') + g(back >= 1 ? '~' + R0(back) + '%' : 'não dá', back >= 8 ? '' : 'bad', 'se voltar')) + '</div></div>'
         + (empty ? '<div class="wa">⚠️ <span>A bateria não chega até lá. Carregue antes de sair.</span></div>' : arr < 12 ? '<div class="wa">⚠️ <span>Chega com pouca bateria. Subida e peso podem gastar mais.</span></div>' : back >= 12 ? '<div class="wa gd">✅ <span>Dá para ir e voltar com folga.</span></div>' : '<div class="wa">🔌 <span>Dá para ir, mas planeje carregar antes de voltar.</span></div>');
       h = '<div class="low"><div class="mid"><span></span><div class="rt">' + eyes.join('') + '</div></div><div class="sh">' + odCard(N.to.name, { swap: !N.mode, rev: N.rev }) + '<div class="rw"><div><b>' + minT + '</b><small>chega às ' + hh + '</small></div>' + (N.list.length > 1 ? '<button type="button" class="alt" data-a="outra" aria-label="Ver outro caminho">' : '<div style="text-align:right">') + '<b>' + num(r.m / 1000, 1) + ' km</b><small>' + (N.list.length > 1 ? (r.hw ? '⇄ pela rodovia' : '⇄ caminho ' + (N.k + 1) + ' de ' + N.list.length) : esc((N.to.addr || '').slice(0, 40))) + '</small>' + (N.list.length > 1 ? '</button>' : '</div>') + '</div>'
-        + (r.hw ? '<div class="wa">🛣️ <span>' + (N.list.some((x) => !x.hw) ? 'Só em caso de urgência: ' : 'Não achei caminho sem rodovia. ') + num(r.hw / 1000, 1) + ' km ' + (N.list.some((x) => !x.hw) ? 'pela rodovia' : 'são nela') + '. Confira se a sua scooter pode circular.' + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>' + (N.k ? 'Outro caminho' : 'Melhor caminho') + ' sem rodovia. Pode ter trecho de estrada antiga: confira o piso.</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
+        + (r.hw ? '<div class="wa">🛣️ <span>' + (N.list.some((x) => !x.hw) ? 'Só em caso de urgência: ' : 'Não achei caminho sem rodovia. ') + num(r.hw / 1000, 1) + ' km ' + (N.list.some((x) => !x.hw) ? 'pela rodovia' : 'são nela') + '. Confira se a sua scooter pode circular.' + '</span></div>' : r.cost === 'bicycle' ? '<div class="wa gd">🌿 <span>' + (N.k ? 'Outro caminho' : 'Melhor caminho') + ' sem rodovia. ' + (r.unsure ? 'Não consegui conferir o sentido de todas as ruas: siga as placas.' : r.off > 250 ? 'Tem trecho de ciclovia ou estrada de terra: confira se dá para passar.' : 'Pode ter trecho de estrada antiga: confira o piso.') + '</span></div>' : '') + (bx || '<div style="height:10px"></div>') + '<div class="rw">'
         + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar">' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : '▶ Iniciar') + '</button>')
         + '</div><p class="cr">Confira a sinalização: ela vale mais que o mapa. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div></div>';
     } else {
-      const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)]), big = al && al.k !== 'sem' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
+      const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)]), big = al && al.k !== 'sem' && al.k !== 'lom' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
       h = N.redo ? '<div class="top">' + arrow('uturn') + '<div><b style="font-size:24px">Recalculando...</b><span>Siga com atenção</span></div></div>'
         : big ? '<div class="top ' + (big.k === 'rad' ? 'p' : 'y') + '"><div class="ic">' + KINDS[big.k][1] + '</div><div><b>' + farT(Math.max(10, big.at - N.pos)) + '</b><span>' + (big.k === 'rad' ? 'Radar' + (big.max ? ' · limite ' + big.max + ' km/h' : ' à frente') : KINDS[big.k][3].split('.')[0]) + '</span></div></div>'
         : '<div class="top">' + (m ? arrow(m.ic) : '<div style="font-size:40px">🏁</div>') + '<div><b>' + farT(dm) + '</b><span>' + esc(m ? cap(m.pt) : 'até ' + N.to.name) + '</span></div></div>';
-      h += '<div class="nx">' + (big && m && !N.alt ? '<span>' + arrow(m.ic, '#93c5fd', 8) + farT(dm) + '</span>' : al && al.k === 'sem' ? '<span>' + KINDS.sem[1] + ' Semáforo em ' + farT(al.at - N.pos) + '</span>' : x && x.at - m.at < 600 ? '<span>Depois ' + arrow(x.ic, '#93c5fd', 8) + ' ' + esc(x.pt.split(/ (?:na|no|em) /)[0]) + '</span>' : '') + '<button type="button" data-a="voz" aria-label="' + (navMute ? 'Ligar' : 'Desligar') + ' voz">' + (navMute ? '🔇' : '🔊') + '</button><button type="button" style="margin-left:0" data-a="menor" aria-label="Voltar à tela inicial">⌄</button></div>';
+      h += '<div class="nx">' + (big && m && !N.alt ? '<span>' + arrow(m.ic, '#93c5fd', 8) + farT(dm) + '</span>' : al && (al.k === 'sem' || al.k === 'lom') ? '<span>' + KINDS[al.k][1] + ' ' + KINDS[al.k][2] + ' em ' + farT(al.at - N.pos) + '</span>' : x && x.at - m.at < 600 ? '<span>Depois ' + arrow(x.ic, '#93c5fd', 8) + ' ' + esc(x.pt.split(/ (?:na|no|em) /)[0]) + '</span>' : '') + '<button type="button" data-a="voz" aria-label="' + (navMute ? 'Ligar' : 'Desligar') + ' voz">' + (navMute ? '🔇' : '🔊') + '</button><button type="button" style="margin-left:0" data-a="menor" aria-label="Voltar à tela inicial">⌄</button></div>';
       const bottom = N.alt ? '<div class="sh"><div class="rw" style="padding:12px 0"><div><b style="font-size:19px">Seguir pelo desvio?</b><small>+' + N.alt.min + ' min · +' + num(N.alt.km, 1) + ' km' + (p === null ? '' : ' · ~' + Math.max(0, R0(N.alt.bat)) + '% de bateria a mais') + '</small></div></div><div class="rw"><button type="button" class="btn g" data-a="manter">Manter</button><button type="button" class="btn w" data-a="desvio">↪ Seguir desvio</button></div></div>'
         : '<div class="sh">' + (p === null || N.mode ? '<div style="height:10px"></div>' : '<div class="bx"><div class="hd"><span>🔋 Bateria ao vivo</span><b>agora ' + R0(p) + '%</b></div>' + bar + '<div class="g3">' + g(Math.max(0, R0((N.b0 === null ? p : N.b0) - p)) + '%', '', 'já gastou') + g('~' + Math.max(1, R0(need)) + '%', 'am', 'falta gastar') + g(arr < 1 ? 'não dá' : '~' + R0(arr) + '%', col, 'na chegada') + '</div></div>') + '<div class="rw"><div><b>' + hh + '</b><small>chegada</small></div><div><b>' + minT + '</b><small>faltam</small></div><div><b>' + num((r.m - N.pos) / 1000, 1) + ' km</b><small>faltam</small></div><button type="button" class="btn r" data-a="sair">Sair</button></div></div>';
       h += '<div class="low">' + mid() + bottom + '</div>';
     }
   }
+  if (wrong && !sheet) h = '<div class="top cm" role="alert"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#fff"/><circle cx="12" cy="12" r="9.200" fill="#dc2626"/><rect x="5.500" y="10" width="13" height="4" rx=".8" fill="#fff"/></svg></div><div><b>Parece contramão</b><span>Confira a placa e pare em lugar seguro</span></div></div>' + h.replace(/<div class="top[\s\S]*?(?=<div class="nx">|<div class="low">|<div class="chips">)/, '');
   if (h !== nvHtml) { nvHtml = h; nv.innerHTML = h; }
 }
 const telOf = (p) => String(p).split(/[;,/]/)[0].replace(/[^\d+]/g, '');
@@ -4057,7 +4152,7 @@ nv.onclick = async (e) => {
 $('batt').addEventListener('close', () => paintNav());
 // liga tudo ao que já existia
 { const f = drawRoute; drawRoute = () => { if (N && N.r) fitted = view + T.pts.length + (prev ? 'p' : '') + $('route').clientHeight; else if (isFull() && view === 'me' && fitted && (frame2 === 'rota' || Date.now() < freeTo)) fitted = view + T.pts.length + (prev ? 'p' : '') + $('route').clientHeight; f(); drawNav(); navView(); }; }
-{ const f = onPos; onPos = (p) => { const was = prev; f(p); if (!bulk && prev && prev !== was) navStep(speedNow); else if (!bulk && isFull()) paintNav(); }; if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; startGps(); } }
+{ const f = onPos; onPos = (p) => { const was = prev; acc2 = p.coords.accuracy; f(p); if (!bulk && prev && prev !== was) navStep(speedNow); else if (!bulk && isFull()) paintNav(); }; if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; startGps(); } }
 { const f = $('map-full').onclick; $('map-full').onclick = (e) => { if (isFull() && sheet) sheet = ''; frame2 = ''; freeTo = 0; f(e); if (N) N.fit = ''; paintNav(); drawNav(!!N); if (isFull()) aroundStep(); if (map && !map.navDrag) { map.navDrag = 1; map.on('dragstart', () => { freeTo = Date.now() + 9000; }); map.on('zoomend', () => drawNav()); } }; }
 { const f = window.nativeBack; window.nativeBack = () => { if (!$('gate').hidden || document.querySelector('dialog[open]') || !isFull()) return f(); if (sheet) { sheet = ''; paintNav(); return true; } if (N && !N.on) { endNav(); return true; } return f(); }; }
 $('park-walk').onclick = () => { if (!track.park) return; const [lat, lng] = track.park.q.split(',').map(Number); startRoute({ name: 'Sua scooter', addr: 'Local salvo', lat, lng, ic: '🛵' }, { mode: 'pedestrian' }); };
