@@ -21,6 +21,7 @@ def plain(t): return ''.join(x for x in unicodedata.normalize('NFD',(t or '').lo
 R=re.compile
 SCO=R(r"scooter|patinete|\be-?bikes?\b|(moto|bike|bicicleta|ciclomotor|triciclo|autopropelido)\w*\W+(\w+\W+)?eletric|eletric\w*\W+(\w+\W+)?(moto|bike|bicicleta|triciclo)s?\b|\bev\b\W*(japon|motors?|moto|mob|bike|scooter|store|point|2 ?rodas)|mobilidade eletrica|\bvoltz\b|\bwatts\b.*(moto|mobil)|veloster")
 SCOBAD=R(r"motorhome|motores|motor\b|aluguel de patinete|paisagis|imove|even|energia solar|cooter")
+MERC=R(r'merc|\bsuper|atacad|horti|empori|quitand|sacol|armaze|conveni|carrefour|assai|muffato|condor|\bextra\b|pao de acucar|\bdia\b|\bbig\b|angeloni|cooper|bretas|guanabara|walmart|zaffari|savegnago|tenda|makro|\bhiper|\bcesta|\bmini|\bmax|\bfort\b|bom ?preco|varejao|gourmet|alimentos')
 NOTE=R(r'igreja|notebook|lava ?car|locadora|rental|aluguel|\bcarros?\b|geely|energia|celular|informatica|eventos')
 NOVEH=R(r"home_service|real_estate|clinic|medical|health|restaurant|eatery|bar\b|beauty|school|worship|hotel|lodging|attorney|event|apparel|pet_|government|sport_or_fitness|landscap|rental|software|marketing|media")
 UPA=R(r"\bupas?\b|pronto[ -]?socorro|pronto[ -]?atendimento|\bsamu\b|\bubs\b|posto de saude|unidade basica|unidade de saude|\bhospital\b|santa casa|\bupa\d")
@@ -42,7 +43,7 @@ def kind(n,cat,h,cf):
     if re.search(r'eletroposto|recarga (de )?(veic|carro|eletr)|carregador\w* (de )?(veic|carro|eletr)|ev charg|charging',q): return 'c'
     if cat in('pharmacy','pharmacy_and_drug_store','drugstore') and cf>=.6: return 'f'
     if cat=='gas_station' and cf>=.6: return 'g'
-    if cat in('grocery_store','supermarket') and cf>=.75: return 's'
+    if cat=='supermarket' or (cat=='grocery_store' and MERC.search(q)): return 's' if cf>=.6 else None
     return None
 log('categorias parecidas',c.sql("select cat,count(*) n from r where cat ~ 'charg|pharm|drug|grocer|superm|gas_st|hospital|emerg|urgent|bike|bicy|motorc|tire|batter' group by 1 order by n desc").fetchall())
 rows=[]; cur=c.execute('select nome,cat,hie,conf,fone,rua,cid,uf,r.la,r.lo,p.a is not null from r left join pilha p on round(r.la,4)=p.a and round(r.lo,4)=p.b '); fora=0
