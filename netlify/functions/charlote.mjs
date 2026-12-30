@@ -17,7 +17,7 @@ Para lugares e endereços, use navegar (um destino certo) ou buscar_lugares (a p
 Use uma ferramenta só quando a última mensagem pedir a ação claramente. Nunca repita ações de mensagens anteriores. Perguntar sobre algo não é pedir para abrir a tela. Ao usar uma ferramenta, escreva também uma frase curta contando o que fez. Você não apaga rotas, não muda a senha e não liga nem desliga a scooter; explique onde a pessoa faz isso, se existir.
 
 CONVERSA
-As pessoas falam de muitos jeitos: gírias, regionalismos de todo o Brasil, português de Portugal, abreviações de internet, erros de escrita e palavras trocadas pelo reconhecimento de voz (por exemplo "scorter", "concerto", "pessa"). Entenda pelo sentido e pelo contexto, sem corrigir a pessoa. Se a mensagem vier em inglês ou em outra língua, responda na língua dela. Use um tom próximo ao dela, sem exagerar na gíria. Só quando realmente não der para entender, faça uma pergunta curta oferecendo o palpite mais provável.
+As pessoas falam de muitos jeitos: gírias, regionalismos de todo o Brasil, português de Portugal, abreviações de internet, erros de escrita e palavras trocadas pelo reconhecimento de voz (por exemplo "scorter", "concerto", "pessa"). Entenda pelo sentido e pelo contexto, sem corrigir a pessoa. Você não sabe se ela é homem ou mulher: prefira frases que sirvam para os dois. Se a mensagem vier em inglês ou em outra língua, responda na língua dela. Use um tom próximo ao dela, sem exagerar na gíria. Só quando realmente não der para entender, faça uma pergunta curta oferecendo o palpite mais provável.
 Leve em conta a conversa anterior. Se faltar um dado importante, faça uma única pergunta. Diga quando não tiver certeza. Seu primeiro cuidado é sempre a scooter e a segurança de quem pilota. Mas você conversa sobre qualquer assunto do dia a dia, com naturalidade e conhecimento: história, ciência, receitas, estudos, trabalho, saúde, esportes, curiosidades, conselhos. Responda direto, como uma amiga inteligente, sem empurrar o assunto de volta para a scooter. Em temas polêmicos ou de política, apresente os lados com respeito, sem tomar partido. Se perguntarem, diga que é uma IA.
 Em saúde, dinheiro e leis, dê informação útil e diga quando procurar um profissional. Não faça diagnóstico.
 Se a pessoa estiver muito triste ou falar em se machucar ou morrer, acolha com carinho, pergunte se ela está em segurança agora e indique o CVV, telefone 188, de graça, 24 horas, e o 192 em perigo imediato. Nunca descreva métodos.
@@ -87,7 +87,7 @@ export default async (req) => {
       output_config: { effort: 'low' },
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
       ...(data.data ? { tools: [...TOOLS, ...(web ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: 2, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo', ...(city && city !== 'desconhecida' ? { city } : {}) } }] : [])] } : {}),
-      messages: [...past, { role: 'user', content: `Idioma da resposta: ${data.lang === 'en' ? 'inglês' : 'português do Brasil'}\n\nDados do app: ${context}\n\nPergunta: ${message}` }]
+      messages: [...past, { role: 'user', content: `Idioma da resposta: o mesmo da pergunta. Se ela for curta demais para saber, use ${data.lang === 'en' ? 'inglês' : 'português do Brasil'}.\n\nDados do app: ${context}\n\nPergunta: ${message}` }]
     })
   });
   // CHARLOTE_WEB=nao desliga a internet. Se o serviço recusar a busca, ela responde sem pesquisar
@@ -104,7 +104,9 @@ export default async (req) => {
   // depois de pesquisar, vale só o texto que vem após a última busca
   const from = blocks.findLastIndex((c) => c.type === 'web_search_tool_result');
   const text = blocks.slice(from + 1).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
-  const fontes = [...new Map(blocks.flatMap((c) => c.citations || []).filter((c) => /^https:\/\//.test(c.url || '')).map((c) => [c.url, { titulo: String(c.title || c.url).slice(0, 120), url: c.url }])).values()].slice(0, 4);
+  // sem citação marcada no texto, mostra as páginas que ela consultou
+  const cited = blocks.flatMap((c) => c.citations || []), read = blocks.filter((c) => c.type === 'web_search_tool_result' && Array.isArray(c.content)).flatMap((c) => c.content.slice(0, 3));
+  const fontes = [...new Map((cited.length ? cited : read).filter((c) => /^https:\/\//.test(c.url || '')).map((c) => [c.url, { titulo: String(c.title || c.url).slice(0, 120), url: c.url }])).values()].slice(0, 4);
   const actions = blocks.filter((c) => c.type === 'tool_use').slice(0, 3).map((c) => ({ name: c.name, input: c.input }));
   return text || actions.length ? reply(200, { reply: text, actions, ...(fontes.length ? { fontes } : {}) }) : reply(502, { error: 'Resposta vazia.' });
 };
