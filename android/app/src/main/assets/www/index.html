@@ -575,6 +575,15 @@ body:has(#map-box.full.navi) .her{--w:72px!important}#map-box.navi #map-tools{di
 .ph27{height:min(30vh,230px);border-radius:20px;overflow:hidden;border:1.5px solid #ffffff26}.ph27 img{width:100%;height:100%;object-fit:cover;display:block}.ck27{display:flex;gap:12px;align-items:center;padding:10px 4px;font-size:15.3px;border-bottom:1px solid #ffffff14}.ck27 i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#04220f;font-weight:900;flex:none;box-sizing:border-box}.ck27.n i{background:#f59e0b}.ck27.w i{background:none;border:3px solid #60a5fa;border-top-color:#0000;animation:gira27 1s linear infinite}@keyframes gira27{to{transform:rotate(360deg)}}.ck27 small{display:block;color:#9fb0cb;font-size:12.8px}
 .ok27{display:flex;gap:12px;align-items:center;border-radius:20px;padding:13px;margin-top:12px;background:#14532d66;border:1.5px solid #22c55e88}.ok27.r{background:#7f1d1d55;border-color:#f8717199}.ok27.b{background:#1e3a8a55;border-color:#60a5fa88}.ok27 em{font-style:normal;font-size:27px}.ok27 b{display:block;font-size:16.5px}.ok27 small{font-size:13.3px;color:#dbe4f3;line-height:1.4;display:block;margin-top:2px}
 @media(max-width:345px){.p27 .set .row{padding:9px 10px;gap:9px}.b27>*{font-size:13.5px}.t27,.q27{font-size:13px;padding:9px 11px}.cmp27 button{padding:10px;font-size:12px}}
+.rs27{display:block;border-radius:50%;background:url(charlote-rosto.webp) 0 0/500% 100%;animation:rosto 5.2s steps(1) infinite}
+#ai #ai-bar #ai-talk{position:relative;width:68px;height:68px;min-height:68px;margin:-8px 0 0;background:linear-gradient(160deg,#ff4f8b,#e3155f);border:0;box-shadow:none}#ai #ai-talk .bz{height:32px;gap:4px}#ai #ai-talk .bz i{width:4.2px;border-radius:3px}#ai-talk .rs27,#live .rs27{display:none}
+#ai:has(#live:not([hidden])) :is(#ai-form,#ai-note,#ai-recbar){display:none!important}
+#ai #live:not([hidden]){position:relative;inset:auto;z-index:2;display:grid;grid-template-columns:1fr 100px 1fr;align-items:center;justify-items:center;gap:2px 8px;width:calc(100% - 20px);margin:4px auto calc(12px + env(safe-area-inset-bottom));padding:11px 14px 12px;border-radius:32px;overflow:visible;background:#191b27;border:1px solid #ffffff1a;box-shadow:none}
+#ai #live header,#ai #live #lv-cards{display:none}#ai #live .tx{grid-column:1/-1;grid-row:1;display:block;width:100%;overflow:visible;text-align:center}#ai #live h2{font-family:inherit;font-size:19px;font-weight:700;line-height:1.25;margin:0}#ai #live p{max-width:none;font-size:14.5px;line-height:1.35;margin:2px 0 0;color:#b9bfcd;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#ai #live .wv{display:none}
+#ai #live .orb{grid-column:2;grid-row:2;width:96px;margin-top:13px}#ai #live .orb svg{display:none}#ai #live .orb u:nth-child(1){inset:0;border:2px solid #ff4f8b66;transform:scale(calc(1 + var(--l,0)*.2))}#ai #live .orb u:nth-child(2){display:none}#ai #live .orb u:nth-child(3){inset:0;background:linear-gradient(160deg,#ff4f8b,#e3155f);box-shadow:none;transform:none}#live .orb .bz{position:relative;display:flex;align-items:center;gap:5.5px;height:44px}#live .orb .bz i{width:5.6px;height:100%;border-radius:4px;background:#fff;transform:scaleY(calc(.24 + var(--l,0)*.5));transition:transform .12s}#live .orb .bz i:nth-child(2),#live .orb .bz i:nth-child(4){transform:scaleY(calc(.38 + var(--l,0)*.6))}#live .orb .bz i:nth-child(3){transform:scaleY(calc(.52 + var(--l,0)*.48))}#ai #live.think .bz i{animation:bz 1s ease-in-out infinite;opacity:.75}#ai #live.talk .bz i{animation:bz .8s ease-in-out infinite}#live .bz i:nth-child(2),#live .bz i:nth-child(4){animation-delay:-.7s!important}#live .bz i:nth-child(3){animation-delay:-.45s!important}#ai #live.mute .orb u:nth-child(3){background:#3a3f4f}
+#ai #live .ctl2{display:contents}#ai #live .ctl2 div{grid-row:2;grid-column:1;width:auto;font-size:12px;color:#9aa3b5;margin-top:13px;text-align:center}#ai #live .ctl2 div:last-child{grid-column:3}#ai #live .ctl2 button{width:50px;height:50px;min-height:50px;margin:0 auto 5px;background:#ffffff12}#ai #live #lv-end{background:#ffffff12;color:#ff6b93}
+@media(max-height:620px){#ai #live .orb{width:80px}}@media(prefers-reduced-motion:reduce){.rs27{animation:none}}
+#ai #ai-form{background:#191b27;border:1px solid #ffffff1a;box-shadow:none}#ai #ai-form:focus-within{border-color:#ff2d6f80;box-shadow:none}
 </style>
 <script src="native.js"></script><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
 </head>
@@ -3154,7 +3163,7 @@ async function sendRec() {
   listen();
 }
 // ---- conversa ao vivo ----
-function liveState(k, t) { LV.state = k; $('lv-s').textContent = t; if (k !== 'hear') paintBars($('lv-w'), []); $('live').className = k; }
+function liveState(k, t) { LV.state = k; $('lv-s').textContent = t; if (k !== 'hear') paintBars($('lv-w'), []); $('live').className = k; if (k === 'hear' && !/^“/.test($('lv-c').textContent)) $('lv-c').textContent = window.pick27 && pick27() ? L('Diga o número ou toque em um lugar.', 'Say the number or tap a place.') : L('Pode falar normalmente.', 'Go ahead, just talk.'); if (k === 'talk') $('lv-c').textContent = L('Toque nela para parar.', 'Tap her to stop.'); }
 $('ai-talk').onclick = async () => {
   if (LV || R || !await micReady()) return;
   const me = LV = { at: Date.now(), lv: [], muted: false, state: '', ...quickTalk }; quickTalk = null;
@@ -3167,11 +3176,11 @@ $('ai-talk').onclick = async () => {
     if (me.muted || document.hidden) { liveState('mute', L('Microfone desligado', 'Microphone off')); calm = Date.now(); await nap(250); continue; }
     if (Date.now() - calm > 180000) { endTalk(); aiMsg(L('Encerrei a conversa porque ficou em silêncio. Toque em Conversar quando quiser.', 'I ended the talk because it went quiet. Tap Talk any time.')); return; }
     liveState('hear', L('Estou ouvindo…', 'Listening…'));
-    const text = await hear(me, (p) => { if (p) $('lv-c').textContent = '“' + p + '”'; });
+    me.h0 = Date.now(); const text = await hear(me, (p) => { if (p) $('lv-c').textContent = '“' + p + '”'; });
     if (LV !== me) return;
     if (me.fail) { endTalk(); aiMsg(MIC_NO()); return; }
     if (me.quick && !text && !me.muted && !document.hidden) { endTalk(); if (me.shut) $('ai').close(); return; }
-    if (!text || me.muted) { await nap(250); continue; }
+    if (!text || me.muted) { await nap(Date.now() - (me.h0 || 0) > 1500 ? 40 : 250); continue; } // volta a ouvir na hora, sem perder o começo da frase
     calm = Date.now(); $('lv-c').textContent = '“' + text + '”';
     if (/^\W*(tchau|encerr\w*|pode parar|goodbye|bye)\W*(charlot+e)?\W*$/i.test(text)) { liveState('talk', L('Até mais!', 'See you!')); await speak(L('Até mais! Pilote com cuidado.', 'See you! Ride safe.')); if (LV === me) endTalk(); return; }
     liveState('think', L('Pensando…', 'Thinking…'));
@@ -3179,7 +3188,7 @@ $('ai-talk').onclick = async () => {
     if (song) { freeMusic(); await nap(400); }
     const answer = await ask(text);
     if (LV !== me) return;
-    liveState('talk', L('Falando…', 'Speaking…')); $('lv-c').textContent = answer;
+    liveState('talk', L('Falando…', 'Speaking…')); $('lv-c').textContent = L('Toque nela para parar.', 'Tap her to stop.');
     await speak(answer);
     if (LV !== me) return;
     calm = Date.now();
@@ -4774,9 +4783,9 @@ const domEn = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TE
 
 // ---- a Charlote acha o lugar, mostra os cartões, abre a rota e já guia ----
 const lvb = document.createElement('div'); lvb.id = 'lv-cards'; $('live').querySelector('.ctl2').before(lvb);
-const host = () => (LV ? lvb : $('ai-msgs')), clearLive = () => { for (const c of [...lvb.children]) $('ai-msgs').append(c); $('live').classList.remove('wc'); };
+let host = () => (LV ? lvb : $('ai-msgs')); const clearLive = () => { for (const c of [...lvb.children]) $('ai-msgs').append(c); $('live').classList.remove('wc'); };
 { const f = endTalk; endTalk = () => { f(); clearLive(); }; $('lv-end').onclick = () => endTalk(); }
-const showEl = (e) => { if (!e) return; if (LV) { clearLive(); lvb.append(e); lvb.scrollTop = 0; $('live').classList.add('wc'); return; } $('ai-msgs').append(e); const h = $('ai-msgs').clientHeight, a = e.previousElementSibling; (e.offsetHeight > h * 0.6 && a ? a : e).scrollIntoView({ block: e.offsetHeight > h * 0.6 ? 'start' : 'nearest' }); };
+let late27p = null; let showEl = (e) => { if (!e) return; if (LV) { clearLive(); lvb.append(e); lvb.scrollTop = 0; $('live').classList.add('wc'); return; } $('ai-msgs').append(e); const h = $('ai-msgs').clientHeight, a = e.previousElementSibling; (e.offsetHeight > h * 0.6 && a ? a : e).scrollIntoView({ block: e.offsetHeight > h * 0.6 ? 'start' : 'nearest' }); };
 let goNext = null, waitS = null, heard = false;
 const expect = (k, d) => { waitS = { k, d, t: Date.now() }; }, waiting2 = () => (waitS && Date.now() - waitS.t < 3e5 ? waitS : null);
 // espera ela terminar de falar para abrir o mapa
@@ -4796,7 +4805,7 @@ async function autoBegin(me) {
 }
 { const f = startRoute; startRoute = async (to, o = {}) => { const r = await f(to, o); if (o.auto && N && N.to === to) autoBegin(N); return r; }; }
 
-const chips = (l) => { const d = node('div', '', 'gch'); for (const [t, say2] of l) { const b = node('button', t); b.type = 'button'; b.onclick = () => { d.remove(); if (typeof say2 === 'function') return say2(); const live = !!LV; if (live) endTalk(); ask(say2 || t).then((a) => { if (live) speak(a); }); }; d.append(b); } return d; };
+const chips = (l) => { const d = node('div', '', 'gch'); for (const [t, say2] of l) { const b = node('button', t); b.type = 'button'; b.onclick = () => { d.remove(); if (typeof say2 === 'function') return say2(); if (window.say27 && say27(say2 || t)) return; const live = !!LV; if (live) endTalk(); ask(say2 || t).then((a) => { if (live) speak(a); }); }; d.append(b); } return d; };
 function placeCards(list, note) {
   list = list.filter((x) => !hidden(x));
   const d = node('div', '', 'gcs'), p = batNow(), sp2 = Math.max(12, topSpeed()) * 0.62; let n = 5; talk.list = list.slice(0, 20); talk.t = Date.now(); if (list[0]) setPlace(list[0]);
@@ -5056,7 +5065,7 @@ talk.pick = false; let lastEn = 0;
   turns = [...turns, { q: String(q).slice(0, 300), a: String(r.text).slice(0, 500) }].slice(-8); talk.t = Date.now(); talk.topic = '';
   return r.text; }; }
 // os mesmos poderes para a IA, quando a frase é diferente do previsto
-const late2 = (p) => { p.then((r) => { if (!r) return; aiMsg(r.text); talk.pick = !!r.pick; if (r.el) showEl(r.el); }, () => aiMsg('Não consegui consultar o mapa agora. Tente de novo em instantes.')); };
+const late2 = (p) => { late27p = p.then((r) => { if (!r) return ''; aiMsg(r.text); talk.pick = !!r.pick; if (r.el) showEl(r.el); return r.text; }, () => { const t = 'Não consegui consultar o mapa agora. Tente de novo em instantes.'; aiMsg(t); return t; }); };
 { const f = doAction; doAction = (name, x = {}) => {
   if (name === 'navegar' && x.destino) { late2(place(String(x.destino).slice(0, 80))); return 'Procurando ' + String(x.destino).slice(0, 80) + '.'; }
   if (name === 'buscar_lugares' && x.o_que) { const n = flat(String(x.o_que).slice(0, 60) + (x.cidade ? ' em ' + String(x.cidade).slice(0, 40) : '')), fd = pickFood(n), c = CATS.find((k) => k[0].test(n)); if (/oficina|borrachari|scooter|conserto|autoeletr|bicicletari/.test(n)) late2(fix(n)); else late2(!x.cidade && fd ? food(fd) : /recarg|carreg/.test(n) ? charge2() : c ? kind(c, n) : place(String(x.o_que) + (x.cidade ? ', ' + x.cidade : ''), true)); return 'Procurando.'; }
@@ -5686,6 +5695,19 @@ async function cityName27() { try { const a = await regionNow(); if (!a) return 
 Object.assign(SCREENS, { mapas: ['os mapas', openMaps], ouvir: ['a tela de voz', openEar], aulas: ['as aulas', openLearn], leis: ['as leis', openLaw] });
 setGain(); listen();
 Object.assign(ROT, { late27, isBR, C27, log27, twoC: () => twoC, learnTwo, against: () => ag, aheadOf, glue27, openMaps, openEar, openLearn, openLesson, openLaw, heard27, ear, earLvl, openCam, send27, askStill, still: () => still27, life27, text27, clear27, result27, line: () => line27, dueIn });
+
+// ---- 10. a Charlote dentro do botão azul: ouve, mostra os cartões e abre a rota na mesma página ----
+{ const z = node('span', '', 'bz'); z.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 5; i++) z.append(node('i')); $('lv-orb').append(z); }
+showEl = (e) => { if (!e) return; $('ai-msgs').append(e); const h = $('ai-msgs').clientHeight, a = e.previousElementSibling; (e.offsetHeight > h * 0.6 && a ? a : e).scrollIntoView({ block: e.offsetHeight > h * 0.6 ? 'start' : 'nearest' }); };
+host = () => $('ai-msgs');
+// toque num botão de sugestão no meio da conversa: vale como fala, sem encerrar
+window.pick27 = () => talk.pick; window.say27 = (t) => { if (!LV) return false; LV.inject = t; if (LV.state === 'hear') { if (LV.stop) LV.stop(); } else hush(); return true; };
+{ const f = hear; hear = async (o, part) => { const take = () => { const t = o.inject; o.inject = ''; return t; }; if (o === LV && o.inject) return take(); const r = await f(o, part); return o.inject && o === LV ? take() : r; }; }
+// quando a busca vem pela IA, ela espera o resultado e fala as opções, em vez de só dizer “Procurando”
+{ const f = ask; ask = async (q) => { late27p = null; const a = await f(q), p = late27p; late27p = null; if (!p) return a; const t = await Promise.race([p, nap(15000)]); if (!t) return a; for (const x of [...$('ai-msgs').querySelectorAll('p')].slice(-6)) if (/^Procurando/.test(x.textContent) && x.textContent.length < 100) x.remove(); return /^Procurando/.test(a || '') ? t : (a ? a + ' ' : '') + t; }; }
+// “gostaria de uma pizzaria, me envie opções”: resolve na hora, sem depender da IA
+const WANT27 = /\b(gostaria|queria|quero|procuro|procurando|preciso|manda\w*|mande|envi[ae]\w*|mostr\w*|indi(ca|que)\w*|suger\w*|sugest\w*|opco(es|ao)|recomend\w*|passa|ache|achar|encontr(e|ar))\b/, NOFOOD27 = /o que (voce|vc|tu)|receita|como (se )?(faz|fazer)|caloria|histori|engord|\bamo\b|adoro|odeio|gosto (de|muito)|lembr|o que e|quem invent/;
+{ const f = guide; guide = async (n, q) => { const r = await f(n, q); if (r) return r; const x = pickFood(n); return x && n.split(' ').length <= 20 && WANT27.test(n) && !NOFOOD27.test(n) && !cityIn(n) ? food(x) : null; }; }
 }
 }
 
@@ -5750,7 +5772,7 @@ const step26 = (v, t, moved) => {
   if (v >= 1.6 && moved) { hot++; coldAt = 0; if (hot >= 3 && !riding) { riding = true; const l = wait26.filter((x) => t - x[4] < 2e4); wait26 = []; for (const x of l) move0(x[0], x[1], x[2], x[3]); } }
   else if (v < 0.8) { hot = 0; coldAt = coldAt || t; if (riding && t - coldAt > 3e4) riding = false; if (!riding) wait26 = []; }
 };
-const move0 = addMove; addMove = (m, v, c, dt) => { if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
+const move0 = addMove; addMove = (m, v, c, dt) => { if (!force26 && riding && coldAt && (fixAt || Date.now()) - coldAt > 4000) return; /* parou no semáforo: o tremor do GPS não vira km */ if (force26 || riding) return move0(m, v, c, dt); wait26.push([m, v, null, dt, fixAt || Date.now()]); if (wait26.length > 40) wait26.shift(); };
 { const f = trackPoint; trackPoint = (now, d, dt, ms, fresh, c, draw = true) => {
   const t = fixAt || Date.now(), before2 = riding; if (!force26) step26(ms || 0, t, d > 0 || fresh);
   if (riding && !before2 && !T.pts.length) fresh = true;
