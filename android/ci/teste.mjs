@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.4.2');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.4.3');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -102,7 +102,7 @@ try {
   ok('Charlote lê o percurso de agora', /km/.test(await js("rideAnswer('quanto rodei hoje')")), await js("rideAnswer('quanto rodei hoje')"));
   // navegação com os serviços de verdade: busca, rota, avisos e voz
   await js("window.__say=[];{const f=navSay;navSay=(t)=>{__say.push(t);return f(t)}};setBase(80);go('home');lastFalha=''"); 
-  const near1 = JSON.parse(await js("hereNow().then(a=>findPlaces('Teatro Municipal',a)).then(l=>JSON.stringify(l.slice(0,3)),e=>JSON.stringify('ERRO '+e.message))")); ok('busca de lugar de verdade', Array.isArray(near1) && near1.length > 0, JSON.stringify(near1).slice(0, 300));
+  const near1 = JSON.parse(await js("hereNow().then(a=>findPlaces('Teatro Municipal',a)).then(l=>JSON.stringify(l.list.slice(0,3)),e=>JSON.stringify('ERRO '+e.message))")); ok('busca de lugar de verdade', Array.isArray(near1) && near1.length > 0, JSON.stringify(near1).slice(0, 300));
   const alvo = Array.isArray(near1) && near1[0] || { name: 'Destino', addr: '', lat: la + 0.012, lng: -46.64 };
   await js(`startRoute(${JSON.stringify(alvo)})`); await wait(9000); shot('5b-rota'); const est = JSON.parse(await js("JSON.stringify({s:N&&N.state,e:N&&N.err,m:N&&N.r&&Math.round(N.r.m),man:N&&N.r&&N.r.man.map(x=>x.pt),n:N&&N.list.length,a:N&&N.r&&N.r.alerts.length})")); ok('rota de verdade', est.s === 'pronta' && est.m > 200 && est.man.length > 0, JSON.stringify(est).slice(0, 700));
   if (est.s === 'pronta') {
@@ -115,7 +115,17 @@ try {
     lines.push('INFO  falas ' + (await js('JSON.stringify(__say)'))); la = path[Math.min(k, path.length) - 1][0];
     await js('endNav();fullMap(false)');
   }
-  const of1 = await js("hereNow().then(repairs).then(l=>JSON.stringify(l.slice(0,3).map(x=>[x.name,x.km.toFixed(1)])),e=>'ERRO '+e.message)"); ok('oficinas de verdade', /^\[\[/.test(of1), of1); const of2 = await js("(()=>{const k=SVC.pontos;SVC.pontos='https://overpass-api.de/nada';return hereNow().then(repairs).then(l=>'reserva '+l.length,e=>'ERRO '+e.message).finally(()=>{SVC.pontos=k})})()"); lines.push('INFO  servidor reserva: ' + of2); parado('navegar');
+  const of1 = await js("hereNow().then(repairs).then(l=>JSON.stringify(l.slice(0,3).map(x=>[x.name,x.km.toFixed(1)])),e=>'ERRO '+e.message)"); ok('oficinas de verdade', /^\[\[/.test(of1), of1); const of2 = await js("(()=>{const k=SVC.pontos;SVC.pontos='https://overpass-api.de/nada';return hereNow().then(repairs).then(l=>'reserva '+l.length,e=>'ERRO '+e.message).finally(()=>{SVC.pontos=k})})()"); lines.push('INFO  servidor reserva: ' + of2);
+  // região do usuário, com os serviços de verdade (centros das cidades): rotas entre cidades, busca e oficinas
+  const T4 = (c) => js(c), CI = { Marialva: '{lat:-23.4853,lng:-51.7918}', Sarandi: '{lat:-23.4441,lng:-51.8739}', Maringa: '{lat:-23.4205,lng:-51.9333}' };
+  for (const [a, b] of [['Marialva', 'Sarandi'], ['Marialva', 'Maringa'], ['Sarandi', 'Maringa']]) { const t = await T4(`getRoutes(${CI[a]},${CI[b]}).then(l=>JSON.stringify(l.map(x=>[x.cost,(x.m/1000).toFixed(1)+' km',Math.round(x.s/60)+' min',x.hw])),e=>'ERRO '+e.message)`); ok('rota ' + a + ' → ' + b, /^\[\[/.test(t), t); }
+  for (const [a, at] of Object.entries(CI)) {
+    const h = await T4(`(async()=>{const at=${at},c=CATS[0];c.w='pronto socorro';const l=await byKind(at,c,'');return JSON.stringify([l.length,Math.round(Math.max(...l.map(x=>x.km))),l.slice(0,4).map(x=>x.name+' '+x.km.toFixed(1)+' km')])})().catch(e=>'ERRO '+e.message)`); ok('pronto socorro em ' + a, /^\[[1-9]/.test(h) && JSON.parse(h)[1] <= 40, h);
+    const o = await T4(`repairs(${at}).then(l=>JSON.stringify([l.length,l.filter(x=>x.k==='e').length,Math.round(Math.max(...l.map(x=>x.km))),l.slice(0,4).map(x=>x.name+' '+x.km.toFixed(1)+' km')]),e=>'ERRO '+e.message)`); ok('oficinas em ' + a, /^\[/.test(o) && JSON.parse(o)[0] > 40 && JSON.parse(o)[1] >= 8 && JSON.parse(o)[2] <= 41, o);
+    for (const q of ['Free Way Honda', 'rodoviária', 'Avenida Londrina, 850', 'evjapones', 'farmacia', 'mercado']) { const f = await T4(`(async()=>{const at=${at},q=${JSON.stringify(q)},c=CATS.find(x=>x[0].test(flat(q)));if(c)c.w=flat(q);let l=c?await byKind(at,c,''):[];if(!l.length)l=(await findPlaces(q,at)).list;return JSON.stringify([l.length,Math.round(Math.max(0,...l.map(x=>x.km))),l.slice(0,3).map(x=>x.name+', '+x.addr+' '+x.km.toFixed(1)+' km')])})().catch(e=>'ERRO '+e.message)`); ok('busca “' + q + '” em ' + a, /^\[[1-9]/.test(f) && JSON.parse(f)[1] <= 60, f); }
+  }
+  await T4("window.__p=prev;prev=lastFix={lat:-23.4853,lng:-51.7918,t:Date.now(),v:0};go('home');openDest('pronto socorro')"); await wait(4000); shot('5e-pronto-socorro'); await T4("$('dest').close();prev=lastFix={lat:-23.4853,lng:-51.7918,t:Date.now(),v:0};startRoute({name:'Free Way Honda',addr:'Avenida Londrina, 761 · Sarandi',lat:-23.4441,lng:-51.8739,phone:'4430000000'})"); await wait(14000); shot('5f-entre-cidades'); await T4("endNav();fullMap(false);prev=lastFix=window.__p;drawRoute()"); await wait(500);
+  parado('navegar');
   await js("finishTrip()"); await wait(500); await js("openRoutes('day')"); await wait(2500); shot('6-historico'); ok('salva a rota', await js('routes.length') >= 1); await js("$('rts').close()");
 
   parado('gps');
@@ -138,7 +148,7 @@ try {
   await js("go('home');$('ai').showModal();ask('minha moto perdeu força')"); await wait(1500); shot('9-charlote'); await js("$('ai').close()");
   // avisos
   const nts = () => sh('shell cmd notification list').split('\n').filter((x) => x.includes('|' + APP + '|7|'));
-  await js("go('config');scrollTo(0,1e6)"); await wait(1200); shot('8b-empresa'); ok('nome da empresa no fim', /Charlote Tecnology Corporation©[\s\S]*2\.4\.2/.test(await js("$('corp').innerText"))); await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
+  await js("go('config');scrollTo(0,1e6)"); await wait(1200); shot('8b-empresa'); ok('nome da empresa no fim', /Charlote Tecnology Corporation©[\s\S]*2\.4\.3/.test(await js("$('corp').innerText"))); await js("go('config');$('ntc-test').click()"); await wait(2500); ok('exemplo de aviso', nts().length === 1); sh('shell cmd statusbar expand-notifications'); await wait(3000); shot('10-aviso'); sh('shell cmd statusbar collapse'); await wait(800);
   sh('root'); await wait(5000); sh('shell service call notification 1'); sh('shell input keyevent HOME'); await wait(2500);
   const fire = () => sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.AVISO`);
   sh(`shell am broadcast -n ${APP}/.Avisos -a br.scooterslist.app.FECHAR`); await wait(1500); ok('"Agora não" fecha', nts().length === 0);
