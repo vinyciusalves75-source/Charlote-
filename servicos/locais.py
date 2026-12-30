@@ -29,7 +29,7 @@ def kind(n,cat,h,cf):
     q=plain(n)
     veh=not NOVEH.search(h)
     if SCO.search(q) and not (SCOBAD.search(q) and 'scooter' not in q) and not (NOTE.search(q) and not re.search('scooter|moto|bike',q)) and not re.search('igreja|locadora|rental|aluguel',q) and veh and cf>=.15: return 'e'
-    if cf<.4 or re.search('consorcio|consultor|vendedor|corretora|despachante|autoescola|auto escola|moto ?taxi|moto ?boy|motofrete',q): return None
+    if cf<.4 or (re.search('consorcio',q) and not re.search('motos|concession',q)) or re.search('consultor|vendedor|corretora|despachante|autoescola|auto escola|moto ?taxi|moto ?boy|motofrete',q): return None
     if cat in('motorcycle_repair',): return 'm'
     if cat=='bike_repair_maintenance': return 'b'
     if cat=='bike_store' or (re.search(r'bicicletaria|bike ?shop|consert\w* de bic',q) and veh): return 'b'
