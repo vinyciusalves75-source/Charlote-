@@ -50,7 +50,7 @@ public class Avisos extends BroadcastReceiver {
     int h = k.get(Calendar.HOUR_OF_DAY);
     if (h >= from && h < to) return k.getTimeInMillis();
     if (h >= to) k.add(Calendar.DAY_OF_MONTH, 1);
-    k.set(Calendar.HOUR_OF_DAY, from); k.set(Calendar.MINUTE, 5); k.set(Calendar.SECOND, 0);
+    k.set(Calendar.HOUR_OF_DAY, from); k.set(Calendar.MINUTE, 5); k.set(Calendar.SECOND, 0); k.set(Calendar.MILLISECOND, 0);
     return k.getTimeInMillis();
   }
 
@@ -68,7 +68,7 @@ public class Avisos extends BroadcastReceiver {
   static void ensure(Context c) {
     SharedPreferences p = pref(c); if (!p.getBoolean("on", false)) { set(c, 0); return; }
     long at = p.getLong("at", 0), now = System.currentTimeMillis();
-    if (at > now && at <= next(now, p.getInt("every", 180), p.getInt("from", 8), p.getInt("to", 21))) set(c, at); else plan(c, at > 0 ? 2 : Math.min(20, p.getInt("every", 180)));
+    if (at > now && at <= next(now, p.getInt("every", 180), p.getInt("from", 8), p.getInt("to", 21)) + 1000) set(c, at); else plan(c, at > 0 ? 2 : Math.min(20, p.getInt("every", 180)));
   }
   /** Chegou a hora: mostra, ou deixa para daqui a pouco se a pessoa está no app ou pilotando. */
   static void fire(Context c) {

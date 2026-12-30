@@ -3372,7 +3372,7 @@ function stored(url, empty = '[]') {
     } catch (e) { if (old) return old.json(); throw e; }
   })();
   tiles.set(url, job); job.catch(() => tiles.delete(url));
-  if (tiles.size > 60) tiles.delete(tiles.keys().next().value);
+  if (tiles.size > 30) tiles.delete(tiles.keys().next().value);
   return job;
 }
 const tile = (k) => stored(SVC.locais + k + '.json');
@@ -3560,6 +3560,10 @@ async function photon(q, at) {
 async function findPlaces(q, at) {
   const key = flat(q) + (at ? at.lat.toFixed(2) + at.lng.toFixed(2) : '');
   if (cacheQ.has(key)) return cacheQ.get(key);
+  const f = await findPlaces2(q, at, key); if (at) for (const x of [...f.list, ...f.far]) x.km = kmBetween(at, x);
+  return f;
+}
+async function findPlaces2(q, at, key) {
   const w = flat(q), words = w.split(/[^a-z0-9]+/).filter((x) => x.length > 1 && !/^(de|da|do|dos|das|em|no|na)$/.test(x)), whole = tidy(q);
   if (!at) { let l = []; try { l = await ibge(q, null); } catch (e) {} if (!l.length) l = await geocode(q); return { list: l, far: [] }; }
   let named = [], err = 0, home = [];
@@ -3577,7 +3581,7 @@ async function findPlaces(q, at) {
   const cityHere = [...geo, ...named].some((x) => x.city && w.includes(flat(x.city)));
   if (!cityHere && (/,|\b(em|cidade)\b| - /.test(q) || (!geo.length && !named.length))) try { far = byKm(at, await geocode(q, at)).filter((x) => x.km > REGION); } catch (e) { err++; }
   const asked = far.filter((x) => x.city && new RegExp('\\b' + flat(x.city).replace(/[^a-z0-9 ]/g, '.') + '\\b').test(w));
-  const list = asked.length && !home.length ? asked : byKm(at, merge(named, geo, home.filter((x) => x.asked || kmBetween(at, x) < REGION))).sort((a, b) => (tidy(b.name) === whole) - (tidy(a.name) === whole) || a.km - b.km);
+  const list = asked.length && !home.length ? asked : byKm(at, merge(named, geo, home.filter((x) => x.asked || kmBetween(at, x) < REGION))).sort((a, b) => (a.km - (tidy(a.name) === whole ? 8 : 0)) - (b.km - (tidy(b.name) === whole ? 8 : 0)));
   if (!list.length && !far.length && err) throw new Error('busca');
   const out = { list, far: asked.length ? [] : far }; if (!err) cacheQ.set(key, out);
   return out;
