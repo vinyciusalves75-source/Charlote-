@@ -1,1 +1,1 @@
-node servicos/pistas.mjs
+node servicos/ciclovias.mjs
