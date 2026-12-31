@@ -77,14 +77,6 @@ let toque = Date.now(); for (const k of ['pointerdown', 'touchmove', 'keydown', 
 const poupa = () => { const roda = (speedNow || 0) > 1.4 || !!(N && N.on && !N.done && isFull()); document.body.classList.toggle('poupa', !window.__semPoupar && (roda || Date.now() - toque > 20000)); };
 setInterval(poupa, 1500);
 
-// ---- chuva: a previsão erra a hora e o bairro; o que a pessoa vê vale mais ----
-let viu27 = null; const visto27 = () => (viu27 && Date.now() - viu27.t < 90 * 6e4 ? viu27 : null);
-const chance1 = () => +(((weather && weather.hours) || [])[0] || [])[1] || 0;
-window.molha27 = () => { const v = visto27(); if (v) return v.sim; return !!weather && (weather.rain >= 0.5 || (weather.rain > 0 && chance1() >= 40)); };
-window.chuva27 = () => { const v = visto27(), min = v && Math.max(1, Math.round((Date.now() - v.t) / 6e4)); if (v) return (v.sim ? 'sim' : 'não') + ', a pessoa está no local e confirmou há ' + min + ' min (isso vale mais que a previsão)'; if (!weather) return 'não sei'; if (molha27()) return 'provavelmente sim, pela previsão da cidade'; return weather.rain > 0 ? 'a previsão marca chuvisco, mas com chance baixa: não afirme que está chovendo, diga que talvez tenha chuvisco' : 'não'; };
-{ const f = ask; ask = async (q, ...z) => { const n = flat(q); if (!/\?/.test(q) && !/^\W*(e )?(em )?(onde|quais?|quando|sera|vai|se)\b/.test(n)) { if (/\b(nao (esta|ta|estava|tem)( mais)? (chovendo|chuva)|nao chove|parou de chover|sem chuva|chuva (parou|passou))\b/.test(n)) viu27 = { sim: false, t: Date.now() }; else if (/\b((esta|ta|comecou a|comecando a) (chovendo|chover)|chovendo (aqui|muito|forte|agora))\b/.test(n)) viu27 = { sim: true, t: Date.now() }; } return f(q, ...z); }; }
-Object.assign(ROT, { chuva27 });
-
 // ---- na ciclovia (scooter, patinete e bicicleta elétrica): no máximo 32 km/h ----
 let cN = 0, cT = 0, cD = 0;
 window.ciclo32 = (p, head, v, now, best) => {

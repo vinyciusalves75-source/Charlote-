@@ -50,5 +50,12 @@ Para continuar o app de onde parou.
 - Voz: `android/voz.py` põe as convoluções em 16 bits (ARM: 30% mais rápida); núcleos fortes contados em Nina.java; tela a 60 quadros.
 - GPS parado: velocidade viva quase zero não conta km (era o erro dos 163 m no Android 15).
 - Ciclovia em primeiro (n27f.js: ciclo27, temCiclo, peso 0,45; só para scooter sem placa), aviso de 32 km/h (n27k.js: ciclo32). Teste real em 12 trajetos: servicos/ciclovias.mjs. Pistas paralelas: servicos/pistas.mjs + testes/s36.py (53 de 54).
-- Chuva: o que a pessoa diz vale por 90 min (chuva27). `regras_de_fala` vai no contexto da IA.
+- (retirado na 2.8.5: a palavra da pessoa sobre a chuva NÃO muda o dado.) `regras_de_fala` vai no contexto da IA.
 - Próximos projetos: servidor próprio alugado (Valhalla + mapa do Brasil) e/ou mapa privado; pesquisar preços antes. Os serviços públicos atuais não servem para venda.
+
+## 2.8.5 (31/12/2026, versionCode 285)
+- `n27l.js` (última peça agora). PEDIDO DA PESSOA: clima é o MEDIDO, não o que alguém diz. Java `NAT.clima(la,lo)` baixa os boletins METAR (aviationweather.gov, sem CORS, só no APK) e devolve o evento 'clima'; `estacao` escolhe a mais perto (até 45 km, até 100 min), `aplica` põe no `weather`. Sem estação: previsão do Open-Meteo, escrita como "Previsão".
+- `chove27` responde "está chovendo?" e a quem diz o contrário. `nivel`/`quando27`: 0 pode ir, 1 cuidado, 2 espere; depois de tempestade medida, 2 horas sem verde.
+- Cartões (.k27): clima (Céu + horas + detalhes), Posso sair?, dia, semana, bateria, passeios com desenho da rota. Sem animação de entrada: o modo economia pausa animações e o cartão ficaria invisível.
+- Marcações: `drawNav` desenha SEMPRE `people()`, em qualquer caminho; aviso falado até 45 m da linha (pista ao lado); buraco com foto vale 1 ano no aparelho (no servidor ainda 60 dias: SURE.buraco em avisos.mjs, mudar na próxima publicação); `vivas27` busca novas a cada 60 s.
+- Servidor: a pessoa quer no Brasil, pago por mês. Não indicar a EletricHost (reclamações de reembolso negado). Teste de memória: testes/servidor.sh.

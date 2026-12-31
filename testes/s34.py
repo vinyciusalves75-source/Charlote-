@@ -35,7 +35,7 @@ drive(g,A,stop=2500); stay((1000,1500),8); ok('em casa, a 200 m do ponto: ainda 
 g.click('.cgb [data-b=cheguei]'); g.w(5); ok('oferece corrigir a Casa','Corrigir o ponto da Casa' in bub(),bub()); g.wait_for_timeout(200); g.screenshot(path='/tmp/y_casa.png'); g.click('.cgb [data-b=lugsim]'); g.w(2)
 c=g.evaluate("(()=>{const c=read('scooters-places').casa;return [c.lat,c.lng]})()"); ok('Casa corrigida',abs(XY(*c)[0]-1000)<12,XY(*c)); g.evaluate("endNav()")
 # perigo na tela com a scooter parada
-g=new(); g.evaluate("startRoute(%s)"%D); g.w(34); g.evaluate("()=>{const k=N.list.findIndex(r=>Math.round(r.man[0].at)===600);N.k=k;N.r=N.list[k];beginNav();N.r.alerts=[{id:'h1',k:'buraco',at:300,la:0,lo:0,t:Date.now(),f:1}];fullMap(true)}"); g.w(1)
+g=new(); g.evaluate("startRoute(%s)"%D); g.w(34); g.evaluate("()=>{const k=N.list.findIndex(r=>Math.round(r.man[0].at)===600);N.k=k;N.r=N.list[k];write('scooters-avisos',[{id:'h1',k:'buraco',la:-23.42+300/111195,lo:-51.94,t:Date.now(),f:1}]);beginNav();fullMap(true)}"); g.w(1)
 drive(g,A,stop=280); t1=g.inner_text('#nv .top'); stay((0,285),16); t2=g.inner_text('#nv .top'); ok('perigo aparece andando e some parada','Buraco' in t1 and 'Buraco' not in t2,(t1,t2))
 # mesma régua de tempo e bateria
 R=g.evaluate("""([a])=>{O.m=20000;O.e=26000;routes=[1,2,3].map(i=>({m:5500,moving:990,max:9,start:1,end:2}));return ['motor_scooter','bicycle','motorcycle'].map(c=>{const r=plan(JSON.parse(JSON.stringify(a)),c);return [c,Math.round(r.m),Math.round(r.s/6)/10,+useOf(r.eq,100).toFixed(1)]})}""",[trip(ZZ if 'ZZ' in globals() else A,NA)])

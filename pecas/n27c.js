@@ -24,9 +24,9 @@ const VOZ27 = {
 const turn27 = new Map(), pick27v = (k, id) => { const l = VOZ27[k], w = k + id, o = turn27.get(w); if (o && Date.now() - o.t < 9e4) return l[o.i]; const last = turn27.get(k); let i = (hash27(w) + Math.floor(Date.now() / 36e5)) % l.length; if (last === i) i = (i + 1) % l.length; turn27.set(k, i); turn27.set(w, { i, t: Date.now() }); return l[i]; };
 const hash27 = (t) => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), text27 = (a) => { const l = SAY27[a.k] || SAY27.perigo, x = l[hash27(a.id) % l.length], q = ago27(a); return x.map((y) => y.replace('{q}', q)); };
 const sure27 = (a) => (a.f ? '✓ Confirmado por foto' + ((a.ok || 0) > 1 ? ' e ' + (a.ok - 1) + (a.ok === 2 ? ' pessoa' : ' pessoas') : '') : (a.ok || 0) > 1 ? '✓ ' + a.ok + ' pessoas confirmaram' : 'Ainda não confirmado');
-warnText27 = (a, d) => pick27v(a.k, a.id || a.la + ',' + a.lo).replace('{d}', farS(d)).replace('{q}', ago27(a)) + (a.k === 'rad' && a.max ? ' O limite é ' + a.max + ' por hora.' : '');
+warnText27 = (a, d) => (a.d > 28 && REPORTS.includes(a.k) ? 'Aviso perto do seu caminho, em ' + farS(d) + ': ' + KINDS[a.k][2].toLowerCase() + '.' : pick27v(a.k, a.id || a.la + ',' + a.lo).replace('{d}', farS(d)).replace('{q}', ago27(a)) + (a.k === 'rad' && a.max ? ' O limite é ' + a.max + ' por hora.' : ''));
 // quanto tempo cada marcação vive: menos quando ninguém confirmou
-life27 = (a) => { const full = { acidente: 6, agua: 6, perigo: 6, semdef: 18, fechada: 24, buraco: 1440 }[a.k] || 6, few = { acidente: 3, agua: 3, perigo: 3, semdef: 8, fechada: 10, buraco: 120 }[a.k] || 3; return a.f || (a.ok || 0) > 1 ? full : few; };
+life27 = (a) => { const full = { acidente: 6, agua: 6, perigo: 6, semdef: 18, fechada: 24, buraco: 1440 }[a.k] || 6, few = { acidente: 3, agua: 3, perigo: 3, semdef: 8, fechada: 10, buraco: 120 }[a.k] || 3; return a.f && a.k === 'buraco' ? 8760 : a.f || (a.ok || 0) > 1 ? full : few; }; // buraco com foto fica até alguém dizer que resolveu
 let bub27 = null, bubKey = '', tap27 = null;
 function bubbles27() {
   if (!map || !window.L_) return; const at = prev || (typeof spot26 === 'function' ? spot26() : null), z = map.getZoom(); let a = tap27 && Date.now() < tap27.till ? tap27.a : null;
