@@ -1,1 +1,1 @@
-node servicos/ciclovias.mjs
+node servicos/clima.mjs
