@@ -6010,12 +6010,12 @@ async function ride27(me) {
   await f(me); if (me.on && N === me) ride27(me); }; }
 nv.addEventListener('click', (e) => { if (N && e.target.closest('[data-pk],[data-a="outra"]')) N.picked = true; }, true);
 { const f = beginNav; beginNav = () => { if (N && N.r && N.r.hw) N.r.wanted = true; return f(); }; }
-const temCiclo = (r) => !!(r.sf && r.sf.ciclo >= 300 && r.sf.ciclo >= r.m * 0.12); window.temCiclo27 = temCiclo;
-window.why27 = (r) => (r.contra >= 45 ? 'Uma rua pode ser contramão' : temCiclo(r) && !(r.sf.dirt >= 150) ? farT(r.sf.ciclo).replace(/^./, (x) => x.toUpperCase()) + ' de ciclovia ou ciclofaixa' : r.dirt >= 150 || (r.sf && r.sf.dirt >= 150) ? 'Tem ' + farT(r.dirt || r.sf.dirt) + ' de terra' : r.sf && r.sf.fast >= 300 ? 'Tem ' + farT(r.sf.fast) + ' de avenida rápida' : r.off >= 120 ? 'Tem trecho de trilha ou passagem' : r.sf ? (r.sf.ave > r.m * 0.35 ? 'Por ruas e avenidas comuns' : 'Só por ruas mais calmas') : 'Ruas não conferidas');
+const temCiclo = (r) => !!(r.sf && r.sf.ciclo >= 300 && r.sf.ciclo >= r.m * 0.12 && !(r.sf.dirt >= 150)); window.temCiclo27 = temCiclo;
+window.why27 = (r) => (r.contra >= 45 ? 'Uma rua pode ser contramão' : temCiclo(r) ? farT(r.sf.ciclo).replace(/^./, (x) => x.toUpperCase()) + ' de ciclovia ou ciclofaixa' : r.dirt >= 150 || (r.sf && r.sf.dirt >= 150) ? 'Tem ' + farT(r.dirt || r.sf.dirt) + ' de terra' : r.sf && r.sf.fast >= 300 ? 'Tem ' + farT(r.sf.fast) + ' de avenida rápida' : r.off >= 120 ? 'Tem trecho de trilha ou passagem' : r.sf ? (r.sf.ave > r.m * 0.35 ? 'Por ruas e avenidas comuns' : 'Só por ruas mais calmas') : 'Ruas não conferidas');
 window.tag27 = (me, r) => {
   const done = r.mine ? ' · você já fez ' + (r.mine.n === 1 ? '1 vez' : r.mine.n + ' vezes') : '';
   if (r.hw) return ['🛣️', 'Passa por rodovia', (read('scooters-tipo') || 'auto') === 'auto' ? 'Proibido para scooter sem placa' : 'Só com acostamento'];
-  if (r === me.safe) return [temCiclo(r) ? '🚲' : '🛡️', temCiclo(r) ? 'Mais seguro, pela ciclovia' : r.mine ? 'Mais seguro, o seu caminho' : 'Mais seguro', why27(r) + done];
+  if (r === me.safe) return [temCiclo(r) ? '🚲' : '🛡️', r.mine ? 'Mais seguro, o seu caminho' : temCiclo(r) ? 'Mais seguro, pela ciclovia' : 'Mais seguro', why27(r) + done];
   if (r.mine) return ['⭐', 'Seu caminho', why27(r) + done];
   if (me.check) return ['🔎', 'Conferindo…', 'Vendo rua por rua'];
   return r === me.list.filter((x) => !x.hw).reduce((a, b) => (b.s < a.s ? b : a)) ? ['⚡', 'Mais rápido', why27(r)] : ['✨', 'Outro caminho', why27(r)];
