@@ -2203,7 +2203,7 @@ async function getWeather() {
 function weatherAlert() {
   if (!weather) return '';
   if (weather.code >= 95) return L('Risco de tempestade. Melhor não sair de scooter agora.', 'Thunderstorm risk. Better not ride now.');
-  if (weather.rain > 0 || weather.chance >= 50) return L('Chuva à vista: reduza a velocidade, freie com antecedência e evite poças.', 'Rain ahead: slow down, brake early and avoid puddles.');
+  if ((window.molha27 ? molha27() : weather.rain > 0) || weather.chance >= 50) return L('Chuva à vista: reduza a velocidade, freie com antecedência e evite poças.', 'Rain ahead: slow down, brake early and avoid puddles.');
   if (weather.wind >= 35) return L('Vento forte: segure firme e reduza a velocidade.', 'Strong wind: hold tight and slow down.');
   if (weather.temp >= 35) return L('Calor forte: não deixe a scooter nem a bateria no sol.', 'Very hot: keep the bike and battery out of the sun.');
   if (weather.temp <= 10) return L('Frio: a autonomia da bateria pode cair.', 'Cold weather: battery range may drop.');
@@ -2525,11 +2525,12 @@ function aiContext() {
     ultimas_rotas: all.slice(-25).reverse().map(one),
     checklist: { itens: Object.fromEntries(ITEMS.map((x, i) => [x[0], { ok: 'ok', bad: 'problema' }[check.marks[i]] || 'não conferido'])), ultima_marcacao: check.when || null },
     estacionamento: parkedAt() || 'nenhum local salvo', tags_salvas: track.tags.length,
-    clima: weather ? { agora: { temp: weather.temp, ceu: sky(weather.code)[2], vento_kmh: weather.wind, chovendo: weather.rain > 0 }, proximas_horas: (weather.h48 || []).slice(0, 36).map((x) => x.h + 'h ' + x.temp + '°C chuva ' + x.chuva_pct + '%'), dias: weather.days } : 'indisponível',
+    clima: weather ? { agora: { temp: weather.temp, ceu: sky(weather.code)[2], vento_kmh: weather.wind, chovendo: window.chuva27 ? chuva27() : weather.rain > 0 }, proximas_horas: (weather.h48 || []).slice(0, 36).map((x) => x.h + 'h ' + x.temp + '°C chuva ' + x.chuva_pct + '%'), dias: weather.days } : 'indisponível',
     musica: NAT ? { app: (au.media && au.media.app) || null, faixa: (au.media && au.media.title) || null, artista: (au.media && au.media.artist) || null, tocando: !!(au.media && au.media.playing) || !mp.paused, volume_pct: au.vol, som_em: au.outs[0] || 'celular' } : { faixa: songs[cur] ? songs[cur].name : null, tocando: !mp.paused, volume_pct: vol },
     painel_bluetooth: $('status').textContent,
     configuracoes: { idioma: lang, atender_quando_chamar: yes('ai-voice'), responder_audio_com_voz: yes('say-toggle'), passeios_da_charlote: yes('calm-toggle'), tela: scr.on ? 'sempre ativa' : 'apaga após ' + scr.min + ' min', avisos: NAT ? (ntc.on ? 'a cada ' + ntc.every + ' min, das ' + ntc.from + 'h às ' + ntc.to + 'h' : 'desligados') : 'só no APK' },
-    versao: $('ver-row').textContent
+    versao: $('ver-row').textContent,
+    regras_de_fala: 'Não suponha se a pessoa é homem ou mulher: evite palavras como tranquila, pronto ou cansada para ela. Se a pessoa disser como está o tempo ou a rua, acredite nela. Previsão é previsão: nunca diga com certeza que está chovendo.'
   };
   while (JSON.stringify(data).length > 11000 && data.ultimas_rotas.length > 5) data.ultimas_rotas.pop();
   return data;
@@ -3728,7 +3729,7 @@ async function routeBy(cost, from, to, o) {
   const start = { lat: from.lat, lon: from.lng }, end = { lat: to.lat, lon: to.lng };
   if (o.heading !== undefined) Object.assign(start, { heading: Math.round(o.heading), heading_tolerance: 60 });
   const body = { locations: [start, end], costing: cost, units: 'kilometers', language: 'pt-BR', alternates: o.one || cost === 'pedestrian' ? 0 : 2 };
-  if (COSTS[cost]) body.costing_options = { [cost]: { ...COSTS[cost](), ...(o.calm ? { use_roads: 0.3, avoid_bad_surfaces: 0.95 } : {}) } };
+  if (COSTS[cost]) body.costing_options = { [cost]: { ...COSTS[cost](), ...(o.calm ? { use_roads: 0.3, avoid_bad_surfaces: 0.95 } : o.ciclo && cost === 'bicycle' ? { use_roads: 0, avoid_bad_surfaces: 0.9 } : {}) } };
   if (o.avoid && o.avoid.length) body.exclude_locations = o.avoid.slice(0, 20).map((a) => ({ lat: a.la, lon: a.lo }));
   const d = await polite(SVC.rota + '?json=' + encodeURIComponent(JSON.stringify(body)), {}, 20000);
   return [d, ...(d.alternates || [])].filter((x) => x && x.trip && x.trip.legs).map((x) => plan(x.trip, cost));
@@ -3922,14 +3923,14 @@ async function reroute(o = {}) {
   const me = N; N.redo = true; calc = Date.now(); N.tries = (N.tries || 0) + 1;
   if (!o.calado && (N.tries === 1 || Date.now() - (N.redoSaid || 0) > 120000)) { if (Date.now() - (N.redoSaid || 0) > 40000) navSay('Recalculando o caminho.', { p: 3, ttl: 4000 }); N.redoSaid = Date.now(); }
   try {
-    const h = N.head, o2 = { mode: me.mode, one: me.r.cost !== 'bicycle', cost: me.r.cost, hw: !!me.r.hw, avoid: me.avoid, ...(h === undefined ? {} : { heading: h }) }, l = window.ahead27 ? await ahead27(me, aqui27(), o2) : await getRoutes(aqui27(), me.to, o2);
+    const h = N.head, o2 = { mode: me.mode, one: me.r.cost !== 'bicycle', cost: me.r.cost, hw: !!me.r.hw, ciclo: !o.calado && !!(window.temCiclo27 && temCiclo27(me.r)), avoid: me.avoid, ...(h === undefined ? {} : { heading: h }) }, l = window.ahead27 ? await ahead27(me, aqui27(), o2) : await getRoutes(aqui27(), me.to, o2);
     if (N === me && l[0]) { Object.assign(me, { r: l[0], list: l, k: 0, pos: 0, seg: 0, off: 0, said: new Set() }); putAlerts(me.r); auditNow(me); const f = nextMan(0); if (f) preCue(f); drawNav(); if (prev) navStep(speedNow); }
   } catch (e) {}
   if (N === me) { N.redo = false; paintNav(); }
 }
 // a cada leitura do GPS
 // ---- ruas à volta: mão e limite de velocidade. Na dúvida, não avisa ----
-const ROADS = new Map(), OTHER = new Map(), DRIVE = /^(motorway|trunk|primary|secondary|tertiary)(_link)?$|^(unclassified|residential|living_street)$/, DIRT = /unpaved|dirt|ground|earth|gravel|sand|mud|grass|compacted|pebble/, ROADQ = '["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"]';
+const ROADS = new Map(), OTHER = new Map(), DRIVE = /^(motorway|trunk|primary|secondary|tertiary)(_link)?$|^(unclassified|residential|living_street)$/, DIRT = /unpaved|dirt|ground|earth|gravel|sand|mud|grass|compacted|pebble/, ROADQ = '["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|cycleway)$"]';
 let covers = [], roadHit = 0, roadBusy = false, wrong = null, wrongT = 0, wrongN = 0, wrongM = 0, rightN = 0, wrongSaid = 0, limit = 0, limitN = 0, overN = 0, overSaid = 0, trail = [], acc2 = 99;
 function addRoads(els) {
   for (const e of els) {
@@ -3947,7 +3948,7 @@ const covered = (p) => covers.some((c) => Math.hypot((p.lat - c.lat) * 111195, (
 function roadsOn(p, head) {
   const L = roadsAt(p, head).filter((y) => y.axis < 30 && y.d < 10), b = L[0];
   if (b) return b.w.ow && (b.w.ow > 0 ? b.f > 150 : b.f < 30) && !L.some((y) => y.w !== b.w && (!y.w.ow || (y.w.ow > 0 ? y.f < 90 : y.f > 90))) ? 'contra' : b.w.dirt ? 'terra' : 'rua';
-  const o = roadsAt(p, head, OTHER).find((y) => y.d < 10); return o && o.w.hw === 'service' && !o.w.shut && !o.w.dirt ? 'rua' : 'fora';
+  const o = roadsAt(p, head, OTHER).find((y) => y.d < 10); return o && !o.w.shut && !o.w.dirt && (o.w.hw === 'service' || (o.w.hw === 'cycleway' && (read('scooters-tipo') || 'auto') === 'auto')) ? 'rua' : 'fora';
 }
 const PLAIN = /^(road|ramp|turn_channel|living_street|service_road|alley|parking_aisle|drive_through|culdesac)$/;
 let trace = (r, cost, attrs) => polite(SVC.rota.replace(/route$/, 'trace_attributes'), { method: 'POST', body: JSON.stringify({ encoded_polyline: r.enc, costing: cost, shape_match: 'edge_walk', filters: { attributes: attrs, action: 'include' } }) }, 9000);
@@ -3956,7 +3957,7 @@ async function auditRoute(r) {
   let known = false, legal = null;
   try {
     const d = await trace(r, 'bicycle', ['edge.use', 'edge.surface', 'edge.unpaved', 'edge.length']); let off = 0, dirt = 0, sum = 0, gate = 0;
-    for (const e of d.edges || []) { const m = e.length * 1000; sum += m; if (e.use === 'driveway') gate += m; else if (!PLAIN.test(e.use)) off += m; else if (e.unpaved || /gravel|dirt|compacted|impassable/.test(e.surface || '')) dirt += m; }
+    for (const e of d.edges || []) { const m = e.length * 1000; sum += m; if (e.use === 'driveway') gate += m; else if (!PLAIN.test(e.use) && !(e.use === 'cycleway' && (read('scooters-tipo') || 'auto') === 'auto')) off += m; else if (e.unpaved || /gravel|dirt|compacted|impassable/.test(e.surface || '')) dirt += m; }
     if (sum > r.m * 0.9) { known = true; r.off = Math.round(off + (gate > 150 ? gate : 0)); r.dirt = Math.round(dirt); }
   } catch (e) {}
   // o mesmo trajeto feito por carro: se passa, nenhuma rua está na contramão
@@ -3993,7 +3994,7 @@ async function auditNow(me) {
     const r0 = me.r, l = me.list.filter((x) => x.cost === 'bicycle'); await calmest(l); me.check = false; if (N !== me || me.r !== r0) return;
     const best = l.filter((r) => r.contra !== undefined).sort((a, b) => a.s + poor(a) - b.s - poor(b))[0];
     if (best && best !== r0) { Object.assign(me, { r: best, k: me.list.indexOf(best), pos: 0, seg: 0, off: 0, said: new Set() }); putAlerts(best); drawNav(); }
-    if (me.r.contra >= 45 && !me.toldC) { me.toldC = true; navSay('Uma rua deste caminho pode ser contramão. Siga as placas.', { p: 3 }); } else if (me.r.off >= 120 && !me.toldT) { me.toldT = true; navSay('Este caminho tem um trecho de trilha ou ciclovia. Veja se dá para passar.', { p: 3 }); }
+    if (me.r.contra >= 45 && !me.toldC) { me.toldC = true; navSay('Uma rua deste caminho pode ser contramão. Siga as placas.', { p: 3 }); } else if (me.r.off >= 120 && !me.toldT) { me.toldT = true; navSay('Este caminho tem um trecho de trilha. Veja se dá para passar.', { p: 3 }); }
     return paintNav();
   }
   const first = me.r, calm = me.list.filter((x) => x.cost === 'bicycle');
@@ -4050,6 +4051,7 @@ function roadStep(ms, now = Date.now()) {
   if (cfg27.lim && overN >= 5 && now - overSaid > 60000 && now - lastSaid > 5000 && !wrong) { overSaid = now; navSay('O limite aqui é ' + limit + ' por hora. Reduza um pouco.'); }
   // contramão: precisa de GPS bom, reta, rua de mão única clara e nenhuma pista ao lado que explique
   const bad = v > 2 && acc2 <= 14 && straight && best && best.w.ow && best.axis < 20 && best.d < 9 && (best.w.ow > 0 ? best.f > 158 : best.f < 22) && best.end > 4
+    && !roadsAt(p, head, OTHER).some((x) => x.w.hw === 'cycleway' && x.d < 10 && x.axis < 28) // na ciclovia ao lado, o sentido da rua não vale
     && !L.some((x) => x.w !== best.w && x.axis < 35 && x.d < best.d + Math.max(15, 6 + acc2 * 1.6) && (!x.w.ow || (x.w.ow > 0 ? x.f < 90 : x.f > 90)));
   // leitura duvidosa (rumo tremendo) não apaga o que já foi confirmado; leitura que combina com a mão certa apaga
   if (!bad) { if (best && straight && best.axis < 20 && best.d < 9 && acc2 <= 14 || !wrongN || now - wrongT > 6000) calm(); return; }
@@ -5948,13 +5950,14 @@ const WANT27 = /\b(gostaria|queria|quero|procuro|procurando|preciso|manda\w*|man
 // peso de cada metro: rua calma vale 1; avenida, mais; rodovia, muito mais
 const CLS = { living_street: 0.8, residential: 1, unclassified: 1.1, service_other: 1.3, tertiary: 1.6, secondary: 2.6, primary: 4.5, trunk: 40, motorway: 100 }, NOCAR = /^(footway|sidewalk|path|track|mountain_bike|bridleway|pedestrian|pedestrian_crossing|steps|elevator|construction|ferry|rail-ferry)$/, SEEN = ['edge.use', 'edge.road_class', 'edge.speed_limit', 'edge.length', 'edge.unpaved', 'edge.surface', 'edge.cycle_lane'];
 const HIT = { fechada: 6000, agua: 6000, acidente: 600, perigo: 500, semdef: 250, buraco: 90 };
+const noPlate27 = () => (read('scooters-tipo') || 'auto') === 'auto';
 const cost27 = (es) => {
-  const o = { risk: 0, fast: 0, ave: 0, br: 0, brAt: -1, off: 0, dirt: 0, m: 0 };
+  const o = { risk: 0, fast: 0, ave: 0, br: 0, brAt: -1, off: 0, dirt: 0, ciclo: 0, m: 0 }, livre = noPlate27(); // ciclovia: só a scooter sem placa (autopropelido) pode usar
   for (const e of es) {
     const m = (e.length || 0) * 1000, c = e.road_class || 'unclassified', L = +e.speed_limit || 0, bad = e.unpaved || /gravel|dirt|compacted|impassable/.test(e.surface || ''); let w = CLS[c] || 1.5;
     if (L > 60) w *= 2.5; else if (L > 50) w *= 1.7; else if (L > 40) w *= 1.25;
-    if (e.use === 'cycleway') w = 1.1; else if (NOCAR.test(e.use || '')) { w = 14; o.off += m; } else if (e.use === 'driveway') w = 4;
-    if (e.cycle_lane && e.cycle_lane !== 'none' && w < 20) w *= 0.7; if (bad) { w *= 2.2; o.dirt += m; }
+    const faixa = e.cycle_lane && e.cycle_lane !== 'none' && e.cycle_lane !== 'shared'; if (e.use === 'cycleway') { if (livre) { w = 0.45; o.ciclo += m; } else { w = 14; o.off += m; } } else if (NOCAR.test(e.use || '')) { w = 14; o.off += m; } else if (e.use === 'driveway') w = 4;
+    if (livre && faixa && e.use !== 'cycleway' && w < 20) { w *= /separated/.test(e.cycle_lane) ? 0.4 : 0.55; o.ciclo += m; } else if (e.cycle_lane === 'shared' && w < 20) w *= 0.8; if (bad) { w *= 2.2; o.dirt += m; }
     if (c === 'trunk' || c === 'motorway') { if (o.brAt < 0) o.brAt = o.m; o.br += m; } else if (e.use !== 'cycleway' && (c === 'primary' || L > 50)) o.fast += m;
     if (/^(primary|secondary)$/.test(c)) o.ave += m; o.risk += m * w; o.m += m;
   }
@@ -5967,20 +5970,22 @@ async function grade27(r) {
   o.risk0 = o.risk; r.sf = o; if (o.br > 120) r.hw = Math.max(r.hw || 0, Math.round(o.br)); return o;
 }
 const risk27 = (r) => {
-  if (!r.sf) return 1e8 + r.s; let k = r.sf.risk0; for (const a of people()) if (HIT[a.k] && onRoute(r, a.la, a.lo).d < 25) k += HIT[a.k] * (a.f || a.ok > 1 ? 1 : 0.5);
+  if (!r.sf) return 1e8 + r.s; let k = r.sf.risk0 * (1 - 0.4 * Math.min(1, (r.sf.ciclo || 0) / (r.sf.m || 1))); for (const a of people()) if (HIT[a.k] && onRoute(r, a.la, a.lo).d < 25) k += HIT[a.k] * (a.f || a.ok > 1 ? 1 : 0.5);
   return k + (r.contra >= 45 ? 1e7 : 0) + (r.contra === undefined || r.cost !== 'bicycle' ? 0 : (r.off || 0) * 12) + (r.doubt || r.unsure ? 400 + k * 0.4 : 0);
 };
 const same27 = (a, b) => Math.abs(a.m - b.m) < 60 && [0.25, 0.5, 0.75].every((f) => onRoute(a, ...b.shape[Math.floor((b.shape.length - 1) * f)]).d < 25);
 const uniq27 = (l) => l.filter((r, i) => !l.slice(0, i).some((q) => same27(q, r)));
 async function calm27(from, to, o = {}) { const l = await routeBy('bicycle', from, to, { ...o, calm: true }); l.forEach((r) => { r.calm = true; }); return l; }
+// caminho que procura as ciclovias e ciclofaixas da cidade
+async function ciclo27(from, to, o = {}) { if (!noPlate27()) return []; const l = await routeBy('bicycle', from, to, { ...o, ciclo: true }); l.forEach((r) => { r.calm = true; }); return l; }
 async function rank27(me) {
   const key = me.rev ? 'rkV' : 'rkI', A = me.rev ? me.to : me.from, B = me.rev ? me.from : me.to, l0 = me.list, r0 = me.r; if (me[key] || !A) return; me[key] = 1; me.check = true; paintNav();
   const live = () => N === me && !me.on && me.list === l0; let all = l0.slice(), done = false;
   const work = (async () => {
-    const extra = calm27(A, B).catch(() => []), first = Promise.allSettled(all.map(grade27)); const add = (await extra).filter((r) => r.m < all[0].m * 2 + 1500); all = uniq27([...all, ...add]).slice(0, 7); await first; if (!live()) return;
+    const extra = Promise.all([ciclo27(A, B).catch(() => []), calm27(A, B).catch(() => [])]).then((x) => [...x[0].slice(0, 2), ...x[1]]), first = Promise.allSettled(all.map(grade27)); const add = (await extra).filter((r) => r.m < all[0].m * 2 + 1500); all = uniq27([...all, ...add]).slice(0, 8); await first; if (!live()) return;
     await Promise.allSettled(all.filter((r) => !r.sf).map(grade27));
     // o primeiro da fila só fica em primeiro depois de conferida a mão de cada rua
-    for (let i = 0; i < 4 && live(); i++) { all.sort((a, b) => risk27(a) - risk27(b)); const t = all[0]; if (t.cost !== 'bicycle' || t.contra !== undefined || t.unsure) break; await auditRoute(t); }
+    for (let i = 0; i < 5 && live(); i++) { all.sort((a, b) => risk27(a) - risk27(b)); const t = all[0]; if (t.cost !== 'bicycle' || t.contra !== undefined || t.unsure) break; await auditRoute(t); }
     // tem que sobrar pelo menos uma outra escolha já conferida
     { const o = all.slice(1); if (live() && !o.some((r) => !r.hw && (r.cost !== 'bicycle' || r.contra !== undefined))) { const b = o.find((r) => r.cost === 'bicycle' && r.contra === undefined); if (b) await auditRoute(b); } }
   })().catch(() => {});
@@ -6005,16 +6010,18 @@ async function ride27(me) {
   await f(me); if (me.on && N === me) ride27(me); }; }
 nv.addEventListener('click', (e) => { if (N && e.target.closest('[data-pk],[data-a="outra"]')) N.picked = true; }, true);
 { const f = beginNav; beginNav = () => { if (N && N.r && N.r.hw) N.r.wanted = true; return f(); }; }
-window.why27 = (r) => (r.contra >= 45 ? 'Uma rua pode ser contramão' : r.dirt >= 150 || (r.sf && r.sf.dirt >= 150) ? 'Tem ' + farT(r.dirt || r.sf.dirt) + ' de terra' : r.sf && r.sf.fast >= 300 ? 'Tem ' + farT(r.sf.fast) + ' de avenida rápida' : r.off >= 120 ? 'Tem trecho de ciclovia ou trilha' : r.sf ? (r.sf.ave > r.m * 0.35 ? 'Por ruas e avenidas comuns' : 'Só por ruas mais calmas') : 'Ruas não conferidas');
+const temCiclo = (r) => !!(r.sf && r.sf.ciclo >= 300 && r.sf.ciclo >= r.m * 0.12); window.temCiclo27 = temCiclo;
+window.why27 = (r) => (r.contra >= 45 ? 'Uma rua pode ser contramão' : temCiclo(r) && !(r.sf.dirt >= 150) ? farT(r.sf.ciclo).replace(/^./, (x) => x.toUpperCase()) + ' de ciclovia ou ciclofaixa' : r.dirt >= 150 || (r.sf && r.sf.dirt >= 150) ? 'Tem ' + farT(r.dirt || r.sf.dirt) + ' de terra' : r.sf && r.sf.fast >= 300 ? 'Tem ' + farT(r.sf.fast) + ' de avenida rápida' : r.off >= 120 ? 'Tem trecho de trilha ou passagem' : r.sf ? (r.sf.ave > r.m * 0.35 ? 'Por ruas e avenidas comuns' : 'Só por ruas mais calmas') : 'Ruas não conferidas');
 window.tag27 = (me, r) => {
   const done = r.mine ? ' · você já fez ' + (r.mine.n === 1 ? '1 vez' : r.mine.n + ' vezes') : '';
   if (r.hw) return ['🛣️', 'Passa por rodovia', (read('scooters-tipo') || 'auto') === 'auto' ? 'Proibido para scooter sem placa' : 'Só com acostamento'];
-  if (r === me.safe) return ['🛡️', r.mine ? 'Mais seguro, o seu caminho' : 'Mais seguro', why27(r) + done];
+  if (r === me.safe) return [temCiclo(r) ? '🚲' : '🛡️', temCiclo(r) ? 'Mais seguro, pela ciclovia' : r.mine ? 'Mais seguro, o seu caminho' : 'Mais seguro', why27(r) + done];
   if (r.mine) return ['⭐', 'Seu caminho', why27(r) + done];
   if (me.check) return ['🔎', 'Conferindo…', 'Vendo rua por rua'];
   return r === me.list.filter((x) => !x.hw).reduce((a, b) => (b.s < a.s ? b : a)) ? ['⚡', 'Mais rápido', why27(r)] : ['✨', 'Outro caminho', why27(r)];
 };
-Object.assign(ROT, { cost27, grade27, risk27, rank27, ride27 });
+{ const f = beginNav; beginNav = () => { f(); const me = N; if (me && me.on && me.r && temCiclo(me.r)) setTimeout(() => { if (N === me && !me.done) navSay('Este caminho usa ciclovia. Vá até 32 por hora no máximo e dê a vez para quem está a pé e de bicicleta.', { p: 3, ttl: 30000 }); }, 9000); }; }
+Object.assign(ROT, { ciclo27, cost27, grade27, risk27, rank27, ride27 });
 }
 
 // ===== nomes de lugares do Brasil: comércios, hospitais, escolas, igrejas. IBGE, Overture e Receita, atualizado todo mês =====
@@ -6183,10 +6190,10 @@ let via27 = null;
 function pista(L, best, v, now) {
   if (best && best.d < 13 && best.axis < 20 && acc2 <= 20 && (!best.w.ow || (best.w.ow > 0 ? best.f < 60 : best.f > 120))) via27 = { w: best.w, t: now }; else if (via27 && now - via27.t > 5000) via27 = null;
   const me = N; if (!me || !me.on || me.done || me.redo || me.mode || !me.r || v < 2 || !via27 || via27.t !== now) return;
-  const r = me.r, q = onRoute({ ...r, shape: r.shape.slice(0, Math.min(r.shape.length, me.seg + 60)) }, prev.lat, prev.lng, Math.max(0, me.seg - 3)), rp = ponto(r, q.at), P = me.pi27 = me.pi27 || { n: 0, m: 0, ja: new Set() };
+  const r = me.r, q = onRoute({ ...r, shape: r.shape.slice(0, Math.min(r.shape.length, me.seg + 60)) }, prev.lat, prev.lng, Math.max(0, me.seg - 3)), rp = ponto(r, q.at), P = me.pi27 = me.pi27 || { n: 0, m: 0, ja: new Map() };
   const outra = distVia(best.w, rp), d = lado(r, q.at, q.at + 20), junto = L.some((x) => x.w !== best.w && x.axis < 28 && distVia(x.w, rp) < 7) || (d !== null && roadsAt({ lat: rp[0], lng: rp[1] }, d, OTHER).some((x) => x.axis < 28 && x.d < 7)); // a outra pista pode ser rua ou ciclovia
   if (q.d < 45 && q.d > best.d + 6 && outra > 7 && junto && d !== null && dif(me.head ?? d, d) < 30) { P.n++; P.m += v * Math.min(3, (now - (P.t || now)) / 1000); } else { P.n = Math.max(0, P.n - 2); if (!P.n) P.m = 0; } P.t = now;
-  if (P.n >= 5 && P.m >= 24 && !P.ja.has(best.w.id || best.w.name) && now - calc > 6000) { P.ja.add(best.w.id || best.w.name); P.n = 0; P.m = 0; me.quieto27 = true; reroute({ calado: true }).finally(() => { me.quieto27 = false; }); }
+  const J = P.ja.get(best.w); if (P.n >= 5 && P.m >= 24 && (!J || (J.n < 3 && now - J.t > 15000)) && now - calc > 6000) { P.ja.set(best.w, { n: (J ? J.n : 0) + 1, t: now }); P.n = 0; P.m = 0; me.quieto27 = true; reroute({ calado: true }).finally(() => { me.quieto27 = false; }); }
 }
 // de onde recalcular: o ponto da rua em que a scooter está, e não a rua do lado
 window.aqui27 = () => { if (via27 && Date.now() - via27.t < 4000 && prev) { const o = naVia(via27.w, prev); if (o) return o; } return { lat: prev.lat, lng: prev.lng }; };
@@ -6220,6 +6227,24 @@ window.regua27 = (r, cost) => {
 let toque = Date.now(); for (const k of ['pointerdown', 'touchmove', 'keydown', 'wheel']) addEventListener(k, () => { toque = Date.now(); if (document.body.classList.contains('poupa')) poupa(); }, { passive: true, capture: true });
 const poupa = () => { const roda = (speedNow || 0) > 1.4 || !!(N && N.on && !N.done && isFull()); document.body.classList.toggle('poupa', !window.__semPoupar && (roda || Date.now() - toque > 20000)); };
 setInterval(poupa, 1500);
+
+// ---- chuva: a previsão erra a hora e o bairro; o que a pessoa vê vale mais ----
+let viu27 = null; const visto27 = () => (viu27 && Date.now() - viu27.t < 90 * 6e4 ? viu27 : null);
+const chance1 = () => +(((weather && weather.hours) || [])[0] || [])[1] || 0;
+window.molha27 = () => { const v = visto27(); if (v) return v.sim; return !!weather && (weather.rain >= 0.5 || (weather.rain > 0 && chance1() >= 40)); };
+window.chuva27 = () => { const v = visto27(), min = v && Math.max(1, Math.round((Date.now() - v.t) / 6e4)); if (v) return (v.sim ? 'sim' : 'não') + ', a pessoa está no local e confirmou há ' + min + ' min (isso vale mais que a previsão)'; if (!weather) return 'não sei'; if (molha27()) return 'provavelmente sim, pela previsão da cidade'; return weather.rain > 0 ? 'a previsão marca chuvisco, mas com chance baixa: não afirme que está chovendo, diga que talvez tenha chuvisco' : 'não'; };
+{ const f = ask; ask = async (q, ...z) => { const n = flat(q); if (!/\?/.test(q) && !/^\W*(e )?(em )?(onde|quais?|quando|sera|vai|se)\b/.test(n)) { if (/\b(nao (esta|ta|estava|tem)( mais)? (chovendo|chuva)|nao chove|parou de chover|sem chuva|chuva (parou|passou))\b/.test(n)) viu27 = { sim: false, t: Date.now() }; else if (/\b((esta|ta|comecou a|comecando a) (chovendo|chover)|chovendo (aqui|muito|forte|agora))\b/.test(n)) viu27 = { sim: true, t: Date.now() }; } return f(q, ...z); }; }
+Object.assign(ROT, { chuva27 });
+
+// ---- na ciclovia (scooter, patinete e bicicleta elétrica): no máximo 32 km/h ----
+let cN = 0, cT = 0, cD = 0;
+window.ciclo32 = (p, head, v, now, best) => {
+  if ((read('scooters-tipo') || 'auto') !== 'auto') return false;
+  const o = roadsAt(p, head, OTHER).find((x) => x.w.hw === 'cycleway' && x.axis < 28 && x.d < 7), na = !!o && (!best || o.d + 2 < best.d) && (acc2 || 99) <= 15; cD = na ? cD + 1 : 0; if (cD < 3) { cN = 0; return na; }
+  if (v * 3.6 > 34) cN++; else cN = 0; if (cfg27.lim && cN >= 3 && now - cT > 60000) { cT = now; navSay('Na ciclovia, o máximo é 32 por hora. Reduza um pouco.', { p: 2, ttl: 8000 }); } return true;
+};
+{ const f = window.onBR; window.onBR = (L, best, v, now) => { f(L, best, v, now); try { ciclo32(prev, N && N.head !== undefined ? N.head : rumo([trail.at(-3)?.lat ?? prev.lat, trail.at(-3)?.lng ?? prev.lng], [prev.lat, prev.lng]), v, now, best); } catch (e) {} }; }
+Object.assign(ROT, { ciclo32 });
 }
 }
 
