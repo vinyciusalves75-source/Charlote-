@@ -3,7 +3,8 @@ mkdir -p saida; L=saida/servidor.txt; log(){ echo "$(date -u +%H:%M:%S) $*" | te
 sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; sudo swapoff -a
 W=/mnt/v; sudo mkdir -p $W && sudo chmod 777 $W; [ $(df --output=avail / | tail -1) -gt $(df --output=avail /mnt | tail -1) ] && { W=$HOME/v; mkdir -p $W; }; chmod 777 $W
 log "disco $(df -h $W | tail -1)"; nproc; free -g | head -2
-curl -sSfL -o $W/brazil.osm.pbf https://download.geofabrik.de/south-america/brazil-latest.osm.pbf || { log baixar falhou; exit 1; }
+for u in https://download.geofabrik.de/south-america/brazil-latest.osm.pbf https://download.openstreetmap.fr/extracts/south-america/brazil-latest.osm.pbf; do e=$(curl -sSfL --retry 3 --retry-delay 5 -A 'ScootersListTeste/1.0' -w '%{http_code} %{size_download}' -o $W/brazil.osm.pbf $u 2>&1); log "$u $e"; [ "$(stat -c %s $W/brazil.osm.pbf 2>/dev/null || echo 0)" -gt 900000000 ] && break; done
+[ "$(stat -c %s $W/brazil.osm.pbf 2>/dev/null || echo 0)" -gt 900000000 ] || { log baixar falhou; exit 1; }
 log "mapa baixado: $(du -m $W/brazil.osm.pbf | cut -f1) MB"
 I=ghcr.io/valhalla/valhalla-scripted:latest; docker pull -q $I
 t0=$(date +%s)
