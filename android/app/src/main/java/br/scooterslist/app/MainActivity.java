@@ -16,6 +16,8 @@ import android.view.*;
 import android.webkit.*;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.json.*;
@@ -227,7 +229,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.8.4"; }
+    @JavascriptInterface public String version() { return "2.8.5"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }
@@ -285,6 +287,17 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void openBluetooth() { runOnUiThread(() -> open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))); }
     @JavascriptInterface public void openAccess() { runOnUiThread(() -> open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))); }
     @JavascriptInterface public void openAppInfo() { runOnUiThread(() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); }
+    // clima medido: boletins das estações dos aeroportos num quadro de uns 70 km em volta (serviço público, sem chave)
+    @JavascriptInterface public void clima(double la, double lo) {
+      if (!(Math.abs(la) <= 89 && Math.abs(lo) <= 179)) return;
+      new Thread(() -> { String out = "[]"; HttpURLConnection c = null;
+        try {
+          c = (HttpURLConnection) new URL(String.format(Locale.US, "https://aviationweather.gov/api/data/metar?bbox=%.1f,%.1f,%.1f,%.1f&format=json&hours=2", la - 0.7, lo - 0.7, la + 0.7, lo + 0.7)).openConnection();
+          c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setInstanceFollowRedirects(false); c.setRequestProperty("User-Agent", "ScootersList/" + version() + " (Android)");
+          if (c.getResponseCode() == 200) try (InputStream in = c.getInputStream()) { ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] k = new byte[8192]; int n; while ((n = in.read(k)) > 0 && b.size() < 400000) b.write(k, 0, n); out = new JSONArray(b.toString("UTF-8")).toString(); }
+        } catch (Exception ignored) { } finally { if (c != null) c.disconnect(); }
+        event("clima", out); }, "clima").start();
+    }
     @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> external(Uri.parse(u))); }
     @JavascriptInterface public boolean has(String k) {
       switch (k) {

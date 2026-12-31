@@ -38,7 +38,7 @@ try {
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'RECORD_AUDIO', 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN']) sh(`shell pm grant ${APP} android.permission.${p}`);
   geo(-23.55, -46.63);
   sh(`shell am start -W -n ${APP}/.MainActivity`); await wait(1500); shot('0-abertura'); await attach(); await wait(20000); shot('1-inicio');
-  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.8.4');
+  ok('página dentro do APK', await js('!!NAT && VERSION') === '2.8.5');
   ok('banco local', await js("routeDb('readonly',o=>o.count())") >= 0);
   const a = JSON.parse(await js('NAT.audio()')); ok('lê o som', Array.isArray(a.outs) && typeof a.vol === 'number', JSON.stringify(a));
   await js('NAT.volume(40)'); await wait(400); const v = JSON.parse(await js('NAT.audio()')).vol; ok('muda o volume', Math.abs(v - 40) < 8, String(v));
@@ -206,6 +206,10 @@ try {
   { await js("$('ai').open&&$('ai').close();window.__p2=prev;prev=lastFix={lat:-23.4853,lng:-51.7918,t:Date.now(),v:0};regionNow=async()=>({lat:-23.4853,lng:-51.7918});openDest()"); await js("$('dest-q').value='Supermercado Camilo';void search()"); for (let i = 0; i < 20; i++) { await wait(1500); if (await js("!!document.querySelector('.add27')")) break; } shot('13-camilo'); const o = await js("$('dest-l').innerText.slice(0,260)"); lines.push('INFO  busca Camilo: ' + o.replace(/\n/g, ' | ')); ok('acha o Camilo de Marialva', /Massuo/.test(o), o.slice(0, 160)); ok('dá para ensinar um lugar', await js("!!document.querySelector('.add27')")); await js("$('dest').close();prev=lastFix=window.__p2"); }
   { await js("window.__p3=prev;track.park={q:'-23.546200,-46.637000',acc:5,when:'30/12/2026, 09:37:00'};keep();renderTrack();$('park-open').onclick()"); for (let i = 0; i < 20; i++) { await wait(1500); if (await js("!!N&&N.state==='pronta'")) break; } await wait(1200); shot('14-estacionar'); const o = await js("JSON.stringify(N?[isFull(),N.state,N.mode,!!(N.r&&N.r.foot),N.r&&Math.round(N.r.m),!!(N.r&&N.r.straight),document.querySelectorAll('#route path.fl27a').length]:null)"), d = JSON.parse(o); ok('estacionar abre no nosso mapa', !!d && d[0] && d[1] === 'pronta' && d[3] && d[6] > 0, o); await js("endNav();fullMap(false);track.park=null;keep();renderTrack()"); }
   parado('novidades 2.7');
+  // clima medido na estação do aeroporto e os cartões
+  { const o = JSON.parse(await js("(async()=>{const p=natOnce('clima',20000);NAT.clima(-23.5,-51.8);const l=await p,e=l&&ROT.estacao27(l,{lat:-23.4853,lng:-51.7918});return JSON.stringify([l&&l.length,e&&[e.nome,e.km,e.temp,Math.round((Date.now()-e.t)/6e4)],(l||[]).slice(0,3).map(x=>x.rawOb)])})()")); ok('clima medido no aeroporto', o[0] > 0, JSON.stringify(o));
+    await js("$('ai').open||$('ai').showModal();weather=null;ask('como está o clima?')"); for (let i = 0; i < 20; i++) { await wait(1000); if (await js("!!document.querySelector('.k27 .ceu')")) break; } await wait(1500); shot('13-clima'); ok('cartão do clima', await js("!!document.querySelector('.k27 .ceu')&&JSON.stringify(ROT.clima27())") !== false, await js("JSON.stringify(ROT.clima27())"));
+    await js("ask('posso sair agora?')"); await wait(3500); shot('13-posso-sair'); ok('cartão posso sair', await js("!!document.querySelector('.k27 .po')")); await js("ask('previsão da semana')"); await wait(3500); shot('13-semana'); ok('cartão da semana', await js("document.querySelectorAll('.k27 .di').length>4")); await js("hush();$('ai').close()"); }
   // bloqueio, voz, cópia
   ok('fala termina', await js("Promise.race([phoneSpeak('Oi').then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])"), 'vozes ' + await js('speechSynthesis.getVoices().length'));
   ok('voz com reforço de volume', await js('NAT.boosted()||NAT.claras()>0') === true);
