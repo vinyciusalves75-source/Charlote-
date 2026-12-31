@@ -42,3 +42,13 @@ Para continuar o app de onde parou.
 - `android/voz.py` converte os pesos para 8 bits guardados e 32 bits em uso: 83 MB e 3 vezes mais rápido que o int8 original (ConvInteger é lento).
 - Ouvido: ganho automático, microfone voltado para quem fala, texto saindo enquanto a pessoa fala (Voz.Live), toque na hora do nome, "Deixa eu ver." se a resposta demorar mais de 1,5 s.
 - Emergência: a linha das Configurações abre direto na mensagem do WhatsApp; confere se o celular tem DDD + 9 números; confirma "Contato salvo".
+
+## 2.8.4 (31/12/2026, versionCode 284)
+- `n27k.js` (última peça): `fora27` percebe curva perdida pelo rumo (18 a 36 m depois da curva), `pista` troca a rota para a marginal/ciclovia/avenida em que a scooter está (`via27`, `aqui27` = ponto na rua certa para recalcular), `perto27` some com aviso de perigo parado, `corrige27` conserta Casa/Trabalho marcados longe, `regua27` usa a mesma régua de tempo e bateria em todos os caminhos (média real e O.e/O.m), `poupa` para os enfeites enquanto pilota ou após 20 s sem toque.
+- Conversa: `falada27` pede resposta em 2 frases; pedaços por frase; resposta não recomeça ao tocar em Sair.
+- Volume: PEDIDO DA PESSOA: a Charlote NUNCA mexe no volume do celular. Tirados lift/firme do Android. Fica só a força da voz (ganho).
+- Voz: `android/voz.py` põe as convoluções em 16 bits (ARM: 30% mais rápida); núcleos fortes contados em Nina.java; tela a 60 quadros.
+- GPS parado: velocidade viva quase zero não conta km (era o erro dos 163 m no Android 15).
+- Ciclovia em primeiro (n27f.js: ciclo27, temCiclo, peso 0,45; só para scooter sem placa), aviso de 32 km/h (n27k.js: ciclo32). Teste real em 12 trajetos: servicos/ciclovias.mjs. Pistas paralelas: servicos/pistas.mjs + testes/s36.py (53 de 54).
+- Chuva: o que a pessoa diz vale por 90 min (chuva27). `regras_de_fala` vai no contexto da IA.
+- Próximos projetos: servidor próprio alugado (Valhalla + mapa do Brasil) e/ou mapa privado; pesquisar preços antes. Os serviços públicos atuais não servem para venda.

@@ -105,7 +105,34 @@ rep("+ (c && !edit ? '<h3>Avisar ' + esc(c.name) + '</h3><div class=\"cd\">", "+
 rep("$('sos-row').onclick = () => openSos(true);", "$('sos-row').onclick = () => openSos(!contact());")
 rep("$('sos-sub').textContent = c ? c.name + ' · ' + c.tel :", "$('sos-sub').textContent = c ? (telErr(c.tel) ? '⚠️ ' + c.name + ': confira o número' : c.name + ' · ' + telShow(c.tel)) :")
 rep("hot: () => REPORTS.includes(a.k) && a.at - N.pos < 60","hot: () => !!N && N.r === r && REPORTS.includes(a.k) && a.at - N.pos < 60")
-js=''.join(open(f'/tmp/n27{k}.js').read() for k in 'ajbicdefgh')
+rep("  if (q.d > 40) { N.off = (N.off || 0) + 1;", "  if (window.fora27 && fora27(q, r, ms)) { paintNav(); return; }\n  if (q.d > 40) { N.off = (N.off || 0) + 1;")
+rep("  if (N.tries === 1 || Date.now() - (N.redoSaid || 0) > 120000) {", "  if (!o.calado && (N.tries === 1 || Date.now() - (N.redoSaid || 0) > 120000)) {")
+rep("await ahead27(me, { lat: prev.lat, lng: prev.lng }, o2) : await getRoutes({ lat: prev.lat, lng: prev.lng }, me.to, o2);", "await ahead27(me, aqui27(), o2) : await getRoutes(aqui27(), me.to, o2);")
+rep("h = N.redo ? '<div class=\"top\">' + arrow('uturn')", "h = N.redo && !N.quieto27 ? '<div class=\"top\">' + arrow('uturn')")
+rep("const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)])", "const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)] && perto27(a))")
+rep("if (me.still && now - me.still > 20000 && end < 150 && !me.wait", "if (me.still && now - me.still > 12000 && end < raio27(me) && !me.wait")
+rep("  return { shape, enc: leg.shape, cum, m: total2,", "  const R27 = { shape, enc: leg.shape, cum, m: total2,")
+rep("last.type === 6 ? 'esquerda' : '', alerts: [] };\n}", "last.type === 6 ? 'esquerda' : '', alerts: [] };\n  if (window.regua27) regua27(R27, cost); return R27;\n}")
+rep("body: JSON.stringify({ message: question, history:", "body: JSON.stringify({ message: question + (window.falada27 && lang === 'pt' ? '\\n(Estou só ouvindo, talvez pilotando: responda em no máximo 2 frases curtas, com o mais importante primeiro.)' : ''), history:")
+rep("  if (d > 22 && c.accuracy <= 12 && s > 0 && d / s < 33) {", """  // velocidade viva e quase zero é aparelho parado com o GPS pulando: não conta
+  if (ms > 0.05) { look = null; return { d: 0, dt: 0, v: ms }; }
+  if (d > 22 && c.accuracy <= 12 && s > 0 && d / s < 33 && !look.c) { look.c = { ...now, d }; return { d: 0, dt: 0, v: ms }; }
+  if (look.c) { const e = kmBetween(look.c, now) * 1000; if (d < look.c.d + 5 || d < (look.c.d + e) * 0.9) { look = { ...now, t }; return { d: 0, dt: 0, v: ms }; } }
+  if (d > 22 && c.accuracy <= 12 && s > 0 && d / s < 33) {""")
+rep("    const last = out.at(-1), room = [0, 20, 80][out.length] || 150;", "    const n27 = window.nina27 && nina27.on(), last = out.at(-1), room = n27 ? 24 : [0, 20, 80][out.length] || 150;")
+rep("const mx = window.nina27 && nina27.on() ? 64 : 110;", "const mx = window.nina27 && nina27.on() ? 48 : 110;")
+rep("if (k > 25) { out.push(", "if (k > 14) { out.push(")
+rep("chovendo: weather.rain > 0 }, proximas_horas", "chovendo: window.chuva27 ? chuva27() : weather.rain > 0 }, proximas_horas")
+rep("    versao: $('ver-row').textContent\n  };", "    versao: $('ver-row').textContent,\n    regras_de_fala: 'Não suponha se a pessoa é homem ou mulher: evite palavras como tranquila, pronto ou cansada para ela. Se a pessoa disser como está o tempo ou a rua, acredite nela. Previsão é previsão: nunca diga com certeza que está chovendo.'\n  };")
+rep("if (weather.rain > 0 || weather.chance >= 50) return L('Chuva à vista:", "if ((window.molha27 ? molha27() : weather.rain > 0) || weather.chance >= 50) return L('Chuva à vista:")
+rep("...(o.calm ? { use_roads: 0.3, avoid_bad_surfaces: 0.95 } : {})", "...(o.calm ? { use_roads: 0.3, avoid_bad_surfaces: 0.95 } : o.ciclo && cost === 'bicycle' ? { use_roads: 0, avoid_bad_surfaces: 0.9 } : {})")
+rep("hw: !!me.r.hw, avoid: me.avoid,", "hw: !!me.r.hw, ciclo: !o.calado && !!(window.temCiclo27 && temCiclo27(me.r)), avoid: me.avoid,")
+rep("|secondary_link|tertiary_link)$\"]';", "|secondary_link|tertiary_link|cycleway)$\"]';")
+rep("return o && o.w.hw === 'service' && !o.w.shut && !o.w.dirt ? 'rua' : 'fora';", "return o && !o.w.shut && !o.w.dirt && (o.w.hw === 'service' || (o.w.hw === 'cycleway' && (read('scooters-tipo') || 'auto') === 'auto')) ? 'rua' : 'fora';")
+rep("if (e.use === 'driveway') gate += m; else if (!PLAIN.test(e.use)) off += m;", "if (e.use === 'driveway') gate += m; else if (!PLAIN.test(e.use) && !(e.use === 'cycleway' && (read('scooters-tipo') || 'auto') === 'auto')) off += m;")
+rep("'Este caminho tem um trecho de trilha ou ciclovia. Veja se dá para passar.'", "'Este caminho tem um trecho de trilha. Veja se dá para passar.'")
+rep("    && !L.some((x) => x.w !== best.w && x.axis < 35", "    && !roadsAt(p, head, OTHER).some((x) => x.w.hw === 'cycleway' && x.d < 10 && x.axis < 28) // na ciclovia ao lado, o sentido da rua não vale\n    && !L.some((x) => x.w !== best.w && x.axis < 35")
+js=''.join(open(f'/tmp/n27{k}.js').read() for k in 'ajbicdefghk')
 i=s.index('Object.assign(ROT, { pk: () => PK'); i=s.index('\n',i)+1; s=s[:i]+js+s[i:]
 i=s.index('</style>'); s=s[:i]+open('/tmp/n27.css').read()+s[i:]
 open('/tmp/v4/index.html','w').write(s)

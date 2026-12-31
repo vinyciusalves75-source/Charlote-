@@ -7,7 +7,7 @@ function earSync() { if (!NAT || !NAT.ouvir) return; const w = earWant(); ear.on
 { const f = listen; listen = () => { if (earOk()) { if (rec) { try { rec.abort(); } catch (e) {} } earSync(); return; } return f(); }; }
 const paintEar = () => { $('ai-open').classList.toggle('listening', voice); };
 setInterval(() => { if (NAT && NAT.ouvir) { earSync(); if (ear.on && (other27 || cur27)) NAT.ouvirMudo(1600); } }, 700);
-let lifts = 0, toldMute = 0; const lift27 = (on) => { if (!NAT || !NAT.firme) return; lifts = Math.max(0, lifts + (on ? 1 : -1)); if (on) { NAT.firme(Math.round(C27.alto) || (N && N.on ? 3 : 0)); if (N && N.on && window.som27) setTimeout(() => som27(false), 500); if (N && N.on && NAT.somAgora && NAT.somAgora() === 0 && Date.now() - toldMute > 12e4) { toldMute = Date.now(); bubbleSay('O som do celular está no mudo. Aumente para me ouvir.'); } } else if (!lifts) NAT.firme(0); };
+let lifts = 0, toldMute = 0; const lift27 = (on) => { if (!NAT) return; lifts = Math.max(0, lifts + (on ? 1 : -1)); if (on) { if (N && N.on && window.som27) setTimeout(() => som27(false), 500); if (N && N.on && NAT.somAgora && NAT.somAgora() === 0 && Date.now() - toldMute > 12e4) { toldMute = Date.now(); bubbleSay('O som do celular está no mudo. Aumente para me ouvir.'); } } };
 // enquanto ela fala, não escuta a própria voz
 { const f = out27; out27 = async (x, t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(x, t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
 { const f = speakNow; speakNow = async (t) => { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(60000); lift27(1); try { return await f(t); } finally { if (NAT && NAT.ouvirMudo) NAT.ouvirMudo(260); lift27(0); } }; }
@@ -17,7 +17,7 @@ const warm27 = () => { if (nina27.st() === 'pronta') for (const k in SHORT27) fo
 // responde; se a resposta demorar, avisa que ouviu, para a pessoa não achar que ela está muda
 async function reply27(q) {
   let filler = null; const t = setTimeout(() => { if (!(N && N.on && !N.done && dueIn() < 6)) filler = speak(short27('pensa')).catch(() => {}); }, 1500);
-  let a = ''; try { a = await ask(q); } finally { clearTimeout(t); } if (filler) await filler; return a;
+  let a = ''; window.falada27 = true; try { a = await ask(q); } finally { window.falada27 = false; clearTimeout(t); } if (filler) await filler; return a;
 }
 window.aquece27 = warm27; window.reply27 = reply27; let calls27 = 0;
 async function heard27(text) {
@@ -51,7 +51,7 @@ const nextTurn = () => { if (!N || !N.on || N.done || !N.r) return 'Agora não e
   if (n.split(' ').length <= 9 && /\bmao dupla\b/.test(n) && !/\?|\bse\b|como|qual|o que/.test(n)) { if (!prev) return 'Preciso do GPS para saber em que rua você está.'; const k = learnTwo(); return k < 0 ? 'Aqui o mapa mostra rodovia ou pista duplicada: cada lado tem um sentido só. Por segurança, isso eu não mudo. Siga as placas.' : k ? 'Aprendi: aqui é mão dupla. Não aviso mais contramão neste trecho, só no seu celular.' : 'Não achei uma rua de mão única aqui no mapa. Pode seguir pelas placas.'; }
   if (/\b(proxima|qual( e)?( a)?) (curva|rua|entrada|esquina)|onde (eu )?(viro|entro)|(viro|entro) onde|proximo passo|pra onde (eu )?(viro|vou agora)\b/.test(n) && N && N.on) return nextTurn();
   if (/^\W*(repet\w+|(fala|diz|fale) de novo|nao (ouvi|entendi)|o que (voce|vc) (disse|falou)|como e)\W*$/.test(n) && lastCue && N && N.on) return nextTurn();
-  if (/\b(fal[ae]|voz|volume da voz|rota)\b.*\bmais (alto|alta|forte)\b|^\W*mais alto\W*$/.test(n) && !/musica|som\b/.test(n)) { C27.alto = Math.min(2, C27.alto + 1); save27(); setGain(); return C27.alto === 2 ? 'Pronto, agora no volume máximo da minha voz.' : 'Pronto, falando mais alto.'; }
+  if (/\b(fal[ae]|voz|volume da voz|rota)\b.*\bmais (alto|alta|forte)\b|^\W*mais alto\W*$/.test(n) && !/musica|som\b/.test(n)) { C27.alto = Math.min(2, C27.alto + 1); save27(); setGain(); return C27.alto === 2 ? 'Pronto, agora na força máxima da minha voz. Se quiser mais, aumente o volume do celular.' : 'Pronto, falando mais alto.'; }
   if (/\b(fal[ae]|voz)\b.*\bmais (baixo|baixa)\b/.test(n)) { C27.alto = Math.max(0, C27.alto - 1); save27(); setGain(); return 'Tudo bem, falando mais baixo.'; }
   if (/\b(deslig|desativ|tir|par)\w*\b.*\bcontra ?mao\b/.test(n)) { C27.mao = false; save27(); wrong = null; paintNav(); return 'Aviso de contramão desligado. Siga sempre as placas.'; }
   if (/\b(lig|ativ)\w*\b.*\bcontra ?mao\b/.test(n)) { soon(() => { if (LV) endTalk(); if ($('ai').open) $('ai').close(); openMaps(); askMao(); }); return 'Abri a opção. Leia o aviso antes de ativar.'; }
@@ -69,7 +69,7 @@ const sw27 = (id, ic, t, s, on, tag = '') => '<button type="button" class="row s
 const maps = pg27('maps27', 'Mapas');
 function openMaps() { paintMaps(); if (!maps.open) maps.showModal(); }
 function paintMaps() {
-  maps.querySelector('.bd').innerHTML = '<h3 class="st">Voz no caminho</h3><div class="set">' + sw27('voz', '🗣️', 'Falar todo o caminho', 'Avisa cada curva antes e na hora', !navMute) + '<div class="row"><em>🔊</em><span class="grow"><b>Volume da voz</b><small>Sobe um pouco quando você anda mais rápido</small></span></div><div class="seg27" role="radiogroup" aria-label="Volume da voz">' + ['Normal', 'Alto', 'Máximo'].map((x, i) => '<button type="button" role="radio" aria-checked="' + (C27.alto === i) + '" data-v="' + i + '">' + x + '</button>').join('') + '</div></div>'
+  maps.querySelector('.bd').innerHTML = '<h3 class="st">Voz no caminho</h3><div class="set">' + sw27('voz', '🗣️', 'Falar todo o caminho', 'Avisa cada curva antes e na hora', !navMute) + '<div class="row"><em>🔊</em><span class="grow"><b>Força da voz</b><small>O volume é sempre o que você escolher nos botões do celular</small></span></div><div class="seg27" role="radiogroup" aria-label="Força da voz">' + ['Normal', 'Alto', 'Máximo'].map((x, i) => '<button type="button" role="radio" aria-checked="' + (C27.alto === i) + '" data-v="' + i + '">' + x + '</button>').join('') + '</div></div>'
     + '<h3 class="st">Avisos no caminho</h3><div class="set">' + sw27('sem', '🚦', 'Semáforos', 'Quando estiverem no mapa', layers.sem) + sw27('rad', '📷', 'Radares', 'Com o limite, quando informado', layers.rad) + sw27('lom', '〰️', 'Lombadas e linha de trem', 'Quando estiverem no mapa', layers.lom !== false) + sw27('avi', '🚧', 'Interdições e perigos', 'Buraco, obra, acidente e alagamento', layers.avi) + sw27('lim', '⏱️', 'Limite de velocidade', 'Avisa se você passar', C27.lim) + sw27('mao', '⛔', 'Contramão', 'Pode errar: depende do mapa', C27.mao, ' <u class="tg27">EM TESTE</u>') + '</div>'
     + (Object.values(twoC).some((x) => x.n >= 3) ? '<div class="set" style="margin-top:12px"><button type="button" class="row" data-z="1"><em>↔️</em><span class="grow"><b>Ruas de mão dupla que aprendi</b><small>' + Object.values(twoC).filter((x) => x.n >= 3).length + ' trechos, só neste celular</small></span><span>Esquecer</span></button></div>' : '') + '<p class="note" style="margin-top:12px">A placa da rua vale sempre mais que o mapa.</p>';
 }

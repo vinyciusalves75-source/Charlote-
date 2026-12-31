@@ -49,7 +49,7 @@ const sons27 = (t) => {
 const LIGA = (p, v, n) => (/^[ˈˌ]/.test(n) ? (v === 'y' ? p.slice(0, -1) + 'i' : p) : p.slice(0, -1) + (v === 'y' ? 'j' : 'w'));
 const NV = { st: '', id: 0, q: new Map(), up: null, low: new Set() };
 const wants = () => { try { const v = localStorage.getItem('scooters-voz-pt'); return v === null || v === '__fish'; } catch (e) { return true; } };
-if (NAT && NAT.ninaSay) natOn('nina', (d) => { const j = NV.q.get(d.id); NV.q.delete(d.id); if (!j) return; if (d.erro) return j.no(new Error(d.erro)); NV.last = d.ms; const b = atob(d.wav), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); j.ok(URL.createObjectURL(new Blob([u], { type: 'audio/wav' }))); });
+if (NAT && NAT.ninaSay) natOn('nina', (d) => { const j = NV.q.get(d.id); NV.q.delete(d.id); if (!j) return; if (d.erro) return j.no(new Error(d.erro)); NV.last = d.ms; const b = atob(d.wav), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); NV.dur = (u.length - 44) / 51360; if ($('voice-note') && NV.dur > 0.5) $('voice-note').textContent = 'A voz da Charlote funciona no próprio celular, mesmo sem internet. Voz: Kokoro (Apache 2.0). Última frase: ' + num(NV.dur, 1) + ' s de fala, preparada em ' + num(d.ms / 1000, 1) + ' s.'; j.ok(URL.createObjectURL(new Blob([u], { type: 'audio/wav' }))); });
 const start = () => NV.up || (NV.up = (async () => {
   if (!NAT || !NAT.ninaSay || lang === 'en') throw new Error('sem voz'); NV.st = 'vindo'; if (!PR.t) PR.t = await (await fetch('voz/pronuncia.txt')).text();
   // se o celular não aguentou carregar a voz duas vezes seguidas, usa a voz simples e não insiste

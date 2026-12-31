@@ -31,6 +31,7 @@ let bub27 = null, bubKey = '', tap27 = null;
 function bubbles27() {
   if (!map || !window.L_) return; const at = prev || (typeof spot26 === 'function' ? spot26() : null), z = map.getZoom(); let a = tap27 && Date.now() < tap27.till ? tap27.a : null;
   if (!a && isFull() && layers.avi && at) { const on = N && N.on && N.r && !N.done; a = on ? N.r.alerts.filter((x) => REPORTS.includes(x.k) && x.at - N.pos > -15 && x.at - N.pos < 600)[0] : people().map((x) => ({ x, d: M([x.la, x.lo], [at.lat, at.lng]) })).filter((y) => y.d < 350).sort((p, q) => p.d - q.d).map((y) => y.x)[0]; }
+  if (a && window.parado27 && parado27() > 15000 && !(tap27 && Date.now() < tap27.till)) a = null;
   if (a && ((still27 && still27.id === a.id) || (N && N.mode === 'pedestrian'))) a = null;
   const key = a && isFull() && z >= 14 && !PK ? a.id + ago27(a) + sure27(a) : ''; if (key === bubKey) return; bubKey = key; if (bub27) { bub27.remove(); bub27 = null; } if (!key) return;
   const w = text27(a); bub27 = window.L_.marker([a.la, a.lo], { interactive: false, zIndexOffset: 900, icon: window.L_.divIcon({ className: '', iconSize: [0, 0], html: '<div class="av27" style="--c:' + KINDS[a.k][0] + '"><b>' + esc(w[0]) + '</b><small>' + esc(w[1]) + '</small><u class="' + (a.f || a.ok > 1 ? 'g' : '') + '">' + esc(sure27(a)) + '</u></div>' }) }).addTo(map);

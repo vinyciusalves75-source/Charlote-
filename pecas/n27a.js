@@ -13,7 +13,7 @@ const txt27 = (x) => (typeof x.t === 'function' ? x.t() : x.t);
 // segundos até a próxima fala de curva
 const dueIn = () => { if ((speedNow || 0) < 1.2) return 1e9; if (!N || !N.on || N.done || !N.r || N.redo) return 1e9; const m = nextMan(N.pos); if (!m) return 1e9; const v = Math.max(2.5, speedNow || 0), d = m.at - N.pos, k = m.at + ':'; if (N.said.has(k + 'n')) return 1e9; const z = zones(v), g = !N.said.has(k + 'm') && d > z.mid ? d - z.mid : d - z.near; return Math.max(0, g / v); };
 const zones = (v) => ({ near: Math.max(42, v * 6.5), mid: Math.max(300, v * 20) });
-const boost27 = () => { const v = speedNow || 0; return Math.min(2, C27.alto + (v > 6 ? 0.35 : 0)); };
+const boost27 = () => { const v = speedNow || 0; return Math.min(2, C27.alto); };
 const setGain = () => { if (NAT && NAT.ganho) NAT.ganho(Math.round(1000 + boost27() * 800)); };
 // música de verdade: o próprio som dela não conta, senão ela trocava a voz natural pela voz simples do celular
 let mineAt = 0; const mine27 = () => { mineAt = Date.now(); };
@@ -29,7 +29,7 @@ const vPut = async (t, b) => { try { const c = await caches.open(VC); await c.pu
 let ahead27b = 0, aheadNo = 0;
 window.ready27 = async () => {
   if (ahead27b || !N || !N.on || N.done || !N.r || !fishOk || !wantsFish() || (!navigator.onLine && !nina27.on()) || Date.now() < aheadNo ) return; ahead27b = 1; const me = N, r = N.r;
-  try { for (const m of r.man.filter((x) => x.at > me.pos).slice(0, 3)) for (const t of [full27(m, r), cue(m, soft27(Math.min(300, m.at - Math.max(me.pos, (r.man.filter((y) => y.at < m.at).at(-1) || { at: 0 }).at) - 12)))]) { if (N !== me || N.r !== r) return; const k = clean(t), c = clips.get(k); if (c) continue; if (nina27.on()) nina27.later(k); const n = clipOf(t); if (n) try { await n.p; } catch (e) { aheadNo = Date.now() + 15000; return; } } } finally { ahead27b = 0; }
+  try { for (const m of r.man.filter((x) => x.at > me.pos).slice(0, 3)) for (const t of [full27(m, r), ...(me.said && me.said.has(m.at + ':m') ? [] : [cue(m, soft27(Math.min(300, m.at - Math.max(me.pos, (r.man.filter((y) => y.at < m.at).at(-1) || { at: 0 }).at) - 12)))])]) { if (N !== me || N.r !== r) return; const k = clean(t), c = clips.get(k); if (c) continue; if (nina27.on()) nina27.later(k); const n = clipOf(t); if (n) try { await n.p; } catch (e) { aheadNo = Date.now() + 15000; return; } } } finally { ahead27b = 0; }
 };
 setInterval(() => { if (N && N.on && !N.done) ready27(); }, 1500);
 const soft27 = (d) => (d >= 250 ? 300 : d >= 175 ? 200 : d >= 125 ? 150 : d >= 75 ? 100 : 50); // distâncias redondas: a frase já está pronta quando precisa
@@ -74,9 +74,9 @@ async function pump27() {
       line27.shift(); cur27 = x; lastSaid = Date.now(); bubbleSay(t); if (x.p <= SOON) lastCue = t; if (x.st && window.rua27) rua27(x.st); paintNav();
       if (navMute && !x.force) { if (x.done) x.done(true); cur27 = null; continue; }
       const held = !busy; if (held) { busy = true; if (rec) rec.abort(); } const lv = LV, hot2 = lv && lv.state === 'hear'; if (hot2 && lv.stop) { lv.muted = true; lv.stop(); }
-      const whole = await out27(x, t); log27.push([Date.now(), x.p, whole, t, used27]); if (log27.length > 80) log27.shift();
+      const t1 = Date.now(), whole = await out27(x, t); log27.push([Date.now(), x.p, whole, t, used27]); if (log27.length > 80) log27.shift();
       if (hot2 && LV === lv) lv.muted = false; if (held) { busy = false; } cur27 = null; lastSaid = Date.now();
-      if (x.done) x.done(whole); if (!whole && x.p !== INFO && !x.again && (!x.ok || x.ok())) line27.push({ ...x, again: true, at: Date.now() });
+      if (x.done) x.done(whole); if (!whole && x.p !== INFO && !x.again && (!x.ok || x.ok()) && !(x.p === ANS && (saiu27 > t1 || Date.now() - t1 > lenOf27(t) * 550))) line27.push({ ...x, again: true, at: Date.now() });
     }
   } finally { busy27 = false; cur27 = null; if (!busy) listen(); }
 }
@@ -90,8 +90,10 @@ navSay = (t, o = {}) => {
   pump27(); return Promise.resolve();
 };
 { const f = speak; speak = async (t) => { if (N && N.on && !N.done && isFull()) return new Promise((ok) => { const w = setTimeout(ok, 60000), L = pieces(t); if (!L.length) return ok(); L.forEach((y, i) => { clipOf(y); line27.push({ t: y, p: ANS, ttl: 50000, at: Date.now() + i / 100, force: true, done: () => { if (i === L.length - 1) { clearTimeout(w); ok(); } } }); }); pump27(); }); other27++; setGain(); try { return await f(t); } finally { other27--; } }; }
-{ const f = beginNav; beginNav = () => { line27 = []; other27 = 0; f(); if (N && N.on && N.r) { const m = nextMan(0); if (m) N.said.add(m.at + ':l'); som27(true); } if (N && N.on && NAT) { const v = au && au.vol; if (typeof v === 'number' && v < 45) setTimeout(() => navSay('O volume do celular está baixo. Aumente para me ouvir melhor.', { p: INFO }), 6000); } }; }
-{ const f = endNav; endNav = (q) => { if (!q || (N && !N.done)) line27 = []; return f(q); }; }
+{ const f = beginNav; beginNav = () => { line27 = []; other27 = 0; f(); if (N && N.on && N.r) { const m = nextMan(0); if (m) N.said.add(m.at + ':l'); som27(true); } if (N && N.on && NAT) { /* o volume é escolha da pessoa */ } }; }
+let saiu27 = 0;
+window.tira27 = () => { line27 = line27.filter((x) => !(x.key && /:[lmn]$/.test(x.key))); };
+{ const f = endNav; endNav = (q) => { saiu27 = Date.now(); if (!q || (N && !N.done)) line27 = []; return f(q); }; }
 // chamada a cada leitura do GPS: antes da curva, na hora e, se sobrar reta, quanto falta
 window.turnCue = (m, v, r) => {
   const d = m.at - N.pos, z = zones(v), k = m.at + ':', me = N, live = () => N === me && N.r === r && N.on && !N.done, mark = (s) => N.said.add(k + s), had = (s) => N.said.has(k + s);
@@ -101,7 +103,7 @@ window.turnCue = (m, v, r) => {
   if (had('m') && T27.has(k) && Date.now() - T27.get(k) > 8000 && v0 > 1.4 && d > 9 && d < 330 && (me.stop27 > T27.get(k) || me.par27 === k)) { said(); mark(d <= z.near ? 'n' : 'm'); navSay(() => (m.at - N.pos <= z.near ? full() : cue(m, m.at - N.pos > 330 ? m.at - N.pos : soft27(m.at - N.pos))), { p: NOW, key: k + 'v' + Math.round(Date.now() / 1000), ttl: 9000, ok: () => live() && m.at - N.pos > -14 }); return; }
   if (d <= z.near) { if (!had('n')) said(); else return; if (!had('n')) { mark('n'); mark('m'); mark('l'); navSay(full, { p: NOW, st: m.st, key: k + 'n', ttl: 9000, ok: () => live() && m.at - N.pos > -14, done: (w) => { if (w) (me.told = me.told || new Set()).add(k); } }); if (x) preCue(x); } return; }
   if (d <= z.mid) { if (!had('m') && d > z.near + v * 4.5) { said(); mark('m'); mark('l'); clipOf(full()); navSay(() => cue(m, soft27(m.at - N.pos)), { p: SOON, key: k + 'm', ttl: 12000, ok: () => live() && m.at - N.pos > z.near + v * 2 }); } return; }
-  if (!had('l') && d > z.mid + v * 9 && N.pos > 12) { mark('l'); navSay(() => 'Siga em frente por ' + farS(m.at - N.pos) + '.', { p: INFO, key: k + 'l', ttl: 9000, ok: live }); }
+  if (!had('l') && d > z.mid + v * 9 && N.pos > 12 && alinha27()) { mark('l'); navSay(() => 'Siga em frente por ' + farS(m.at - N.pos) + '.', { p: INFO, key: k + 'l', ttl: 9000, ok: live }); }
 };
 // se o GPS pulou e uma curva passou sem ser falada, fala o que vem agora
 window.passCue = (r) => { if (!N.told) N.told = new Set(); for (const m of r.man) { if (m.at > N.pos + 4) break; const k = m.at + ':'; if (N.said.has(k + 'n') || N.said.has(k + 'x') || m.at < 6) continue; N.said.add(k + 'x'); N.lost27 = (N.lost27 || 0) + 1; } };
