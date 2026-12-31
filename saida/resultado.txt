@@ -1,0 +1,179 @@
+OK    página dentro do APK 
+OK    banco local 
+OK    lê o som {"outs":[],"vol":33,"active":false,"access":false,"btPerm":true,"hasBt":true,"btOn":true,"paired":[],"apps":["com.google.android.apps.youtube.music"]}
+OK    muda o volume 40
+OK    pausa outro app sem permissão 
+OK    toca outro app sem permissão 
+OK    pula música sem permissão 
+OK    música segue com a escuta ligada pausas 0
+INFO  uma escuta causa pausas: 1
+INFO  processo 4059
+OK    toca sem abrir o outro app [{"ok":true,"how":"fundo"}] na frente: br.scooterslist.app
+OK    mostra a música sem permissão {"pkg":"br.scooterslist.player","app":"Tocador de teste","playing":true,"title":"Musica 1","artist":"Artista de teste"}
+OK    pausa 
+OK    app que recusa: avisa e fica no nosso app [{"ok":false}] na frente: br.scooterslist.app
+OK    mostra a música {"pkg":"br.scooterslist.player","app":"Tocador de teste","playing":true,"title":"Musica 1","artist":"Artista de teste"}
+OK    botão próxima Musica 2
+OK    Charlote pausa 
+OK      e pausou mesmo 
+OK    Charlote diz a música 
+OK    Charlote toca 
+OK    Charlote volume 
+OK    abre conexões Conexões ✕ Scooter não conectada Ligue a scooter para começar Som da scooter Funciona com qualquer Bluetooth de áudio Conectar Painel da scooter Bateria e veloc
+OK    botão voltar fecha 
+OK    tela sempre ativa 
+OK    tela liberada para apagar 
+OK    tela ativa de novo 
+OK    conta km com o app aberto 919 m
+OK    serviço de GPS ligado 
+OK    tela apagada 
+OK    conta km com a tela apagada 191 m
+OK    abrir e fechar o app não recomeça a contagem 1798747002737 1798747002737
+INFO  hora do aparelho Thu Dec 31 16:56:52 UTC 2026
+OK    aviso agendado no Android 
+FALHA Charlote lê o percurso de agora [object Object]
+OK    busca de lugar de verdade [{"name":"Teatro Municipal de São Paulo","lat":-23.54516,"lng":-46.63805,"street":"Praça Ramos de Azevedo","city":"São Paulo","phone":"","addr":"Praça Ramos de Azevedo · São Paulo","sc":1.09,"km":0.8853111151165611},{"name":"Teatro Municipal de Macae","lat":-23.5456,"lng":-46.63909,"street":"Avenida
+OK    rota de verdade {"s":"pronta","m":1985,"man":["vire à direita na Avenida Rangel Pestana","vire à direita na Rua Doutor Bettencourt Rodrigues","vire à esquerda na Rua Venceslau Brás","vire à direita na Rua Roberto Simonsen","vire à esquerda na Rua Floriano Peixoto","vire à direita no Largo Pátio do Colégio","mantenha-se à esquerda na Rua Líbero Badaró","vire à direita no Viaduto do Chá","vire à direita na Praça Ramos de Azevedo"],"n":4,"a":13}
+OK    o mais seguro vem primeiro {"seguro":true,"cego":false,"l":[["Mais seguro, pela ciclovia","1,1 km de ciclovia ou ciclofaixa","motor_scooter",1985,0,341],["Mais rápido","1,4 km de ciclovia ou ciclofaixa","bicycle",1727,0,341],["Outro caminho","780 m de ciclovia ou ciclofaixa","motor_scooter",3223,0,1637],["Outro caminho","Tem 2,5 km de avenida rápida","motor_scooter",4117,0,2537]]}
+OK    Charlote guia por voz ["Vamos lá! Em 120 metros, vire à direita na Avenida Rangel Pestana.","Escolhi o caminho mais seguro. São 2 quilômetros até Teatro Municipal de São Paulo. ","Este caminho usa ciclovia. Vá até 32 por hora no máximo e dê a vez para quem está a pé e de bicicleta.","Vire à direita na Avenida Rangel Pestana.","Em 150 metros, vire à direita na Rua Doutor Bettencourt Rodrigues.","Vire à direita na Rua Doutor Bettencourt Rodrigues e, logo depois, vire à esquerda na Rua Venceslau Brás.","Vire à esquerda na Rua Venceslau Brás.","Semáforo à frente.","Em 100 metros, vire à direita na Rua Roberto Simonsen.
+OK    continua guiando atrás de outro app 396 → 531
+OK    chegada "Chegamos! Teatro Municipal de São Paulo fica à sua direita. Quer salvar onde estacionou?"
+OK    chegada guarda o caminho 1985 m, 1 caminho(s), bolha ✓ Rota concluídaGuardei este caminho para a próxima vez.Ainda não cheguei
+OK    nenhuma contramão no caminho certo 
+INFO  ruas conhecidas 953, mão única 848, com limite 558, limite agora 0
+INFO  falas ["Vamos lá! Em 120 metros, vire à direita na Avenida Rangel Pestana.","Escolhi o caminho mais seguro. São 2 quilômetros até Teatro Municipal de São Paulo. ","Este caminho usa ciclovia. Vá até 32 por hora no máximo e dê a vez para quem está a pé e de bicicleta.","Vire à direita na Avenida Rangel Pestana.","Em 150 metros, vire à direita na Rua Doutor Bettencourt Rodrigues.","Vire à direita na Rua Doutor Bettencourt Rodrigues e, logo depois, vire à esquerda na Rua Venceslau Brás.","Vire à esquerda na Rua Venceslau Brás.","Semáforo à frente.","Em 100 metros, vire à direita na Rua Roberto Simonsen.","Vire à direita na Rua Roberto Simonsen e, logo depois, vire à esquerda na Rua Floriano Peixoto.","Lombada à frente. Reduza a velocidade.","Em 100 metros, vire à esquerda na Rua Floriano Peixoto.","Vire à esquerda na Rua Floriano Peixoto e, logo depois, vire à direita no Largo Pátio do Colégio.","Em 50 metros, vire à direita no Largo Pátio do Colégio.","Vire à direita no Largo Pátio do Colégio.","Siga em frente por 550 metros.","Semáforo à frente.","Em 300 metros, mantenha-se à esquerda na Rua Líbero Badaró.","Mantenha-se à esquerda na Rua Líbero Badaró.","Siga em frente por 400 metros.","Em 300 metros, vire à direita no Viaduto do Chá.","Semáforo à frente.","Vire à direita no Viaduto do Chá.","Em 300 metros, vire à direita na Praça Ramos de Azevedo.","Vire à direita na Praça Ramos de Azevedo.","Chegamos! Teatro Municipal de São Paulo fica à sua direita. Quer salvar onde estacionou?"]
+OK    oficinas de verdade [["E-MOD Motos Elétricas","0.4"],["ZJW e-Motos Indústria e Comércio de Motos Elétricas","0.5"],["Pisa E-Bike","0.5"]]
+INFO  servidor reserva: reserva 4235
+OK    rota Marialva → Sarandi sem rodovia primeiro [["bicycle","10.5 km","24 min",0],["bicycle","11.1 km","26 min",0],["bicycle","15.8 km","35 min",0],["motorcycle","10.9 km","30 min",988]]
+OK    rota Marialva → Maringa sem rodovia primeiro [["bicycle","18.9 km","44 min",0],["bicycle","22.6 km","51 min",0],["motorcycle","17.2 km","47 min",988]]
+OK    rota Sarandi → Maringa sem rodovia primeiro [["motor_scooter","7.7 km","22 min",0],["motor_scooter","8.2 km","25 min",0],["motor_scooter","8.6 km","28 min",0]]
+OK    oficina de scooter em Curitiba Veja os locais na tela. | Achei 1430 locais em Curitiba e região, 48 deles de scooters e elétricos. Toque em um, ou me diga o número, que eu levo você.
+OK    onde conserta scooter em Recife Veja os locais na tela. | Achei 628 locais em Recife e região, 6 deles de scooters e elétricos. Toque em um, ou me diga o número, que eu levo você.
+OK    loja de scooter em Manaus Veja os locais na tela. | Achei 500 locais em Manaus e região, 4 deles de scooters e elétricos. Toque em um, ou me diga o número, que eu levo você.
+OK    oficina em São Paulo Veja os locais na tela. | Achei 4270 locais em São Paulo e região, 106 deles de scooters e elétricos. Toque em um, ou me diga o número, que eu levo você.
+OK    pronto socorro em Marialva [121,25,["Pronto Socorro Municipal 0.7 km","Pronto Socorro Municipal 1.1 km","Upa 24 Hs Gustavo Farias 9.5 km","Pronto Atendimento Municipal 11.3 km"]]
+OK    oficinas em Marialva [440,14,35,["ev japones 0.8 km","HRS E-Bike Elétricas 8.3 km","Center mobilidade elétrica 9.2 km","Mega Bike Mobilidade Elétricas de Sarandi 11.1 km"]]
+OK    busca “Free Way Honda” em Marialva [8,34,["Free Way Honda, Avenida Londrina, 761 · Jardim Clementino · Sarandi 9.6 km","Honda Free Way Consórcio Nacional Honda, Avenida Londrina, 761 · Sarandi 9.6 km","Luciana Honda free way sarandi, Avenida Londrina, 761 · Sarandi 10.0 km"]]
+OK    busca “rodoviária” em Marialva [12,21,["Rodoviária de Marialva, Marialva 0.6 km","Estação Rodoviária de Sarandi, Rua Tiradentes, 1233 · Sarandi 10.3 km","Rodoviária de Mandaguari, R. João Ernesto Ferreira · Mandaguari 12.1 km"]]
+OK    busca “Avenida Londrina, 850” em Marialva [4,13,["Avenida Londrina, 850, Jd Independência · Sarandi 9.6 km","Avenida Londrina, 850, Zona 08 · Maringá 13.3 km","Avenida Londrina, 850, Marialva · perto do nº 340 5.7 km"]]
+OK    busca “evjapones” em Marialva [1,1,["ev japones, Avenida Cristovão Colombo, 168 · Marialva 0.8 km"]]
+OK    busca “farmacia” em Marialva [251,25,["Farmácia Saúde, Avenida Cristovão Colombo, 1054 · Marialva 0.4 km","Farmácias São João, Av. Cristóvão Colombo, 1055 · Marialva 0.4 km","Farmácia Marialva, Rua Formosa, 293 · Marialva 0.4 km"]]
+OK    busca “mercado” em Marialva [252,25,["Comercial São Pedro, Rua Cariovaldo A Ferreira, 262 · Marialva 0.3 km","Amigão Supermercados, R. Cypriano Parpinelli, 1070 · Marialva 0.5 km","Nova Era Supermarket, R. Pres. Nereu Ramos, 1107 · Marialva 0.6 km"]]
+OK    pronto socorro em Sarandi [119,25,["Upa 24 Hs Gustavo Farias 0.4 km","UPA 24 Zona Sul 5.2 km","Pronto Atendimento Infantil Santa Casa 4.5 km","Hospital Metropolitano de Sarandi 0.8 km"]]
+OK    oficinas em Sarandi [447,13,25,["Center mobilidade elétrica 0.4 km","HRS E-Bike Elétricas 1.6 km","Mega Bike Mobilidade Elétricas de Sarandi 2.0 km","EletroBike - Bicicletas Elétricas 5.1 km"]]
+OK    busca “Free Way Honda” em Sarandi [8,25,["Free Way Honda, Avenida Londrina, 761 · Jardim Clementino · Sarandi 0.5 km","Luciana Honda free way sarandi, Avenida Londrina, 761 · Sarandi 0.6 km","Honda Free Way Consórcio Nacional Honda, Avenida Londrina, 761 · Sarandi 1.1 km"]]
+OK    busca “rodoviária” em Sarandi [12,22,["Estação Rodoviária de Sarandi, Rua Tiradentes, 1233 · Sarandi 1.1 km","Rodoviaria De Maringa, Avenida Tuiuti, 180 · Maringá 4.2 km","Rodoviária de Maringá, Avenida Tuiuiti · Maringá, PR 6.8 km"]]
+OK    busca “Avenida Londrina, 850” em Sarandi [4,4,["Avenida Londrina, 850, Jd Independência · Sarandi 0.5 km","Avenida Londrina, 850, Zona 08 · Maringá 3.9 km","Avenida Londrina, 850, Marialva · perto do nº 340 3.9 km"]]
+OK    busca “evjapones” em Sarandi [1,10,["ev japones, Avenida Cristovão Colombo, 168 · Marialva 10.3 km"]]
+OK    busca “farmacia” em Sarandi [251,25,["Farmácia Uniao Popular, Deputado Borsario Neto, 717 · Sarandi 0.0 km","Farmácia Farmavida, Avenida Maringá 988 tér · Sarandi 0.1 km","Farmácia São Luiz, Avenida Londrina, 538 · Sarandi 0.2 km"]]
+OK    busca “mercado” em Sarandi [261,25,["Amigão Supermercados, R. Guiapó, 483 · Sarandi 0.3 km","Supermercados Bom Dia Paraiso, R. Pedro Galindo García, 526 · Sarandi 0.3 km","Stock Atacadista, Avenida Ademar Bornia, 395 · Sarandi 0.4 km"]]
+OK    pronto socorro em Maringa [115,23,["Pronto Atendimento Unimed 0.8 km","Pronto Atendimento Infantil Santa Casa 2.1 km","UPA 24 Zona Sul 3.6 km","Pronto Atendimento da Crianca Pac 3.3 km"]]
+OK    oficinas em Maringa [428,13,20,["Scooter X Motos Elétricas. 0.6 km","WeHawk - Mobilidade Eletrica 0.7 km","Scooter Maringá 0.8 km","EletroBike - Bicicletas Elétricas 1.5 km"]]
+OK    busca “Free Way Honda” em Maringa [10,39,["Aline Frigo Honda FreeWay, Avenida Colombo, 2293 · Maringá 2.0 km","Otavio Honda Freeway, Avenida Colombo, 2319 · Maringá 2.0 km","Free Way Honda, Avenida Londrina, 761 · Jardim Clementino · Sarandi 6.6 km"]]
+OK    busca “rodoviária” em Maringa [11,19,["Rodoviária de Maringá, Avenida Tuiuiti · Maringá, PR 0.3 km","Terminal Urbano De Maringá, Avenida Tamandaré, 630 · Maringá 0.5 km","Estação rodoviária, Rua Neo Alves Martins, 450 · Maringá 1.1 km"]]
+OK    busca “Avenida Londrina, 850” em Maringa [4,10,["Avenida Londrina, 850, Zona 08 · Maringá 2.9 km","Avenida Londrina, 850, Jd Independência · Sarandi 6.6 km","Rua Londrina, 850, Jd Aclimacao · Maringá 3.6 km"]]
+OK    busca “evjapones” em Maringa [1,17,["ev japones, Avenida Cristovão Colombo, 168 · Marialva 16.8 km"]]
+OK    busca “farmacia” em Maringa [246,23,["Farmácias Nissei, Avenida São Paulo, 860 Zona 01 · Maringá 0.0 km","Rede de Farmácias São Paulo, Av. Brasil, 3241 · Maringá 0.1 km","Drogamais, avenida Mauá · Maringá 0.1 km"]]
+OK    busca “mercado” em Maringa [257,25,["Mercado Varejão, Av. Advogado Horácio Raccanello Filho, 5410 · Maringá 0.3 km","Muffato Gourmet, Av. São Paulo · Maringá 0.3 km","Super Muffato, Av. São Paulo, 1197 - Zona 1 · Maringá 0.3 km"]]
+OK    endereço “Avenida Cristóvão Colombo, 1099” [24,"Avenida Cristóvão Colombo, 1099","Centro · Marialva",1]
+OK    endereço “r. honorata tereza da rocha 443” [7,"Rua Honorata Tereza da Rocha, 443","Vila Brasil · Marialva",1]
+OK    endereço “Av. Cristovao Colonbo 1099 marialva” [24,"Avenida Cristóvão Colombo, 1099","Centro · Marialva",1]
+OK    endereço “Rua XV de Novembro, 200, Curitiba” [417,"Rua XV de Novembro, 200","Centro · Curitiba, PR",1]
+OK    endereço “Avenida Paulista, 1578, São Paulo” [107,"Avenida Paulista, 1578","Bela Vista · São Paulo, SP",1]
+OK    endereço “Avenida Boa Viagem, 1000, Recife” [144,"Avenida Boa Viagem, 1000","Boa Viagem · Recife, PE",1]
+OK    endereço “Avenida Eduardo Ribeiro, 500, Manaus” [141,"Avenida Eduardo Ribeiro, 500","Centro · Manaus, AM",1]
+OK    atalho restaurante [1464,25,30,["Mr Bistteca, Rua Nossa Senhora do Rocio, 755 · Marialva 0.2 km","King Petiscaria Lanches e Porções, Rua Santa Efigênia, 910 · Marialva 0.2 km","Arcanos, Rua Atilio Ferri, 331 · Marialva 0.3 km"]]
+OK    atalho padaria [233,25,7,["Villacin Padaria e Cafeteria, De frente Volpato Tintas - R. Nossa Sra. do Rocio, 909 · Marialva 0.3 km","Panificadora Marialva, R. Formosa, 557 · Marialva 0.4 km","Panificadora e Confeitaria Cafe e Prosa, R. Formosa, 176 · Marialva 0.5 km"]]
+OK    atalho banco [91,25,4,["Caixa Economica Federal, Av. Cristóvão Colombo, NUM 1063 · Marialva 0.4 km","Banco Bradesco, Av. Cristóvão Colombo, 1203 · Marialva 0.5 km","Banco do Brasil, Rua Atilio Ferri, 84 · Marialva 0.5 km"]]
+OK    atalho posto de gasolina [188,25,18,["Posto Petrobras, Av. Cristovao Colombo 1003 C e N (ro) · Marialva 0.4 km","Posto Efrain, Av. Cristóvão Colombo, nº 1003 · Marialva 0.4 km","Posto Catuaí Marialva, Av. Cristóvão Colombo, 1489 · Marialva 0.7 km"]]
+OK    conversa: tô com fome Bora resolver isso! Que tipo de comida você quer? | 20
+OK    conversa: pizza Achei vários lugares de pizza. O mais perto é Vitrine da Pizza, a 350 metros. Toque em um, ou me diga o número, que eu abro a rota e vou guiando. | 25
+OK    conversa: oficina de scooter perto de mim Achei 4235 locais na sua região, 106 deles de scooters e elétricos. O mais indicado: E-MOD Motos Elétricas, a 550 metros. Toque em um, ou me diga o número, que eu levo você. | 30
+OK    conversa: tem farmácia aqui perto? Achei várias opções de farmácia perto de você. A mais perto é Pharmácia Magnavita, a 200 metros. Toque em uma, ou me diga o número. | 35
+OK    conversa: meu nome é Vinicius Prazer, Vinicius! Vou lembrar do seu nome. | 35
+OK    conversa: lembra que eu gosto de sushi Anotei! Vou lembrar que você gosta de sushi. | 35
+OK    conversa: onde eu estou? Você está perto de Praça Ramos de Azevedo, República, São Paulo. | 35
+OK    conversa: mano tô na larica Bora resolver isso, Vinicius! Que tipo de comida você quer? | 35
+OK    conversa: cadê um borracheiro por aqui Achei 4235 locais na sua região, 106 deles de scooters e elétricos. Pneus: Flash Motos By Pneus, a 1,1 quilômetros. Toque em um, ou me diga o número, que eu levo você. | 40
+OK    conversa: where can i fix my scooter I found 4235 places in your area, 106 of them for scooters and electric vehicles. Best match: E-MOD Motorcycles Elétricas, 550 meters away. Tap one, or tell me the number, and I'll guide you. | 45
+OK    conversa: eu caí da scooter Nossa! Você está bem? Se machucou? | 45
+OK    conversa: me machuquei Calma, eu estou com você. Posso chamar a ambulância? Toque em Ligar 192, ou diga sim que eu abro a ligação. Não tire o capacete e tente não mexer o pescoço. Peça para alguém sinalizar a rua. | 45
+OK    endereço falado já sai guiando Achei: Rua Da Consolacao, 1200, Consolacao, São Paulo. Abrindo a rota, e já vou guiando. | 0 ["Rua Da Consolacao, 1200",true,"pronta",false]
+OK    caminho sem trilha e sem contramão {"s":"pronta","check":false,"k":0,"l":[["bicycle",15772,0,0,60,4308,false],["motorcycle",10858,989,null,null,null,false]]}
+OK    caminho aprendido volta na lista {"s":"pronta","p":[[15739,1,"bicycle"]],"l":[[true,"bicycle",15772,0,0,100],[false,"motorcycle",10858,989,null,3]],"t":"Seu local\nSarandi\n🛡️\nMais seguro, o seu caminho\nTem 4,3 km de terra · você já fez 1 vez\n25 min\n15,8 km · 🔋 ~33%\n🛣️\nPassa por rodovia\nProibido para scooter sem placa\n30 min\n10,9 km · 🔋 ~21%\nCancelar\n▶ Iniciar\n\nConfira a sinalização: ela vale mais que o mapa."}
+OK    botões do mapa 
+OK    mira e rota inteira 17 → 11
+INFO  parado: 0
+OK    rostinho no marcador 
+OK    Charlote no mapa pequeno [[48,329.1428527832031],32.0000057220459,[108.76190948486328,324.20834732055664,-23.545162,-46.63814,false]]
+OK    arrastar a Charlote vira rota [72,0,true,false,"pronta","Rua Conselheiro Crispiniano, 344","República, São Paulo",-23.544399,-46.638328,173]
+OK    parada não conta km nem gasta bateria 0 m, 76%
+OK    0% de aparelho estranho não vale 
+OK    salva a rota 
+INFO  vozes [["en-us-x-tpf-local",218,""],["pt-br-x-afs-network",255,""],["en-us-x-sfg-network",215,""],["pt-br-x-pte-local",250,""],["en-us-x-sfg-local",229,""],["pt-BR-language",258,""],["en-us-x-iob-local",209,""],["en-us-x-tpd-network",145,""],["en-us-x-tpc-network",174,""],["en-us-x-iob-network",222,""],["en-us-x-iol-network",140,""],["en-us-x-iom-network",145,""],["en-us-x-iom-local",142,""],["pt-br-x-afs-local",258,""],["en-US-language",250,""],["en-us-x-tpd-local",141,""],["en-us-x-iog-network",242,""],["en-us-x-tpf-network",226,""],["pt-br-x-pte-network",250,""],["en-us-x-iog-local",250,""],["pt-br-x-ptd-network",140,""],["en-us-x-tpc-local",162,""],["pt-br-x-ptd-local",140,""],["en-us-x-iol-local",153,""]]
+OK    acha voz feminina pt-br-x-pte-network
+INFO  áudio em texto neste aparelho: sim
+OK    grava áudio [[3082,131584]]
+OK    apaga a gravação 
+OK    conversa na mesma página 
+OK    conversa aberta Estou ouvindo…
+OK    conversa encerra 
+OK    separa voz de barulho {"voz":[75,1],"barulho":[0,0],"junto":[83,1]}
+OK    entende enquanto a pessoa fala [{"ok":true,"text":"Charlotte Qual é a próxima curva","why":"ok","ms":76},8,["Charlotte","Charlotte","Charlotte Qual"]]
+OK    escuta contínua fica ligada e desliga [true,true,false,"sim",true,true,false,false]
+OK    a fala não mexe no volume da pessoa [40,40,40]
+INFO  processador parado na tela inicial [app, página, tela] {"sem":[0,7,0],"com":[0,8,0],"andando":[0,11,1],"andando_antes":[0,11,1]} poupa
+OK    voz da Charlote no celular ["pronta",7158,2479,null]
+OK    voz da Charlote fala [168068,3426]
+OK    voz do celular nítida [1,5833,2]
+OK    para quando mandam parar [1,5833,2]
+OK    fala a primeira curva parado [[[0,true,"Vamos lá! Em 50 metros, vire à direita na Rua Teste.","charlote"]],53,"{\"vol\":53,\"saida\":\"\",\"calado\":false,\"nao\":true}",402,2,["pronta",7158,2105,null],false,true,true,"{\"pkg\":\"br.scooterslist.player\",\"app\":\"Tocador de teste\",\"playing\":false,\"title\":\"Musica 2\",\"artist\":\"Artista de teste\"}",true]
+OK    guia sem mexer no volume 53
+OK    voz da Charlote começa logo ms 402
+OK    avisa que o celular está calado {"vol":0,"saida":"","calado":true,"nao":true}
+OK    tela mapas 
+OK    tela ouvir 
+OK    tela aulas 
+OK    tela leis 
+OK    câmera abre no app video 1
+OK    câmera ou manual ["manual","cam"]
+OK    imagem da câmera na tela [541,1169,1]
+INFO  busca Camilo: PERTO DE VOCÊ | 🛒 | Camilo Atacadista | Avenida Massuo Yoshiy, 2530 · Loteamento San Marino · Marialva | 1,6 km | 🛒 | Supermercado Camilo | Avenida Maringá, 1043 · Sarandi | 9,8 km | 🛒 | Camilo Supermercados | Av. Amazonas, 2024 · Mandaguari | 11,8 km | 🛒 | Supermercado Camilo | Avenid
+OK    acha o Camilo de Marialva PERTO DE VOCÊ
+🛒
+Camilo Atacadista
+Avenida Massuo Yoshiy, 2530 · Loteamento San Marino · Marialva
+1,6 km
+🛒
+Supermercado Camilo
+Avenida Maringá, 1043 · Sarandi
+
+OK    dá para ensinar um lugar 
+OK    estacionar abre no nosso mapa [true,"pronta","pedestrian",true,161,false,1]
+OK    buraco em todos os caminhos [1,1]
+OK    clima medido no aeroporto [3,["Maringá",23,28,68],["METAR SBLO 311700Z 03007KT 9999 FEW040 FEW045TCU 35/21 Q1016","METAR SBMG 311600Z 34020G43KT 290V030 9999 TS VCSH FEW033CB SCT050 BKN091 28/20 Q1016 RETS","METAR SBLO 311600Z 05007KT 9999 FEW040 35/21 Q1016"]]
+OK    cartão do clima {"fonte":"MEDIDO no aeroporto de Campo de Marte, a 4 km, às 16h","temp":34,"ceu":"Poucas nuvens","vento_kmh":6,"rajada_kmh":null,"chovendo":"não, medido","da_para_rodar":"Pode ir! Mas olhe de novo às 15h."}
+OK    cartão posso sair 
+OK    cartão da semana 
+OK    fala termina vozes 24
+OK    voz com reforço de volume 
+OK    abre bloqueado 
+OK    senha abre 
+OK    dados ficam salvos 
+INFO  som antes do fone: {"outs":[],"vol":60,"active":false,"access":true,"btPerm":true,"hasBt":true,"btOn":true,"paired":[],"apps":["com.google.android.apps.youtube.music"]}
+OK    botão do fone chama a Charlote [1,false,true,"",false]
+OK    comando de voz do fone abre a Charlote [2,true]
+INFO  quem atende o comando de voz: 2 activities found: Activity #0: priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true com.google.android.googlequicksearchbox/com.google.android.voicesearch.handsfree.HandsFreeActivity Activity #1: priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true br.sc
+OK    nome da empresa no fim 
+OK    exemplo de aviso 
+OK    cada exemplo traz outra frase [["Enviei: “Charlote Oi! Já verificou se a bateria da sua scooter está carregada? 🔋” Puxe a barra de cima do celular para ver.",1,"android.title=String (Charlote,android.title=String (Configure physical keyboard,android.title=String (Serial console enabled,android.title=String (Scooters List"],["Enviei: “Um minuto de checklist evita dor de cabeça Vamos conferir juntos? ✅” Puxe a barra de cima do celular para ver.",1,"android.title=String (Um minuto de checklist evita dor de cabeça,android.title
+OK    "Agora não" fecha 
+OK    aviso com o app fechado Tue Dec 29 15:30:04 UTC 2026
+OK    alarme chega com o app encerrado 9471 → 10672 → 10672 | Tue Dec 29 19:31:43 UTC 2026
+OK    já marcou o próximo 14500340
+OK    silêncio de madrugada 
+OK    aviso com hora certa chega com o app fechado 1798561800000 true Tue Dec 29 16:31:32 UTC 2026
+OK    toque no aviso abre a parte certa 
+OK    silêncio durante o passeio antes 0, depois 
+OK    sem erros na página 
+OK    sem travamento 
