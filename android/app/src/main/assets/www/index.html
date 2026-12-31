@@ -6184,7 +6184,7 @@ function pista(L, best, v, now) {
   if (best && best.d < 13 && best.axis < 20 && acc2 <= 20 && (!best.w.ow || (best.w.ow > 0 ? best.f < 60 : best.f > 120))) via27 = { w: best.w, t: now }; else if (via27 && now - via27.t > 5000) via27 = null;
   const me = N; if (!me || !me.on || me.done || me.redo || me.mode || !me.r || v < 2 || !via27 || via27.t !== now) return;
   const r = me.r, q = onRoute({ ...r, shape: r.shape.slice(0, Math.min(r.shape.length, me.seg + 60)) }, prev.lat, prev.lng, Math.max(0, me.seg - 3)), rp = ponto(r, q.at), P = me.pi27 = me.pi27 || { n: 0, m: 0, ja: new Set() };
-  const outra = distVia(best.w, rp), junto = L.some((x) => x.w !== best.w && x.axis < 28 && distVia(x.w, rp) < 7), d = lado(r, q.at, q.at + 20);
+  const outra = distVia(best.w, rp), d = lado(r, q.at, q.at + 20), junto = L.some((x) => x.w !== best.w && x.axis < 28 && distVia(x.w, rp) < 7) || (d !== null && roadsAt({ lat: rp[0], lng: rp[1] }, d, OTHER).some((x) => x.axis < 28 && x.d < 7)); // a outra pista pode ser rua ou ciclovia
   if (q.d < 45 && q.d > best.d + 6 && outra > 7 && junto && d !== null && dif(me.head ?? d, d) < 30) { P.n++; P.m += v * Math.min(3, (now - (P.t || now)) / 1000); } else { P.n = Math.max(0, P.n - 2); if (!P.n) P.m = 0; } P.t = now;
   if (P.n >= 5 && P.m >= 24 && !P.ja.has(best.w.id || best.w.name) && now - calc > 6000) { P.ja.add(best.w.id || best.w.name); P.n = 0; P.m = 0; me.quieto27 = true; reroute({ calado: true }).finally(() => { me.quieto27 = false; }); }
 }
