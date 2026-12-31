@@ -4142,8 +4142,9 @@ function toPoints(els) {
   for (const e of els) { const g = e.tags || {}, k = g.highway === 'speed_camera' ? 'rad' : g.railway ? 'trem' : g.traffic_calming ? 'lom' : 'sem', la = e.lat, lo = e.lon; if (typeof la !== 'number' || out.some((x) => x.k === k && M([x.la, x.lo], [la, lo]) < 45)) continue; out.push({ k, la, lo, id: 'o' + e.id, max: parseInt((e.tags || {}).maxspeed, 10) || 0 }); }
   return out;
 }
+const lado27 = (a) => (REPORTS.includes(a.k) && a.k !== 'fechada' ? 45 : 28); // a pista paralela fica a uns 30 ou 40 m
 async function putAlerts(r) {
-  const fit = (l) => l.map((a) => ({ ...a, q: onRoute(r, a.la, a.lo) })).filter((a) => a.q.d < 28).map((a) => ({ ...a, at: a.q.at })).sort((a, b) => a.at - b.at);
+  const fit = (l) => l.map((a) => ({ ...a, q: onRoute(r, a.la, a.lo) })).filter((a) => a.q.d < lado27(a)).map((a) => ({ ...a, at: a.q.at, d: a.q.d })).sort((a, b) => a.at - b.at);
   r.alerts = fit(people());
   if (r.foot) return;
   try {
@@ -4162,7 +4163,7 @@ async function aroundStep(force) {
   try { await loadShared(at); if (N && N.on && N.r) putAlertsLocal(); else if (layers.sem || layers.rad) around.pts = toPoints(await overpass('[out:json][timeout:15];node(around:2500,' + at.lat + ',' + at.lng + ')["highway"~"^(traffic_signals|speed_camera)$"];out 300;')); } catch (e) { around.when = Date.now() - 54e4; }
   aBusy = 0; drawNav();
 }
-const putAlertsLocal = () => { const r = N.r; r.alerts = [...(r.pts || []), ...people()].map((a) => { const q = onRoute(r, a.la, a.lo); return { ...a, at: q.at, d: q.d }; }).filter((a) => a.d < 28).sort((a, b) => a.at - b.at); };
+const putAlertsLocal = () => { const r = N.r; r.alerts = [...(r.pts || []), ...people()].map((a) => { const q = onRoute(r, a.la, a.lo); return { ...a, at: q.at, d: q.d }; }).filter((a) => a.d < lado27(a)).sort((a, b) => a.at - b.at); };
 // sem destino: só avisa perigo e radar no rumo em que a scooter anda
 let fw = null, fHead;
 function freeWarn(ms) {
@@ -4180,14 +4181,14 @@ async function report(k) {
   const a = { k, la: +at.lat.toFixed(5), lo: +at.lng.toFixed(5), t: Date.now(), id: 'm' + Date.now() };
   sheet = ''; let sent = false;
   try { const r = await fetch(API + 'api/avisos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k, la: a.la, lo: a.lo }), signal: AbortSignal.timeout(8000) }); if (r.ok) { const d = await r.json(); a.id = d.id || a.id; sent = true; } } catch (e) {}
-  nearS.add(a.id); write('scooters-avisos', [...mine(), a].slice(-40)); if (N && N.r) { N.said.add(a.id); putAlertsLocal(); }
+  nearS.add(a.id); write('scooters-avisos', [...mine(), a].slice(-200)); if (N && N.r) { N.said.add(a.id); putAlertsLocal(); }
   bubbleSay(sent ? 'Obrigada! Avisei os outros pilotos: ' + KINDS[k][2].toLowerCase() + '.' : 'Marquei no seu mapa: ' + KINDS[k][2].toLowerCase() + '. Os outros pilotos só veem quando houver conexão com o servidor.');
   paintNav(); drawNav();
   if (k === 'fechada' && N && N.on && !N.done) { const h = (N.head || 0) * Math.PI / 180, x = { ...a, la: a.la + 35 / 111195 * Math.cos(h), lo: a.lo + 35 / (111195 * Math.cos(a.la * Math.PI / 180)) * Math.sin(h), at: N.pos }; offerDetour(x); }
   return sent;
 }
 async function vote(a, ok) {
-  sheet = ''; write('scooters-avisos', [...mine(), { ...a, t: Date.now(), gone: ok ? undefined : a.id }].slice(-40));
+  sheet = ''; write('scooters-avisos', [...mine(), { ...a, t: Date.now(), gone: ok ? undefined : a.id }].slice(-200));
   try { await fetch(API + 'api/avisos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: a.id, la: a.la, lo: a.lo, ok, ...((read('scooters-avisos') || []).some((x) => x.id === a.id) ? { meu: 1 } : {}) }), signal: AbortSignal.timeout(8000) }); } catch (e) {}
   if (N && N.r) putAlertsLocal(); bubbleSay('Obrigada por confirmar!'); paintNav(); drawNav();
 }
@@ -4207,8 +4208,8 @@ function drawNav(fit) {
     if (N.alt) { L2.polyline(N.alt.r.shape, { color: '#fff', weight: 13, interactive: false }).addTo(navLines); L2.polyline(N.alt.r.shape, { color: '#22c55e', weight: 8, interactive: false }).addTo(navLines); }
     L2.marker([N.to.lat, N.to.lng], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: '<div class="mk flag"><b style="background:#e11d48"><span>' + (N.to.ic || '🏁') + '</span></b></div>' }) }).addTo(navLines);
   }
-  const pts = (N && N.r ? N.r.alerts : isFull() ? [...around.pts, ...people()] : people()).filter((a) => layers[LAYER_OF(a.k)]).slice(0, 160), key = pts.map((a) => a.id).join() + map.getZoom();
-  if (key !== markKey) { markKey = key; marks.clearLayers(); if (map.getZoom() >= 13) for (const a of pts) L2.marker([a.la, a.lo], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: pinHtml(a.k, a.k === 'sem' || a.k === 'rad') }) }).addTo(marks); }
+  const pts = [...people(), ...(N && N.r ? N.r.alerts.filter((a) => !REPORTS.includes(a.k)) : isFull() ? around.pts : [])].filter((a) => layers[LAYER_OF(a.k)]).slice(0, 160), key = pts.map((a) => a.id + a.la + (a.f || '')).join() + map.getZoom();
+  if (key !== markKey) { markKey = key; marks.clearLayers(); for (const a of pts) if (map.getZoom() >= (REPORTS.includes(a.k) && (a.f || a.ok > 1) ? 9 : 13)) L2.marker([a.la, a.lo], { interactive: false, icon: L2.divIcon({ className: '', iconSize: [0, 0], html: pinHtml(a.k, a.k === 'sem' || a.k === 'rad') }) }).addTo(marks); }
   if (fit) navView(true);
 }
 // área do mapa que sobra entre o quadro de cima e o painel de baixo
@@ -4276,7 +4277,7 @@ function paintNav() {
         + (N.rev ? '<button type="button" class="btn" data-a="swap">Ver a ida</button>' : (p === null && !N.mode ? '<button type="button" class="btn g" data-a="bateria">🔋 Informar</button>' : empty ? '<button type="button" class="btn g" data-a="recarga">🔌 Recarga</button>' : N.to.phone ? '<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="tel:' + telOf(N.to.phone) + '">📞 Ligar</a>' : N.list.length > 1 ? '<button type="button" class="btn g" data-a="outra">Outra rota</button>' : '<button type="button" class="btn g" data-a="sair">Cancelar</button>') + '<button type="button" class="btn w" data-a="iniciar"' + (N.check && !r.hw ? ' disabled' : '') + '>' + (empty ? 'Ir assim mesmo' : r.hw ? 'Ir pela rodovia' : N.check ? 'Conferindo as ruas…' : '▶ Iniciar') + '</button>')
         + '</div><p class="cr">Confira a sinalização: ela vale mais que o mapa. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corrigir o mapa</a></p></div></div>';
     } else {
-      const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)] && perto27(a)), still0 = m && (speedNow || 0) < 1, big = al && !still0 && al.k !== 'sem' && al.k !== 'lom' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
+      const al = N.r.alerts.find((a) => a.at - N.pos > 0 && a.at - N.pos < KINDS[a.k][4] && layers[LAYER_OF(a.k)] && !(a.d > 28) && perto27(a)), still0 = m && (speedNow || 0) < 1, big = al && !still0 && al.k !== 'sem' && al.k !== 'lom' && (!m || al.at < m.at) ? al : N.alt ? N.alt.a : null, x = m && r.man.find((y) => y.at > m.at + 4);
       h = N.redo && !N.quieto27 ? '<div class="top">' + arrow('uturn') + '<div><b style="font-size:24px">Recalculando...</b><span>Siga com atenção</span></div></div>'
         : big ? '<div class="top ' + (big.k === 'rad' ? 'p' : 'y') + '"><div class="ic">' + KINDS[big.k][1] + '</div><div><b>' + farT(Math.max(10, big.at - N.pos)) + '</b><span>' + (big.k === 'rad' ? 'Radar' + (big.max ? ' · limite ' + big.max + ' km/h' : ' à frente') : KINDS[big.k][3].split('.')[0]) + '</span></div></div>'
         : '<div class="top">' + (m ? arrow(m.ic) : '<div style="font-size:40px">🏁</div>') + '<div><b>' + farT(dm) + '</b><span>' + esc(m ? cap(m.pt) : 'até ' + N.to.name.replace(/^Sua scooter$/, 'a sua scooter')) + '</span></div></div>';
@@ -5779,9 +5780,9 @@ const VOZ27 = {
 const turn27 = new Map(), pick27v = (k, id) => { const l = VOZ27[k], w = k + id, o = turn27.get(w); if (o && Date.now() - o.t < 9e4) return l[o.i]; const last = turn27.get(k); let i = (hash27(w) + Math.floor(Date.now() / 36e5)) % l.length; if (last === i) i = (i + 1) % l.length; turn27.set(k, i); turn27.set(w, { i, t: Date.now() }); return l[i]; };
 const hash27 = (t) => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), text27 = (a) => { const l = SAY27[a.k] || SAY27.perigo, x = l[hash27(a.id) % l.length], q = ago27(a); return x.map((y) => y.replace('{q}', q)); };
 const sure27 = (a) => (a.f ? '✓ Confirmado por foto' + ((a.ok || 0) > 1 ? ' e ' + (a.ok - 1) + (a.ok === 2 ? ' pessoa' : ' pessoas') : '') : (a.ok || 0) > 1 ? '✓ ' + a.ok + ' pessoas confirmaram' : 'Ainda não confirmado');
-warnText27 = (a, d) => pick27v(a.k, a.id || a.la + ',' + a.lo).replace('{d}', farS(d)).replace('{q}', ago27(a)) + (a.k === 'rad' && a.max ? ' O limite é ' + a.max + ' por hora.' : '');
+warnText27 = (a, d) => (a.d > 28 && REPORTS.includes(a.k) ? 'Aviso perto do seu caminho, em ' + farS(d) + ': ' + KINDS[a.k][2].toLowerCase() + '.' : pick27v(a.k, a.id || a.la + ',' + a.lo).replace('{d}', farS(d)).replace('{q}', ago27(a)) + (a.k === 'rad' && a.max ? ' O limite é ' + a.max + ' por hora.' : ''));
 // quanto tempo cada marcação vive: menos quando ninguém confirmou
-life27 = (a) => { const full = { acidente: 6, agua: 6, perigo: 6, semdef: 18, fechada: 24, buraco: 1440 }[a.k] || 6, few = { acidente: 3, agua: 3, perigo: 3, semdef: 8, fechada: 10, buraco: 120 }[a.k] || 3; return a.f || (a.ok || 0) > 1 ? full : few; };
+life27 = (a) => { const full = { acidente: 6, agua: 6, perigo: 6, semdef: 18, fechada: 24, buraco: 1440 }[a.k] || 6, few = { acidente: 3, agua: 3, perigo: 3, semdef: 8, fechada: 10, buraco: 120 }[a.k] || 3; return a.f && a.k === 'buraco' ? 8760 : a.f || (a.ok || 0) > 1 ? full : few; }; // buraco com foto fica até alguém dizer que resolveu
 let bub27 = null, bubKey = '', tap27 = null;
 function bubbles27() {
   if (!map || !window.L_) return; const at = prev || (typeof spot26 === 'function' ? spot26() : null), z = map.getZoom(); let a = tap27 && Date.now() < tap27.till ? tap27.a : null;
@@ -6387,6 +6388,12 @@ const passeio27 = (l, nome) => {
 };
 { const f = paintWeather; paintWeather = () => { f(); if (!weather || lang === 'en') return; const el = $('ai-weather'), o = obs27(), s = el.querySelector('small'), b = el.querySelector('span'); if (s) s.textContent = o ? 'Medido às ' + horaO(o) : 'Previsão agora'; if (b) b.textContent = ceu27()[1]; }; }
 Object.assign(ROT, { clima27: () => clima27(), estacao27: (l, at) => estacao(l, at), aplica27: (o) => aplica(weather, o), quando27: () => quando27(), chove27: (d) => chove27(d) });
+
+// ---- marcações em tempo real: com o mapa aberto, busca as novas dos outros pilotos a cada minuto ----
+const vivas27 = async () => { const p = prev || lastFix; if (!p || document.hidden || !navigator.onLine || !(isFull() || (N && N.on))) return; const k = () => people().map((a) => a.id + a.la + (a.f || '') + (a.ok || '')).join(), a = k(); if (shared) shared.when = 0; await loadShared({ lat: p.lat, lng: p.lng }); if (k() !== a) { if (N && N.r) putAlertsLocal(); drawNav(); paintNav(); } };
+setInterval(() => { vivas27().catch(() => {}); }, 60000);
+Object.assign(ROT, { vivas27, people });
+{ const f = beginNav; beginNav = (...z) => { if (N && N.r) putAlertsLocal(); return f(...z); }; }
 }
 
 // ===== 2.6.1: bateria que não falha e Bluetooth que confere o aparelho =====
