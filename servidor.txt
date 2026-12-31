@@ -1,0 +1,89 @@
+16:32:37 disco /dev/root       145G   40G  105G  28% /
+16:34:37 https://download.geofabrik.de/south-america/brazil-latest.osm.pbf 200 2127802378
+16:34:37 mapa baixado: 2030 MB
+16:52:05 montagem: 17 min, pico de memoria 3198 MB, saida 0 semMemoria=false
+2026-12-31 16:50:20.716737064 [32;1m[INFO][0m --Forward restrictions added: 2125
+2026-12-31 16:50:20.716740811 [32;1m[INFO][0m --Reverse restrictions added: 2145
+2026-12-31 16:50:20.825690468 [32;1m[INFO][0m Adding complex turn restrictions at level 0
+2026-12-31 16:50:24.163023718 [TIMING] src/mjolnir/restrictionbuilder.cc::HandleOnlyRestrictionProperties took 1s
+2026-12-31 16:50:24.163046821 [32;1m[INFO][0m --Forward restrictions added: 2061
+2026-12-31 16:50:24.163049867 [32;1m[INFO][0m --Reverse restrictions added: 2106
+2026-12-31 16:50:24.173737111 [32;1m[INFO][0m Finished
+2026-12-31 16:50:24.173767367 [TIMING] src/mjolnir/restrictionbuilder.cc::Build took 33s
+2026-12-31 16:50:24.173776735 [32;1m[INFO][0m Validating, finishing and binning tiles...
+2026-12-31 16:51:19.852532943 [32;1m[INFO][0m Finished
+2026-12-31 16:51:19.852559894 [32;1m[INFO][0m Binning inter-tile edges...
+2026-12-31 16:51:32.293114923 [32;1m[INFO][0m Finished
+2026-12-31 16:51:32.293137215 [33;1m[WARN][0m Possible duplicates at level: 0 = 0
+2026-12-31 16:51:32.293140681 [33;1m[WARN][0m Possible duplicates at level: 1 = 0
+2026-12-31 16:51:32.293142895 [33;1m[WARN][0m Possible duplicates at level: 2 = 4
+2026-12-31 16:51:32.377985847 [TIMING] src/mjolnir/graphvalidator.cc::Validate took 68s
+2026-12-31 16:51:34.936842473 [32;1m[INFO][0m Cleaning up temporary *.bin files within /custom_files/valhalla_tiles/
+2026-12-31 16:51:35.422416838 [TIMING] src/mjolnir/osmdata.cc::cleanup_temp_files took 0s
+2026-12-31 16:51:35.510376845 [TIMING] src/mjolnir/util.cc::build_tile_set took 262s
+INFO: Successfully built files: /custom_files/brazil.osm.pbf
+INFO: Hashing files: /custom_files/brazil.osm.pbf
+INFO: Hashing file: /custom_files/brazil.osm.pbf
+19d376468ccd3113bbb28fd938c3c09dd174133ca75dc699dd35e05bbb0318da
+2026-12-31 16:51:55,043  INFO: Finished tarring 10081 tiles to /custom_files/valhalla_tiles.tar
+INFO: Not serving tiles. Exiting.
+total 5417864
+drwxrwxr-x 3 root   root         4096 Dec 31 16:51 .
+drwxr-xr-x 3 root   root         4096 Dec 31 16:32 ..
+-rw-rw-r-- 1 root   root     21549056 Dec 31 16:35 admins.sqlite
+-rw-rw-r-- 1 runner runner 2127802378 Dec 31 16:34 brazil.osm.pbf
+-rw-rw-r-- 1 root   root      2740486 Dec 31 16:47 default_speeds.json
+-rw-rw-r-- 1 root   root           65 Dec 31 16:51 file_hashes.txt
+-rw-rw-r-- 1 root   root    123133952 Dec 31 16:35 timezones.sqlite
+-rw-rw-r-- 1 root   root         9824 Dec 31 16:47 valhalla.json
+drwxrwxr-x 5 root   root         4096 Dec 31 16:51 valhalla_tiles
+-rw-rw-r-- 1 root   root   3272622080 Dec 31 16:51 valhalla_tiles.tar
+21	/mnt/v/admins.sqlite
+2030	/mnt/v/brazil.osm.pbf
+3	/mnt/v/default_speeds.json
+1	/mnt/v/file_hashes.txt
+118	/mnt/v/timezones.sqlite
+1	/mnt/v/valhalla.json
+3125	/mnt/v/valhalla_tiles
+3122	/mnt/v/valhalla_tiles.tar
+16:52:15 no ar: {"version":"3.9.3-c2e756b03","tileset_last_modified":1798735915,"available_actions":["route","locate","sources_to_targets","optimized_route","isochrone","trace_route","trace_attributes","height","tran
+curitiba bicycle 200 146 5.706 
+curitiba motor_scooter 200 19 6.189 
+curitiba auto 200 17 3.978 
+saopaulo bicycle 200 18 4.703 
+saopaulo motor_scooter 200 31 7.213 
+saopaulo auto 200 20 6.04 
+maringa bicycle 200 7 1.676 
+maringa motor_scooter 200 15 6.231 
+maringa auto 200 20 7.558 
+marialva bicycle 200 5 2.44 
+marialva motor_scooter 200 5 10.768 
+marialva auto 200 3 2.668 
+recife bicycle 200 11 3.539 
+recife motor_scooter 200 18 12.285 
+recife auto 200 12 9.442 
+fortaleza bicycle 200 8 2.107 
+fortaleza motor_scooter 200 12 3.905 
+fortaleza auto 200 22 6.625 
+brasilia bicycle 200 12 4.681 
+brasilia motor_scooter 200 10 4.516 
+brasilia auto 200 13 6.868 
+manaus bicycle 200 13 6.073 
+manaus motor_scooter 200 16 8.776 
+manaus auto 200 8 3.871 
+portoalegre bicycle 200 6 1.646 
+portoalegre motor_scooter 200 8 3.685 
+portoalegre auto 200 5 1.846 
+salvador bicycle 200 18 7.762 
+salvador motor_scooter 200 15 6.414 
+salvador auto 200 14 7.633 
+ao mesmo tempo 1 rotas 10 falhas 0 metade ate 12 ms, 95% ate 103 ms, 53.5 por segundo
+ao mesmo tempo 10 rotas 98 falhas 2 metade ate 54 ms, 95% ate 89 ms, 166.7 por segundo
+ao mesmo tempo 40 rotas 390 falhas 10 metade ate 236 ms, 95% ate 311 ms, 158.9 por segundo
+{"\"No path could be found for input\"":12}
+16:52:20 memoria usando: 92.07MiB / 1.953GiB
+540 2026/12/31 16:52:19.368888 200 37273
+2026-12-31 16:52:19.372077425 [32;1m[INFO][0m Got Odin Request 541
+541 2026/12/31 16:52:19.373526 200 28223
+2026-12-31 16:52:19.379203928 [32;1m[INFO][0m Got Odin Request 539
+539 2026/12/31 16:52:19.381132 200 32357
