@@ -1,0 +1,18 @@
+CPU(s):                                  4
+Model name:                              Neoverse-V3
+Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 
+conv em 16 bits 90
+['AzureExecutionProvider', 'CPUExecutionProvider']
+1.20.0 mel.onnx fios 4 cpu carrega 0.6 s 1.52 audio 4.1 rtf 0.37 pico 0.38
+1.20.0 f16.onnx fios 2 cpu carrega 0.6 s 1.91 audio 4.1 rtf 0.46 pico 0.39
+[('Conv', '68%'), ('Sin', '8%'), ('Cast', '5%'), ('MatMul', '5%'), ('ConvTranspose', '3%'), ('InstanceNormalization', '2%'), ('Pow', '2%'), ('Mul', '1%'), ('Add', '1%')]
+1.20.0 f16.onnx fios 4 cpu carrega 0.6 s 1.25 audio 4.1 rtf 0.30 pico 0.39
+[('Conv', '61%'), ('Sin', '12%'), ('Cast', '8%'), ('MatMul', '4%'), ('ConvTranspose', '4%'), ('InstanceNormalization', '3%'), ('Pow', '1%'), ('Mul', '1%'), ('LSTM', '1%')]
+[0;93m2026-12-31 14:39:20.617770104 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+1.32.0 mel.onnx fios 4 cpu carrega 0.5 s 1.47 audio 4.1 rtf 0.36 pico 0.38
+[0;93m2026-12-31 14:39:27.101437470 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+1.32.0 f16.onnx fios 2 cpu carrega 0.5 s 1.77 audio 4.1 rtf 0.43 pico 0.40
+[('Conv', '72%'), ('Sin', '8%'), ('MatMul', '5%'), ('ConvTranspose', '3%'), ('InstanceNormalization', '2%'), ('Mul', '2%'), ('LSTM', '1%'), ('Add', '1%'), ('Pow', '1%')]
+[0;93m2026-12-31 14:39:34.968833857 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+1.32.0 f16.onnx fios 4 cpu carrega 0.5 s 1.10 audio 4.1 rtf 0.27 pico 0.39
+[('Conv', '66%'), ('Sin', '14%'), ('MatMul', '4%'), ('ConvTranspose', '3%'), ('InstanceNormalization', '3%'), ('Mul', '2%'), ('Add', '1%'), ('LSTM', '1%'), ('Pow', '1%')]
