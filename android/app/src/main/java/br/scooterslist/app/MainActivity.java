@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
   @Override protected void onStop() { TrackService.visible = false; fone.visible(false); if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false); Avisos.open = false; Avisos.ensure(this); super.onStop(); }
   @Override protected void onDestroy() {
     TrackService.sink = null; TrackService.visible = false; Avisos.open = false; TrackService.nav = false;
-    ble.scan(false); ble.close(); audio.unlift(); audio.close(); ouvido.stop(); voz.close(); fone.shut();
+    ble.scan(false); ble.close(); audio.close(); ouvido.stop(); voz.close(); fone.shut();
     if (sr != null) sr.destroy();
     nina.close();
     fala.post(() -> { if (tts != null) tts.shutdown(); try { if (boost != null) boost.release(); } catch (RuntimeException ignored) {} falaT.quitSafely(); });
@@ -269,7 +269,6 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void ouvirMedir(boolean on) { ouvido.meter = on; }
     @JavascriptInterface public void ganho(int mb) { gain = Math.max(0, Math.min(2800, mb)); }
     /** Sobe o som do celular enquanto ela fala (nível 1 ou 2) e devolve depois (0). */
-    @JavascriptInterface public void firme(int nivel) { if (nivel > 0) audio.lift(nivel); else audio.drop(); }
     @JavascriptInterface public int somAgora() { return audio.now(); }
     /** Conferência: passa uma frase falada pelo caminho inteiro, na velocidade de uma pessoa falando. */
     @JavascriptInterface public void ouvirAoVivo() { voz.sample((d, r) -> new Thread(() -> {
