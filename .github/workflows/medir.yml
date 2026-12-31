@@ -1,0 +1,18 @@
+name: Medir a voz em ARM
+on: { push: { branches: [medir] } }
+permissions: { contents: write }
+jobs:
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-300 | tee r.txt
+          curl -sSfL --retry 4 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2 | tar xj --strip-components=1
+          python3 -m venv v && . v/bin/activate && pip install -q onnx==1.18.0 onnxconverter-common onnxruntime==1.20.0
+          python3 voz.py model.onnx mel.onnx; python3 f16.py >>r.txt 2>&1 || true
+          for a in "mel.onnx 2 cpu p" "mel.onnx 4 cpu n" "mel.onnx 4 fast n" "f16.onnx 4 cpu p"; do python3 ben.py $a >>r.txt 2>&1 || true; done
+          pip install -q -U onnxruntime; for a in "mel.onnx 2 cpu p" "mel.onnx 4 cpu n" "mel.onnx 4 fast n" "f16.onnx 4 cpu p"; do python3 ben.py $a >>r.txt 2>&1 || true; done
+          tail -c 6000 r.txt
+          mkdir s && cp r.txt s/ && cd s && git init -q -b medir-resultado && git add -A && git -c user.name=a -c user.email=a@a commit -qm r && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medir-resultado
