@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+    // 60 quadros por segundo bastam para o mapa e poupam bateria nas telas de 120
+    { android.view.WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredRefreshRate = 60f; getWindow().setAttributes(lp); }
     falaT.start(); fala = new Handler(falaT.getLooper());
     audio = new Audio(this);
     ble = new Ble(this, this::event);
@@ -225,7 +227,7 @@ public class MainActivity extends Activity {
 
   /** Só a página do próprio app usa esta ponte: links externos abrem no navegador. */
   class Bridge {
-    @JavascriptInterface public String version() { return "2.8.3"; }
+    @JavascriptInterface public String version() { return "2.8.4"; }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { if (web != null) { web.setBackgroundColor(0xFF090D16); getWindow().setBackgroundDrawableResource(R.color.bg); } }); }
     @JavascriptInterface public String audio() { try { return audio.state().toString(); } catch (JSONException e) { return "{}"; } }
     @JavascriptInterface public boolean media(String cmd, String pkg) { return audio.media(cmd, pkg); }

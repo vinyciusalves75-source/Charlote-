@@ -43,11 +43,17 @@ class Nina {
     android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(mi); if (mi.totalMem < 1_800_000_000L || mi.availMem < 550_000_000L) throw new IOException("memória");
     FloatBuffer v = map("mel.bin").order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer(); style = new float[v.remaining()]; v.get(style);
     try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("www/voz/sons.txt"), java.nio.charset.StandardCharsets.UTF_8))) { for (String l; (l = r.readLine()) != null; ) { int k = l.lastIndexOf(' '); if (k < 0) continue; String a = l.substring(0, k); sounds.put(a.isEmpty() ? ' ' : a.charAt(0), Integer.parseInt(l.substring(k + 1).trim())); } }
-    OrtSession.SessionOptions o = new OrtSession.SessionOptions(); o.setIntraOpNumThreads(Math.max(2, Math.min(4, cores / 2))); o.setInterOpNumThreads(1); o.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT); o.setCPUArenaAllocator(false); o.addConfigEntry("session.use_device_allocator_for_initializers", "1");
+    OrtSession.SessionOptions o = new OrtSession.SessionOptions(); o.setIntraOpNumThreads(strong(cores)); o.addConfigEntry("session.force_spinning_stop", "1"); o.setInterOpNumThreads(1); o.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT); o.setCPUArenaAllocator(mi.totalMem > 7_000_000_000L); o.addConfigEntry("session.use_device_allocator_for_initializers", "1");
     net = env.createSession(map("mel.onnx"), o);
   }
+  /** Quantos núcleos fortes o celular tem: os fracos atrasariam os outros. */
+  private static int strong(int cores) {
+    long[] f = new long[cores]; long top = 0;
+    for (int i = 0; i < cores; i++) try (BufferedReader r = new BufferedReader(new FileReader("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq"))) { f[i] = Long.parseLong(r.readLine().trim()); top = Math.max(top, f[i]); } catch (IOException | RuntimeException ignored) {}
+    if (top == 0) return Math.max(2, Math.min(4, cores / 2)); int n = 0; for (long x : f) if (x >= top * .72) n++; return Math.max(2, Math.min(6, Math.min(n, cores - 1)));
+  }
   private void loop() {
-    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY); long t0 = SystemClock.elapsedRealtime();
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY); long t0 = SystemClock.elapsedRealtime();
     try { load(); make("ˈoɪ!", 1); out.event("ninaOk", String.valueOf(SystemClock.elapsedRealtime() - t0)); }
     catch (IOException | OrtException | RuntimeException | OutOfMemoryError e) { dead = true; out.event("ninaNao", JSONObject.quote(String.valueOf(e))); return; }
     while (!dead) {

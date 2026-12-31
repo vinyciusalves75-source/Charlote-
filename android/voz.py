@@ -17,4 +17,16 @@ for t in g.initializer:
     keep += [nh.from_array(q, t.name + '_q'), nh.from_array(s.astype(np.float32), t.name + '_s')]
     new += [h.make_node('Cast', [t.name + '_q'], [t.name + '_f'], to=T.FLOAT), h.make_node('Mul', [t.name + '_f', t.name + '_s'], [t.name])]; saved += w.size
 del g.initializer[:]; g.initializer.extend(keep); old = list(g.node); del g.node[:]; g.node.extend(new + old)
+# as convoluções são 82% da conta: em 16 bits o celular novo faz quase o dobro por segundo e gasta menos bateria
+done, c16, out = {}, {}, []
+tem = {t.name for t in g.initializer}
+for n in g.node:
+    if n.op_type == 'Conv' and all(i in tem or i + '_q' in tem for i in n.input[1:]):
+        for j, i in enumerate(list(n.input)):
+            box = c16 if j == 0 else done
+            if i not in box: box[i] = i + '_h'; out.append(h.make_node('Cast', [i], [i + '_h'], to=T.FLOAT16))
+            n.input[j] = i + '_h'
+        o = n.output[0]; n.output[0] = o + '_h0'; out += [n, h.make_node('Cast', [o + '_h0'], [o], to=T.FLOAT)]
+    else: out.append(n)
+del g.node[:]; g.node.extend(out)
 onnx.save(m, sys.argv[2]); print('pesos em 8 bits:', len(new) // 2, 'números:', saved)
