@@ -1,0 +1,6 @@
+const C={curitiba:[-25.43,-49.27],saopaulo:[-23.56,-46.65],maringa:[-23.42,-51.93],marialva:[-23.485,-51.79],recife:[-8.06,-34.89],fortaleza:[-3.74,-38.51],brasilia:[-15.79,-47.88],manaus:[-3.1,-60.02],portoalegre:[-30.03,-51.21],salvador:[-12.98,-38.48]};
+const r=async(n,cost)=>{const [a,b]=C[n],d=()=>(Math.random()-.5)*.05,t=Date.now();const x=await fetch('http://localhost:8002/route',{method:'POST',body:JSON.stringify({locations:[{lat:a+d(),lon:b+d()},{lat:a+d(),lon:b+d()}],costing:cost,alternates:2,language:'pt-BR',units:'kilometers'})});const j=await x.json();return [x.status,Date.now()-t,j.trip&&j.trip.summary.length,j.error]};
+let e={};
+for(const n in C)for(const c of ['bicycle','motor_scooter','auto']){const x=await r(n,c);console.log(n,c,x.join(' '));}
+for(const k of [1,10,40]){const T=[];let bad=0;const t0=Date.now();await Promise.all(Array.from({length:k},async()=>{for(let i=0;i<10;i++){const ns=Object.keys(C),x=await r(ns[Math.random()*ns.length|0],Math.random()<.5?'bicycle':'motor_scooter').catch(q=>[0,0,0,q]);x[0]===200?T.push(x[1]):(bad++,e[JSON.stringify(x[3])]=(e[JSON.stringify(x[3])]||0)+1);}}));T.sort((a,b)=>a-b);console.log('ao mesmo tempo',k,'rotas',T.length,'falhas',bad,'metade ate',T[T.length>>1],'ms, 95% ate',T[T.length*.95|0],'ms,',(T.length/(Date.now()-t0)*1000).toFixed(1),'por segundo');}
+console.log(JSON.stringify(e));

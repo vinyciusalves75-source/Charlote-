@@ -1,1 +1,1 @@
-node servicos/clima.mjs
+bash servicos/servidor.sh
